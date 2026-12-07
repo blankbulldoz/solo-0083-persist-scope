@@ -15,4 +15,5 @@ def replay(recording, settings):
                        'dirty': len(device.cache.dirty()), 'effects': effects.document(),
                        'blocks': snapshot(device, recording.blocks)})
     return {'model': MODEL_VERSION, 'settings': settings.document(), 'initial': initial,
+            'admission': device.admission.document(),
             'events': events, 'summary': summarize(events)}

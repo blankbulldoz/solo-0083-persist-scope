@@ -1,0 +1,268 @@
+{
+  "format": 1,
+  "name": "扫缩成环 · 重访适应（20 块 · 4 槽）",
+  "blocks": 20,
+  "initial": [
+    {
+      "block": 0,
+      "data": "02020202020202020202020202020202"
+    }
+  ],
+  "commands": [
+    {
+      "id": "oh-r1",
+      "op": "read",
+      "block": 0
+    },
+    {
+      "id": "oh-write",
+      "op": "write",
+      "block": 0,
+      "data": "d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0"
+    },
+    {
+      "id": "oh-r2",
+      "op": "read",
+      "block": 0
+    },
+    {
+      "id": "oh-r3",
+      "op": "read",
+      "block": 0
+    },
+    {
+      "id": "scan-1",
+      "op": "read",
+      "block": 1
+    },
+    {
+      "id": "scan-2",
+      "op": "read",
+      "block": 2
+    },
+    {
+      "id": "scan-3",
+      "op": "read",
+      "block": 3
+    },
+    {
+      "id": "scan-4",
+      "op": "read",
+      "block": 4
+    },
+    {
+      "id": "scan-5",
+      "op": "read",
+      "block": 5
+    },
+    {
+      "id": "scan-6",
+      "op": "read",
+      "block": 6
+    },
+    {
+      "id": "scan-7",
+      "op": "read",
+      "block": 7
+    },
+    {
+      "id": "scan-8",
+      "op": "read",
+      "block": 8
+    },
+    {
+      "id": "scan-9",
+      "op": "read",
+      "block": 9
+    },
+    {
+      "id": "scan-10",
+      "op": "read",
+      "block": 10
+    },
+    {
+      "id": "scan-11",
+      "op": "read",
+      "block": 11
+    },
+    {
+      "id": "scan-12",
+      "op": "read",
+      "block": 12
+    },
+    {
+      "id": "fade-r1",
+      "op": "read",
+      "block": 0
+    },
+    {
+      "id": "fade-r2",
+      "op": "read",
+      "block": 0
+    },
+    {
+      "id": "a1-4",
+      "op": "read",
+      "block": 4
+    },
+    {
+      "id": "a1-5",
+      "op": "read",
+      "block": 5
+    },
+    {
+      "id": "a1-6",
+      "op": "read",
+      "block": 6
+    },
+    {
+      "id": "a1-7",
+      "op": "read",
+      "block": 7
+    },
+    {
+      "id": "a2-4",
+      "op": "read",
+      "block": 4
+    },
+    {
+      "id": "a2-5",
+      "op": "read",
+      "block": 5
+    },
+    {
+      "id": "a2-6",
+      "op": "read",
+      "block": 6
+    },
+    {
+      "id": "a2-7",
+      "op": "read",
+      "block": 7
+    },
+    {
+      "id": "a3-4",
+      "op": "read",
+      "block": 4
+    },
+    {
+      "id": "a3-5",
+      "op": "read",
+      "block": 5
+    },
+    {
+      "id": "a3-6",
+      "op": "read",
+      "block": 6
+    },
+    {
+      "id": "a3-7",
+      "op": "read",
+      "block": 7
+    },
+    {
+      "id": "b1-16",
+      "op": "read",
+      "block": 16
+    },
+    {
+      "id": "b1-17",
+      "op": "read",
+      "block": 17
+    },
+    {
+      "id": "b1-18",
+      "op": "read",
+      "block": 18
+    },
+    {
+      "id": "b1-19",
+      "op": "read",
+      "block": 19
+    },
+    {
+      "id": "b2-16",
+      "op": "read",
+      "block": 16
+    },
+    {
+      "id": "b2-17",
+      "op": "read",
+      "block": 17
+    },
+    {
+      "id": "b2-18",
+      "op": "read",
+      "block": 18
+    },
+    {
+      "id": "b2-19",
+      "op": "read",
+      "block": 19
+    },
+    {
+      "id": "b3-16",
+      "op": "read",
+      "block": 16
+    },
+    {
+      "id": "b3-17",
+      "op": "read",
+      "block": 17
+    },
+    {
+      "id": "b3-18",
+      "op": "read",
+      "block": 18
+    },
+    {
+      "id": "b3-19",
+      "op": "read",
+      "block": 19
+    },
+    {
+      "id": "cut-end",
+      "op": "cut"
+    },
+    {
+      "id": "post-r1-16",
+      "op": "read",
+      "block": 16
+    },
+    {
+      "id": "post-r1-17",
+      "op": "read",
+      "block": 17
+    },
+    {
+      "id": "post-r1-18",
+      "op": "read",
+      "block": 18
+    },
+    {
+      "id": "post-r1-19",
+      "op": "read",
+      "block": 19
+    },
+    {
+      "id": "post-r2-16",
+      "op": "read",
+      "block": 16
+    },
+    {
+      "id": "post-r2-17",
+      "op": "read",
+      "block": 17
+    },
+    {
+      "id": "post-r2-18",
+      "op": "read",
+      "block": 18
+    },
+    {
+      "id": "post-r2-19",
+      "op": "read",
+      "block": 19
+    }
+  ]
+}

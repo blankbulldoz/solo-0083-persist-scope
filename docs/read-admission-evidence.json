@@ -1,0 +1,3607 @@
+[
+  {
+    "key": "scan-hotspot",
+    "slots": 4,
+    "mode": "back",
+    "runs": {
+      "lru": {
+        "summary": {
+          "stable_writes": 3,
+          "commit_causes": {
+            "evict": 3
+          },
+          "read_hits": 2,
+          "read_misses": 18,
+          "admission_decisions": {
+            "hit": 2,
+            "admit": 18
+          },
+          "read_induced_evict_commits": 3,
+          "lost_writes": 0,
+          "peak_dirty": 2
+        },
+        "admission_meta": {
+          "policy": "lru",
+          "rule": "读缺失一律完整准入共享 LRU 数据槽（基线行为）。",
+          "history_capacity": 0,
+          "history_entries": 0,
+          "history_survives_cut": false,
+          "entry_fields": [],
+          "history": []
+        },
+        "hotspot_reads": [
+          {
+            "index": 1,
+            "id": "hot-seed",
+            "block": 0,
+            "source": "medium",
+            "data": "01010101010101010101010101010101",
+            "write": null,
+            "decision": "admit",
+            "reason": "shared-lru-miss",
+            "prior_reads": null,
+            "history_entries": 0,
+            "history_capacity": 0
+          },
+          {
+            "index": 3,
+            "id": "hot-reread-1",
+            "block": 0,
+            "source": "cache",
+            "data": "a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0",
+            "write": "hot-write",
+            "decision": "hit",
+            "reason": "shared-lru",
+            "prior_reads": null,
+            "history_entries": null,
+            "history_capacity": null
+          },
+          {
+            "index": 10,
+            "id": "hot-reread-2",
+            "block": 0,
+            "source": "medium",
+            "data": "a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0",
+            "write": "hot-write",
+            "decision": "admit",
+            "reason": "shared-lru-miss",
+            "prior_reads": null,
+            "history_entries": 0,
+            "history_capacity": 0
+          },
+          {
+            "index": 11,
+            "id": "hot-reread-3",
+            "block": 0,
+            "source": "cache",
+            "data": "a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0",
+            "write": "hot-write",
+            "decision": "hit",
+            "reason": "shared-lru",
+            "prior_reads": null,
+            "history_entries": null,
+            "history_capacity": null
+          },
+          {
+            "index": 20,
+            "id": "hot-reread-4",
+            "block": 0,
+            "source": "medium",
+            "data": "a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0",
+            "write": "hot-write",
+            "decision": "admit",
+            "reason": "shared-lru-miss",
+            "prior_reads": null,
+            "history_entries": 0,
+            "history_capacity": 0
+          }
+        ],
+        "hotspot_reread_hits": 2,
+        "read_induced_dirty_destages": [
+          {
+            "event_index": 7,
+            "command": "r2",
+            "block": 0,
+            "write": "hot-write",
+            "cause": "evict"
+          },
+          {
+            "event_index": 18,
+            "command": "l6",
+            "block": 1,
+            "write": "write-l",
+            "cause": "evict"
+          },
+          {
+            "event_index": 19,
+            "command": "r6",
+            "block": 9,
+            "write": "write-r",
+            "cause": "evict"
+          }
+        ],
+        "cut": {
+          "id": "cut-main",
+          "epoch": 1,
+          "lost": [],
+          "history_reset": {
+            "policy": "lru",
+            "cleared_entries": 0,
+            "capacity": 0,
+            "survives_cut": false,
+            "note": "基线策略无附加读历史。"
+          }
+        },
+        "recovery_reads": [
+          {
+            "index": 22,
+            "id": "recover-hot",
+            "block": 0,
+            "source": "medium",
+            "data": "a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0",
+            "write": "hot-write",
+            "decision": "admit",
+            "reason": "shared-lru-miss",
+            "prior_reads": null,
+            "history_entries": 0,
+            "history_capacity": 0
+          },
+          {
+            "index": 23,
+            "id": "recover-l",
+            "block": 1,
+            "source": "medium",
+            "data": "b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1",
+            "write": "write-l",
+            "decision": "admit",
+            "reason": "shared-lru-miss",
+            "prior_reads": null,
+            "history_entries": 0,
+            "history_capacity": 0
+          },
+          {
+            "index": 24,
+            "id": "recover-r",
+            "block": 9,
+            "source": "medium",
+            "data": "b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9",
+            "write": "write-r",
+            "decision": "admit",
+            "reason": "shared-lru-miss",
+            "prior_reads": null,
+            "history_entries": 0,
+            "history_capacity": 0
+          }
+        ],
+        "rejected_miss_example": {
+          "row": {
+            "index": 4,
+            "id": "l1",
+            "block": 1,
+            "source": "medium",
+            "data": "00000000000000000000000000000000",
+            "write": null,
+            "decision": "admit",
+            "reason": "shared-lru-miss",
+            "prior_reads": null,
+            "history_entries": 0,
+            "history_capacity": 0
+          },
+          "commits_in_event": [],
+          "evictions_in_event": [],
+          "explanation": "该缺失读按 lru 基线直接准入共享 LRU。"
+        }
+      },
+      "reuse": {
+        "summary": {
+          "stable_writes": 0,
+          "commit_causes": {},
+          "read_hits": 4,
+          "read_misses": 16,
+          "admission_decisions": {
+            "hit": 4,
+            "bypass": 16
+          },
+          "read_induced_evict_commits": 0,
+          "lost_writes": 3,
+          "peak_dirty": 3
+        },
+        "admission_meta": {
+          "policy": "reuse",
+          "rule": "首次冷读仅登记重访历史并旁路介质；同一地址第二次及以后被读的缺失才准入，准入仍走同一数据槽上限与脏淘汰先落稳规则。",
+          "history_capacity": 16,
+          "history_entries": 3,
+          "history_survives_cut": false,
+          "entry_fields": [
+            "block",
+            "reads",
+            "last"
+          ],
+          "history": [
+            {
+              "block": 0,
+              "reads": 1,
+              "last": 22
+            },
+            {
+              "block": 1,
+              "reads": 1,
+              "last": 23
+            },
+            {
+              "block": 9,
+              "reads": 1,
+              "last": 24
+            }
+          ]
+        },
+        "hotspot_reads": [
+          {
+            "index": 1,
+            "id": "hot-seed",
+            "block": 0,
+            "source": "medium",
+            "data": "01010101010101010101010101010101",
+            "write": null,
+            "decision": "bypass",
+            "reason": "first-encounter-cold-scan",
+            "prior_reads": 0,
+            "history_entries": 1,
+            "history_capacity": 16
+          },
+          {
+            "index": 3,
+            "id": "hot-reread-1",
+            "block": 0,
+            "source": "cache",
+            "data": "a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0",
+            "write": "hot-write",
+            "decision": "hit",
+            "reason": "resident-lru",
+            "prior_reads": 1,
+            "history_entries": 1,
+            "history_capacity": 16
+          },
+          {
+            "index": 10,
+            "id": "hot-reread-2",
+            "block": 0,
+            "source": "cache",
+            "data": "a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0",
+            "write": "hot-write",
+            "decision": "hit",
+            "reason": "resident-lru",
+            "prior_reads": 2,
+            "history_entries": 7,
+            "history_capacity": 16
+          },
+          {
+            "index": 11,
+            "id": "hot-reread-3",
+            "block": 0,
+            "source": "cache",
+            "data": "a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0",
+            "write": "hot-write",
+            "decision": "hit",
+            "reason": "resident-lru",
+            "prior_reads": 3,
+            "history_entries": 7,
+            "history_capacity": 16
+          },
+          {
+            "index": 20,
+            "id": "hot-reread-4",
+            "block": 0,
+            "source": "cache",
+            "data": "a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0",
+            "write": "hot-write",
+            "decision": "hit",
+            "reason": "resident-lru",
+            "prior_reads": 4,
+            "history_entries": 13,
+            "history_capacity": 16
+          }
+        ],
+        "hotspot_reread_hits": 4,
+        "read_induced_dirty_destages": [],
+        "cut": {
+          "id": "cut-main",
+          "epoch": 1,
+          "lost": [
+            {
+              "block": 0,
+              "acknowledged": {
+                "data": "a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0",
+                "write": "hot-write"
+              },
+              "recovered": {
+                "data": "01010101010101010101010101010101",
+                "write": null
+              }
+            },
+            {
+              "block": 1,
+              "acknowledged": {
+                "data": "b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1",
+                "write": "write-l"
+              },
+              "recovered": {
+                "data": "00000000000000000000000000000000",
+                "write": null
+              }
+            },
+            {
+              "block": 9,
+              "acknowledged": {
+                "data": "b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9",
+                "write": "write-r"
+              },
+              "recovered": {
+                "data": "00000000000000000000000000000000",
+                "write": null
+              }
+            }
+          ],
+          "history_reset": {
+            "policy": "reuse",
+            "cleared_entries": 13,
+            "capacity": 16,
+            "survives_cut": false,
+            "note": "读准入历史位于易失内存，随掉电清空；稳定介质与写身份保留。"
+          }
+        },
+        "recovery_reads": [
+          {
+            "index": 22,
+            "id": "recover-hot",
+            "block": 0,
+            "source": "medium",
+            "data": "01010101010101010101010101010101",
+            "write": null,
+            "decision": "bypass",
+            "reason": "first-encounter-cold-scan",
+            "prior_reads": 0,
+            "history_entries": 1,
+            "history_capacity": 16
+          },
+          {
+            "index": 23,
+            "id": "recover-l",
+            "block": 1,
+            "source": "medium",
+            "data": "00000000000000000000000000000000",
+            "write": null,
+            "decision": "bypass",
+            "reason": "first-encounter-cold-scan",
+            "prior_reads": 0,
+            "history_entries": 2,
+            "history_capacity": 16
+          },
+          {
+            "index": 24,
+            "id": "recover-r",
+            "block": 9,
+            "source": "medium",
+            "data": "00000000000000000000000000000000",
+            "write": null,
+            "decision": "bypass",
+            "reason": "first-encounter-cold-scan",
+            "prior_reads": 0,
+            "history_entries": 3,
+            "history_capacity": 16
+          }
+        ],
+        "rejected_miss_example": {
+          "row": {
+            "index": 4,
+            "id": "l1",
+            "block": 1,
+            "source": "medium",
+            "data": "00000000000000000000000000000000",
+            "write": null,
+            "decision": "bypass",
+            "reason": "first-encounter-cold-scan",
+            "prior_reads": 0,
+            "history_entries": 2,
+            "history_capacity": 16
+          },
+          "commits_in_event": [],
+          "evictions_in_event": [],
+          "explanation": "读缺失 #1 时历史中该地址此前被读 0 次（首次遭遇），reuse 策略只登记重访历史（当前 2/16 条），不调用腾位、不插入数据槽，故本次缺失读未被纳入缓存；主机字节直接来自稳定介质，本事件也没有淘汰或落稳。"
+        }
+      }
+    },
+    "comparison": {
+      "hotspot_reread_hits": {
+        "lru": 2,
+        "reuse": 4,
+        "total_rereads": 4
+      },
+      "read_induced_dirty_destages": {
+        "lru": 3,
+        "reuse": 0
+      },
+      "cut_lost_writes": {
+        "lru": 0,
+        "reuse": 3
+      },
+      "recovery_versions": {
+        "0": {
+          "lru": {
+            "data": "a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0",
+            "write": "hot-write"
+          },
+          "reuse": {
+            "data": "01010101010101010101010101010101",
+            "write": null
+          }
+        },
+        "1": {
+          "lru": {
+            "data": "b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1",
+            "write": "write-l"
+          },
+          "reuse": {
+            "data": "00000000000000000000000000000000",
+            "write": null
+          }
+        },
+        "9": {
+          "lru": {
+            "data": "b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9",
+            "write": "write-r"
+          },
+          "reuse": {
+            "data": "00000000000000000000000000000000",
+            "write": null
+          }
+        }
+      },
+      "history_bound": {
+        "capacity": 16,
+        "peak_cleared_at_cut": 13
+      }
+    }
+  },
+  {
+    "key": "revisit-loop",
+    "slots": 4,
+    "mode": "back",
+    "phase_ids": {
+      "old_hotspot": [
+        "oh-r1",
+        "oh-r2",
+        "oh-r3",
+        "fade-r1",
+        "fade-r2"
+      ],
+      "long_scan": [
+        "scan-1",
+        "scan-2",
+        "scan-3",
+        "scan-4",
+        "scan-5",
+        "scan-6",
+        "scan-7",
+        "scan-8",
+        "scan-9",
+        "scan-10",
+        "scan-11",
+        "scan-12"
+      ],
+      "loop_a_round1": [
+        "a1-4",
+        "a1-5",
+        "a1-6",
+        "a1-7"
+      ],
+      "loop_a_round2": [
+        "a2-4",
+        "a2-5",
+        "a2-6",
+        "a2-7"
+      ],
+      "loop_a_round3": [
+        "a3-4",
+        "a3-5",
+        "a3-6",
+        "a3-7"
+      ],
+      "loop_b_round1_fresh": [
+        "b1-16",
+        "b1-17",
+        "b1-18",
+        "b1-19"
+      ],
+      "loop_b_round2": [
+        "b2-16",
+        "b2-17",
+        "b2-18",
+        "b2-19"
+      ],
+      "loop_b_round3": [
+        "b3-16",
+        "b3-17",
+        "b3-18",
+        "b3-19"
+      ],
+      "post_cut_round1": [
+        "post-r1-16",
+        "post-r1-17",
+        "post-r1-18",
+        "post-r1-19"
+      ],
+      "post_cut_round2": [
+        "post-r2-16",
+        "post-r2-17",
+        "post-r2-18",
+        "post-r2-19"
+      ]
+    },
+    "runs": {
+      "lru": {
+        "summary": {
+          "stable_writes": 1,
+          "commit_causes": {
+            "evict": 1
+          },
+          "read_hits": 23,
+          "read_misses": 26,
+          "admission_decisions": {
+            "hit": 23,
+            "admit": 26
+          },
+          "read_induced_evict_commits": 1,
+          "lost_writes": 0,
+          "peak_dirty": 1
+        },
+        "admission_meta": {
+          "policy": "lru",
+          "rule": "读缺失一律完整准入共享 LRU 数据槽（基线行为）。",
+          "history_capacity": 0,
+          "history_entries": 0,
+          "history_survives_cut": false,
+          "entry_fields": [],
+          "history": []
+        },
+        "phases": {
+          "old_hotspot": [
+            {
+              "index": 1,
+              "id": "oh-r1",
+              "block": 0,
+              "source": "medium",
+              "data": "02020202020202020202020202020202",
+              "write": null,
+              "decision": "admit",
+              "reason": "shared-lru-miss",
+              "prior_reads": null,
+              "history_entries": 0,
+              "history_capacity": 0
+            },
+            {
+              "index": 3,
+              "id": "oh-r2",
+              "block": 0,
+              "source": "cache",
+              "data": "d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0",
+              "write": "oh-write",
+              "decision": "hit",
+              "reason": "shared-lru",
+              "prior_reads": null,
+              "history_entries": null,
+              "history_capacity": null
+            },
+            {
+              "index": 4,
+              "id": "oh-r3",
+              "block": 0,
+              "source": "cache",
+              "data": "d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0",
+              "write": "oh-write",
+              "decision": "hit",
+              "reason": "shared-lru",
+              "prior_reads": null,
+              "history_entries": null,
+              "history_capacity": null
+            },
+            {
+              "index": 17,
+              "id": "fade-r1",
+              "block": 0,
+              "source": "medium",
+              "data": "d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0",
+              "write": "oh-write",
+              "decision": "admit",
+              "reason": "shared-lru-miss",
+              "prior_reads": null,
+              "history_entries": 0,
+              "history_capacity": 0
+            },
+            {
+              "index": 18,
+              "id": "fade-r2",
+              "block": 0,
+              "source": "cache",
+              "data": "d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0",
+              "write": "oh-write",
+              "decision": "hit",
+              "reason": "shared-lru",
+              "prior_reads": null,
+              "history_entries": null,
+              "history_capacity": null
+            }
+          ],
+          "long_scan": [
+            {
+              "index": 5,
+              "id": "scan-1",
+              "block": 1,
+              "source": "medium",
+              "data": "00000000000000000000000000000000",
+              "write": null,
+              "decision": "admit",
+              "reason": "shared-lru-miss",
+              "prior_reads": null,
+              "history_entries": 0,
+              "history_capacity": 0
+            },
+            {
+              "index": 6,
+              "id": "scan-2",
+              "block": 2,
+              "source": "medium",
+              "data": "00000000000000000000000000000000",
+              "write": null,
+              "decision": "admit",
+              "reason": "shared-lru-miss",
+              "prior_reads": null,
+              "history_entries": 0,
+              "history_capacity": 0
+            },
+            {
+              "index": 7,
+              "id": "scan-3",
+              "block": 3,
+              "source": "medium",
+              "data": "00000000000000000000000000000000",
+              "write": null,
+              "decision": "admit",
+              "reason": "shared-lru-miss",
+              "prior_reads": null,
+              "history_entries": 0,
+              "history_capacity": 0
+            },
+            {
+              "index": 8,
+              "id": "scan-4",
+              "block": 4,
+              "source": "medium",
+              "data": "00000000000000000000000000000000",
+              "write": null,
+              "decision": "admit",
+              "reason": "shared-lru-miss",
+              "prior_reads": null,
+              "history_entries": 0,
+              "history_capacity": 0
+            },
+            {
+              "index": 9,
+              "id": "scan-5",
+              "block": 5,
+              "source": "medium",
+              "data": "00000000000000000000000000000000",
+              "write": null,
+              "decision": "admit",
+              "reason": "shared-lru-miss",
+              "prior_reads": null,
+              "history_entries": 0,
+              "history_capacity": 0
+            },
+            {
+              "index": 10,
+              "id": "scan-6",
+              "block": 6,
+              "source": "medium",
+              "data": "00000000000000000000000000000000",
+              "write": null,
+              "decision": "admit",
+              "reason": "shared-lru-miss",
+              "prior_reads": null,
+              "history_entries": 0,
+              "history_capacity": 0
+            },
+            {
+              "index": 11,
+              "id": "scan-7",
+              "block": 7,
+              "source": "medium",
+              "data": "00000000000000000000000000000000",
+              "write": null,
+              "decision": "admit",
+              "reason": "shared-lru-miss",
+              "prior_reads": null,
+              "history_entries": 0,
+              "history_capacity": 0
+            },
+            {
+              "index": 12,
+              "id": "scan-8",
+              "block": 8,
+              "source": "medium",
+              "data": "00000000000000000000000000000000",
+              "write": null,
+              "decision": "admit",
+              "reason": "shared-lru-miss",
+              "prior_reads": null,
+              "history_entries": 0,
+              "history_capacity": 0
+            },
+            {
+              "index": 13,
+              "id": "scan-9",
+              "block": 9,
+              "source": "medium",
+              "data": "00000000000000000000000000000000",
+              "write": null,
+              "decision": "admit",
+              "reason": "shared-lru-miss",
+              "prior_reads": null,
+              "history_entries": 0,
+              "history_capacity": 0
+            },
+            {
+              "index": 14,
+              "id": "scan-10",
+              "block": 10,
+              "source": "medium",
+              "data": "00000000000000000000000000000000",
+              "write": null,
+              "decision": "admit",
+              "reason": "shared-lru-miss",
+              "prior_reads": null,
+              "history_entries": 0,
+              "history_capacity": 0
+            },
+            {
+              "index": 15,
+              "id": "scan-11",
+              "block": 11,
+              "source": "medium",
+              "data": "00000000000000000000000000000000",
+              "write": null,
+              "decision": "admit",
+              "reason": "shared-lru-miss",
+              "prior_reads": null,
+              "history_entries": 0,
+              "history_capacity": 0
+            },
+            {
+              "index": 16,
+              "id": "scan-12",
+              "block": 12,
+              "source": "medium",
+              "data": "00000000000000000000000000000000",
+              "write": null,
+              "decision": "admit",
+              "reason": "shared-lru-miss",
+              "prior_reads": null,
+              "history_entries": 0,
+              "history_capacity": 0
+            }
+          ],
+          "loop_a_round1": [
+            {
+              "index": 19,
+              "id": "a1-4",
+              "block": 4,
+              "source": "medium",
+              "data": "00000000000000000000000000000000",
+              "write": null,
+              "decision": "admit",
+              "reason": "shared-lru-miss",
+              "prior_reads": null,
+              "history_entries": 0,
+              "history_capacity": 0
+            },
+            {
+              "index": 20,
+              "id": "a1-5",
+              "block": 5,
+              "source": "medium",
+              "data": "00000000000000000000000000000000",
+              "write": null,
+              "decision": "admit",
+              "reason": "shared-lru-miss",
+              "prior_reads": null,
+              "history_entries": 0,
+              "history_capacity": 0
+            },
+            {
+              "index": 21,
+              "id": "a1-6",
+              "block": 6,
+              "source": "medium",
+              "data": "00000000000000000000000000000000",
+              "write": null,
+              "decision": "admit",
+              "reason": "shared-lru-miss",
+              "prior_reads": null,
+              "history_entries": 0,
+              "history_capacity": 0
+            },
+            {
+              "index": 22,
+              "id": "a1-7",
+              "block": 7,
+              "source": "medium",
+              "data": "00000000000000000000000000000000",
+              "write": null,
+              "decision": "admit",
+              "reason": "shared-lru-miss",
+              "prior_reads": null,
+              "history_entries": 0,
+              "history_capacity": 0
+            }
+          ],
+          "loop_a_round2": [
+            {
+              "index": 23,
+              "id": "a2-4",
+              "block": 4,
+              "source": "cache",
+              "data": "00000000000000000000000000000000",
+              "write": null,
+              "decision": "hit",
+              "reason": "shared-lru",
+              "prior_reads": null,
+              "history_entries": null,
+              "history_capacity": null
+            },
+            {
+              "index": 24,
+              "id": "a2-5",
+              "block": 5,
+              "source": "cache",
+              "data": "00000000000000000000000000000000",
+              "write": null,
+              "decision": "hit",
+              "reason": "shared-lru",
+              "prior_reads": null,
+              "history_entries": null,
+              "history_capacity": null
+            },
+            {
+              "index": 25,
+              "id": "a2-6",
+              "block": 6,
+              "source": "cache",
+              "data": "00000000000000000000000000000000",
+              "write": null,
+              "decision": "hit",
+              "reason": "shared-lru",
+              "prior_reads": null,
+              "history_entries": null,
+              "history_capacity": null
+            },
+            {
+              "index": 26,
+              "id": "a2-7",
+              "block": 7,
+              "source": "cache",
+              "data": "00000000000000000000000000000000",
+              "write": null,
+              "decision": "hit",
+              "reason": "shared-lru",
+              "prior_reads": null,
+              "history_entries": null,
+              "history_capacity": null
+            }
+          ],
+          "loop_a_round3": [
+            {
+              "index": 27,
+              "id": "a3-4",
+              "block": 4,
+              "source": "cache",
+              "data": "00000000000000000000000000000000",
+              "write": null,
+              "decision": "hit",
+              "reason": "shared-lru",
+              "prior_reads": null,
+              "history_entries": null,
+              "history_capacity": null
+            },
+            {
+              "index": 28,
+              "id": "a3-5",
+              "block": 5,
+              "source": "cache",
+              "data": "00000000000000000000000000000000",
+              "write": null,
+              "decision": "hit",
+              "reason": "shared-lru",
+              "prior_reads": null,
+              "history_entries": null,
+              "history_capacity": null
+            },
+            {
+              "index": 29,
+              "id": "a3-6",
+              "block": 6,
+              "source": "cache",
+              "data": "00000000000000000000000000000000",
+              "write": null,
+              "decision": "hit",
+              "reason": "shared-lru",
+              "prior_reads": null,
+              "history_entries": null,
+              "history_capacity": null
+            },
+            {
+              "index": 30,
+              "id": "a3-7",
+              "block": 7,
+              "source": "cache",
+              "data": "00000000000000000000000000000000",
+              "write": null,
+              "decision": "hit",
+              "reason": "shared-lru",
+              "prior_reads": null,
+              "history_entries": null,
+              "history_capacity": null
+            }
+          ],
+          "loop_b_round1_fresh": [
+            {
+              "index": 31,
+              "id": "b1-16",
+              "block": 16,
+              "source": "medium",
+              "data": "00000000000000000000000000000000",
+              "write": null,
+              "decision": "admit",
+              "reason": "shared-lru-miss",
+              "prior_reads": null,
+              "history_entries": 0,
+              "history_capacity": 0
+            },
+            {
+              "index": 32,
+              "id": "b1-17",
+              "block": 17,
+              "source": "medium",
+              "data": "00000000000000000000000000000000",
+              "write": null,
+              "decision": "admit",
+              "reason": "shared-lru-miss",
+              "prior_reads": null,
+              "history_entries": 0,
+              "history_capacity": 0
+            },
+            {
+              "index": 33,
+              "id": "b1-18",
+              "block": 18,
+              "source": "medium",
+              "data": "00000000000000000000000000000000",
+              "write": null,
+              "decision": "admit",
+              "reason": "shared-lru-miss",
+              "prior_reads": null,
+              "history_entries": 0,
+              "history_capacity": 0
+            },
+            {
+              "index": 34,
+              "id": "b1-19",
+              "block": 19,
+              "source": "medium",
+              "data": "00000000000000000000000000000000",
+              "write": null,
+              "decision": "admit",
+              "reason": "shared-lru-miss",
+              "prior_reads": null,
+              "history_entries": 0,
+              "history_capacity": 0
+            }
+          ],
+          "loop_b_round2": [
+            {
+              "index": 35,
+              "id": "b2-16",
+              "block": 16,
+              "source": "cache",
+              "data": "00000000000000000000000000000000",
+              "write": null,
+              "decision": "hit",
+              "reason": "shared-lru",
+              "prior_reads": null,
+              "history_entries": null,
+              "history_capacity": null
+            },
+            {
+              "index": 36,
+              "id": "b2-17",
+              "block": 17,
+              "source": "cache",
+              "data": "00000000000000000000000000000000",
+              "write": null,
+              "decision": "hit",
+              "reason": "shared-lru",
+              "prior_reads": null,
+              "history_entries": null,
+              "history_capacity": null
+            },
+            {
+              "index": 37,
+              "id": "b2-18",
+              "block": 18,
+              "source": "cache",
+              "data": "00000000000000000000000000000000",
+              "write": null,
+              "decision": "hit",
+              "reason": "shared-lru",
+              "prior_reads": null,
+              "history_entries": null,
+              "history_capacity": null
+            },
+            {
+              "index": 38,
+              "id": "b2-19",
+              "block": 19,
+              "source": "cache",
+              "data": "00000000000000000000000000000000",
+              "write": null,
+              "decision": "hit",
+              "reason": "shared-lru",
+              "prior_reads": null,
+              "history_entries": null,
+              "history_capacity": null
+            }
+          ],
+          "loop_b_round3": [
+            {
+              "index": 39,
+              "id": "b3-16",
+              "block": 16,
+              "source": "cache",
+              "data": "00000000000000000000000000000000",
+              "write": null,
+              "decision": "hit",
+              "reason": "shared-lru",
+              "prior_reads": null,
+              "history_entries": null,
+              "history_capacity": null
+            },
+            {
+              "index": 40,
+              "id": "b3-17",
+              "block": 17,
+              "source": "cache",
+              "data": "00000000000000000000000000000000",
+              "write": null,
+              "decision": "hit",
+              "reason": "shared-lru",
+              "prior_reads": null,
+              "history_entries": null,
+              "history_capacity": null
+            },
+            {
+              "index": 41,
+              "id": "b3-18",
+              "block": 18,
+              "source": "cache",
+              "data": "00000000000000000000000000000000",
+              "write": null,
+              "decision": "hit",
+              "reason": "shared-lru",
+              "prior_reads": null,
+              "history_entries": null,
+              "history_capacity": null
+            },
+            {
+              "index": 42,
+              "id": "b3-19",
+              "block": 19,
+              "source": "cache",
+              "data": "00000000000000000000000000000000",
+              "write": null,
+              "decision": "hit",
+              "reason": "shared-lru",
+              "prior_reads": null,
+              "history_entries": null,
+              "history_capacity": null
+            }
+          ],
+          "post_cut_round1": [
+            {
+              "index": 44,
+              "id": "post-r1-16",
+              "block": 16,
+              "source": "medium",
+              "data": "00000000000000000000000000000000",
+              "write": null,
+              "decision": "admit",
+              "reason": "shared-lru-miss",
+              "prior_reads": null,
+              "history_entries": 0,
+              "history_capacity": 0
+            },
+            {
+              "index": 45,
+              "id": "post-r1-17",
+              "block": 17,
+              "source": "medium",
+              "data": "00000000000000000000000000000000",
+              "write": null,
+              "decision": "admit",
+              "reason": "shared-lru-miss",
+              "prior_reads": null,
+              "history_entries": 0,
+              "history_capacity": 0
+            },
+            {
+              "index": 46,
+              "id": "post-r1-18",
+              "block": 18,
+              "source": "medium",
+              "data": "00000000000000000000000000000000",
+              "write": null,
+              "decision": "admit",
+              "reason": "shared-lru-miss",
+              "prior_reads": null,
+              "history_entries": 0,
+              "history_capacity": 0
+            },
+            {
+              "index": 47,
+              "id": "post-r1-19",
+              "block": 19,
+              "source": "medium",
+              "data": "00000000000000000000000000000000",
+              "write": null,
+              "decision": "admit",
+              "reason": "shared-lru-miss",
+              "prior_reads": null,
+              "history_entries": 0,
+              "history_capacity": 0
+            }
+          ],
+          "post_cut_round2": [
+            {
+              "index": 48,
+              "id": "post-r2-16",
+              "block": 16,
+              "source": "cache",
+              "data": "00000000000000000000000000000000",
+              "write": null,
+              "decision": "hit",
+              "reason": "shared-lru",
+              "prior_reads": null,
+              "history_entries": null,
+              "history_capacity": null
+            },
+            {
+              "index": 49,
+              "id": "post-r2-17",
+              "block": 17,
+              "source": "cache",
+              "data": "00000000000000000000000000000000",
+              "write": null,
+              "decision": "hit",
+              "reason": "shared-lru",
+              "prior_reads": null,
+              "history_entries": null,
+              "history_capacity": null
+            },
+            {
+              "index": 50,
+              "id": "post-r2-18",
+              "block": 18,
+              "source": "cache",
+              "data": "00000000000000000000000000000000",
+              "write": null,
+              "decision": "hit",
+              "reason": "shared-lru",
+              "prior_reads": null,
+              "history_entries": null,
+              "history_capacity": null
+            },
+            {
+              "index": 51,
+              "id": "post-r2-19",
+              "block": 19,
+              "source": "cache",
+              "data": "00000000000000000000000000000000",
+              "write": null,
+              "decision": "hit",
+              "reason": "shared-lru",
+              "prior_reads": null,
+              "history_entries": null,
+              "history_capacity": null
+            }
+          ]
+        },
+        "trace": [
+          {
+            "index": 1,
+            "id": "oh-r1",
+            "block": 0,
+            "source": "medium",
+            "data": "02020202020202020202020202020202",
+            "write": null,
+            "decision": "admit",
+            "reason": "shared-lru-miss",
+            "prior_reads": null,
+            "history_entries": 0,
+            "history_capacity": 0
+          },
+          {
+            "index": 3,
+            "id": "oh-r2",
+            "block": 0,
+            "source": "cache",
+            "data": "d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0",
+            "write": "oh-write",
+            "decision": "hit",
+            "reason": "shared-lru",
+            "prior_reads": null,
+            "history_entries": null,
+            "history_capacity": null
+          },
+          {
+            "index": 4,
+            "id": "oh-r3",
+            "block": 0,
+            "source": "cache",
+            "data": "d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0",
+            "write": "oh-write",
+            "decision": "hit",
+            "reason": "shared-lru",
+            "prior_reads": null,
+            "history_entries": null,
+            "history_capacity": null
+          },
+          {
+            "index": 5,
+            "id": "scan-1",
+            "block": 1,
+            "source": "medium",
+            "data": "00000000000000000000000000000000",
+            "write": null,
+            "decision": "admit",
+            "reason": "shared-lru-miss",
+            "prior_reads": null,
+            "history_entries": 0,
+            "history_capacity": 0
+          },
+          {
+            "index": 6,
+            "id": "scan-2",
+            "block": 2,
+            "source": "medium",
+            "data": "00000000000000000000000000000000",
+            "write": null,
+            "decision": "admit",
+            "reason": "shared-lru-miss",
+            "prior_reads": null,
+            "history_entries": 0,
+            "history_capacity": 0
+          },
+          {
+            "index": 7,
+            "id": "scan-3",
+            "block": 3,
+            "source": "medium",
+            "data": "00000000000000000000000000000000",
+            "write": null,
+            "decision": "admit",
+            "reason": "shared-lru-miss",
+            "prior_reads": null,
+            "history_entries": 0,
+            "history_capacity": 0
+          },
+          {
+            "index": 8,
+            "id": "scan-4",
+            "block": 4,
+            "source": "medium",
+            "data": "00000000000000000000000000000000",
+            "write": null,
+            "decision": "admit",
+            "reason": "shared-lru-miss",
+            "prior_reads": null,
+            "history_entries": 0,
+            "history_capacity": 0
+          },
+          {
+            "index": 9,
+            "id": "scan-5",
+            "block": 5,
+            "source": "medium",
+            "data": "00000000000000000000000000000000",
+            "write": null,
+            "decision": "admit",
+            "reason": "shared-lru-miss",
+            "prior_reads": null,
+            "history_entries": 0,
+            "history_capacity": 0
+          },
+          {
+            "index": 10,
+            "id": "scan-6",
+            "block": 6,
+            "source": "medium",
+            "data": "00000000000000000000000000000000",
+            "write": null,
+            "decision": "admit",
+            "reason": "shared-lru-miss",
+            "prior_reads": null,
+            "history_entries": 0,
+            "history_capacity": 0
+          },
+          {
+            "index": 11,
+            "id": "scan-7",
+            "block": 7,
+            "source": "medium",
+            "data": "00000000000000000000000000000000",
+            "write": null,
+            "decision": "admit",
+            "reason": "shared-lru-miss",
+            "prior_reads": null,
+            "history_entries": 0,
+            "history_capacity": 0
+          },
+          {
+            "index": 12,
+            "id": "scan-8",
+            "block": 8,
+            "source": "medium",
+            "data": "00000000000000000000000000000000",
+            "write": null,
+            "decision": "admit",
+            "reason": "shared-lru-miss",
+            "prior_reads": null,
+            "history_entries": 0,
+            "history_capacity": 0
+          },
+          {
+            "index": 13,
+            "id": "scan-9",
+            "block": 9,
+            "source": "medium",
+            "data": "00000000000000000000000000000000",
+            "write": null,
+            "decision": "admit",
+            "reason": "shared-lru-miss",
+            "prior_reads": null,
+            "history_entries": 0,
+            "history_capacity": 0
+          },
+          {
+            "index": 14,
+            "id": "scan-10",
+            "block": 10,
+            "source": "medium",
+            "data": "00000000000000000000000000000000",
+            "write": null,
+            "decision": "admit",
+            "reason": "shared-lru-miss",
+            "prior_reads": null,
+            "history_entries": 0,
+            "history_capacity": 0
+          },
+          {
+            "index": 15,
+            "id": "scan-11",
+            "block": 11,
+            "source": "medium",
+            "data": "00000000000000000000000000000000",
+            "write": null,
+            "decision": "admit",
+            "reason": "shared-lru-miss",
+            "prior_reads": null,
+            "history_entries": 0,
+            "history_capacity": 0
+          },
+          {
+            "index": 16,
+            "id": "scan-12",
+            "block": 12,
+            "source": "medium",
+            "data": "00000000000000000000000000000000",
+            "write": null,
+            "decision": "admit",
+            "reason": "shared-lru-miss",
+            "prior_reads": null,
+            "history_entries": 0,
+            "history_capacity": 0
+          },
+          {
+            "index": 17,
+            "id": "fade-r1",
+            "block": 0,
+            "source": "medium",
+            "data": "d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0",
+            "write": "oh-write",
+            "decision": "admit",
+            "reason": "shared-lru-miss",
+            "prior_reads": null,
+            "history_entries": 0,
+            "history_capacity": 0
+          },
+          {
+            "index": 18,
+            "id": "fade-r2",
+            "block": 0,
+            "source": "cache",
+            "data": "d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0",
+            "write": "oh-write",
+            "decision": "hit",
+            "reason": "shared-lru",
+            "prior_reads": null,
+            "history_entries": null,
+            "history_capacity": null
+          },
+          {
+            "index": 19,
+            "id": "a1-4",
+            "block": 4,
+            "source": "medium",
+            "data": "00000000000000000000000000000000",
+            "write": null,
+            "decision": "admit",
+            "reason": "shared-lru-miss",
+            "prior_reads": null,
+            "history_entries": 0,
+            "history_capacity": 0
+          },
+          {
+            "index": 20,
+            "id": "a1-5",
+            "block": 5,
+            "source": "medium",
+            "data": "00000000000000000000000000000000",
+            "write": null,
+            "decision": "admit",
+            "reason": "shared-lru-miss",
+            "prior_reads": null,
+            "history_entries": 0,
+            "history_capacity": 0
+          },
+          {
+            "index": 21,
+            "id": "a1-6",
+            "block": 6,
+            "source": "medium",
+            "data": "00000000000000000000000000000000",
+            "write": null,
+            "decision": "admit",
+            "reason": "shared-lru-miss",
+            "prior_reads": null,
+            "history_entries": 0,
+            "history_capacity": 0
+          },
+          {
+            "index": 22,
+            "id": "a1-7",
+            "block": 7,
+            "source": "medium",
+            "data": "00000000000000000000000000000000",
+            "write": null,
+            "decision": "admit",
+            "reason": "shared-lru-miss",
+            "prior_reads": null,
+            "history_entries": 0,
+            "history_capacity": 0
+          },
+          {
+            "index": 23,
+            "id": "a2-4",
+            "block": 4,
+            "source": "cache",
+            "data": "00000000000000000000000000000000",
+            "write": null,
+            "decision": "hit",
+            "reason": "shared-lru",
+            "prior_reads": null,
+            "history_entries": null,
+            "history_capacity": null
+          },
+          {
+            "index": 24,
+            "id": "a2-5",
+            "block": 5,
+            "source": "cache",
+            "data": "00000000000000000000000000000000",
+            "write": null,
+            "decision": "hit",
+            "reason": "shared-lru",
+            "prior_reads": null,
+            "history_entries": null,
+            "history_capacity": null
+          },
+          {
+            "index": 25,
+            "id": "a2-6",
+            "block": 6,
+            "source": "cache",
+            "data": "00000000000000000000000000000000",
+            "write": null,
+            "decision": "hit",
+            "reason": "shared-lru",
+            "prior_reads": null,
+            "history_entries": null,
+            "history_capacity": null
+          },
+          {
+            "index": 26,
+            "id": "a2-7",
+            "block": 7,
+            "source": "cache",
+            "data": "00000000000000000000000000000000",
+            "write": null,
+            "decision": "hit",
+            "reason": "shared-lru",
+            "prior_reads": null,
+            "history_entries": null,
+            "history_capacity": null
+          },
+          {
+            "index": 27,
+            "id": "a3-4",
+            "block": 4,
+            "source": "cache",
+            "data": "00000000000000000000000000000000",
+            "write": null,
+            "decision": "hit",
+            "reason": "shared-lru",
+            "prior_reads": null,
+            "history_entries": null,
+            "history_capacity": null
+          },
+          {
+            "index": 28,
+            "id": "a3-5",
+            "block": 5,
+            "source": "cache",
+            "data": "00000000000000000000000000000000",
+            "write": null,
+            "decision": "hit",
+            "reason": "shared-lru",
+            "prior_reads": null,
+            "history_entries": null,
+            "history_capacity": null
+          },
+          {
+            "index": 29,
+            "id": "a3-6",
+            "block": 6,
+            "source": "cache",
+            "data": "00000000000000000000000000000000",
+            "write": null,
+            "decision": "hit",
+            "reason": "shared-lru",
+            "prior_reads": null,
+            "history_entries": null,
+            "history_capacity": null
+          },
+          {
+            "index": 30,
+            "id": "a3-7",
+            "block": 7,
+            "source": "cache",
+            "data": "00000000000000000000000000000000",
+            "write": null,
+            "decision": "hit",
+            "reason": "shared-lru",
+            "prior_reads": null,
+            "history_entries": null,
+            "history_capacity": null
+          },
+          {
+            "index": 31,
+            "id": "b1-16",
+            "block": 16,
+            "source": "medium",
+            "data": "00000000000000000000000000000000",
+            "write": null,
+            "decision": "admit",
+            "reason": "shared-lru-miss",
+            "prior_reads": null,
+            "history_entries": 0,
+            "history_capacity": 0
+          },
+          {
+            "index": 32,
+            "id": "b1-17",
+            "block": 17,
+            "source": "medium",
+            "data": "00000000000000000000000000000000",
+            "write": null,
+            "decision": "admit",
+            "reason": "shared-lru-miss",
+            "prior_reads": null,
+            "history_entries": 0,
+            "history_capacity": 0
+          },
+          {
+            "index": 33,
+            "id": "b1-18",
+            "block": 18,
+            "source": "medium",
+            "data": "00000000000000000000000000000000",
+            "write": null,
+            "decision": "admit",
+            "reason": "shared-lru-miss",
+            "prior_reads": null,
+            "history_entries": 0,
+            "history_capacity": 0
+          },
+          {
+            "index": 34,
+            "id": "b1-19",
+            "block": 19,
+            "source": "medium",
+            "data": "00000000000000000000000000000000",
+            "write": null,
+            "decision": "admit",
+            "reason": "shared-lru-miss",
+            "prior_reads": null,
+            "history_entries": 0,
+            "history_capacity": 0
+          },
+          {
+            "index": 35,
+            "id": "b2-16",
+            "block": 16,
+            "source": "cache",
+            "data": "00000000000000000000000000000000",
+            "write": null,
+            "decision": "hit",
+            "reason": "shared-lru",
+            "prior_reads": null,
+            "history_entries": null,
+            "history_capacity": null
+          },
+          {
+            "index": 36,
+            "id": "b2-17",
+            "block": 17,
+            "source": "cache",
+            "data": "00000000000000000000000000000000",
+            "write": null,
+            "decision": "hit",
+            "reason": "shared-lru",
+            "prior_reads": null,
+            "history_entries": null,
+            "history_capacity": null
+          },
+          {
+            "index": 37,
+            "id": "b2-18",
+            "block": 18,
+            "source": "cache",
+            "data": "00000000000000000000000000000000",
+            "write": null,
+            "decision": "hit",
+            "reason": "shared-lru",
+            "prior_reads": null,
+            "history_entries": null,
+            "history_capacity": null
+          },
+          {
+            "index": 38,
+            "id": "b2-19",
+            "block": 19,
+            "source": "cache",
+            "data": "00000000000000000000000000000000",
+            "write": null,
+            "decision": "hit",
+            "reason": "shared-lru",
+            "prior_reads": null,
+            "history_entries": null,
+            "history_capacity": null
+          },
+          {
+            "index": 39,
+            "id": "b3-16",
+            "block": 16,
+            "source": "cache",
+            "data": "00000000000000000000000000000000",
+            "write": null,
+            "decision": "hit",
+            "reason": "shared-lru",
+            "prior_reads": null,
+            "history_entries": null,
+            "history_capacity": null
+          },
+          {
+            "index": 40,
+            "id": "b3-17",
+            "block": 17,
+            "source": "cache",
+            "data": "00000000000000000000000000000000",
+            "write": null,
+            "decision": "hit",
+            "reason": "shared-lru",
+            "prior_reads": null,
+            "history_entries": null,
+            "history_capacity": null
+          },
+          {
+            "index": 41,
+            "id": "b3-18",
+            "block": 18,
+            "source": "cache",
+            "data": "00000000000000000000000000000000",
+            "write": null,
+            "decision": "hit",
+            "reason": "shared-lru",
+            "prior_reads": null,
+            "history_entries": null,
+            "history_capacity": null
+          },
+          {
+            "index": 42,
+            "id": "b3-19",
+            "block": 19,
+            "source": "cache",
+            "data": "00000000000000000000000000000000",
+            "write": null,
+            "decision": "hit",
+            "reason": "shared-lru",
+            "prior_reads": null,
+            "history_entries": null,
+            "history_capacity": null
+          },
+          {
+            "index": 44,
+            "id": "post-r1-16",
+            "block": 16,
+            "source": "medium",
+            "data": "00000000000000000000000000000000",
+            "write": null,
+            "decision": "admit",
+            "reason": "shared-lru-miss",
+            "prior_reads": null,
+            "history_entries": 0,
+            "history_capacity": 0
+          },
+          {
+            "index": 45,
+            "id": "post-r1-17",
+            "block": 17,
+            "source": "medium",
+            "data": "00000000000000000000000000000000",
+            "write": null,
+            "decision": "admit",
+            "reason": "shared-lru-miss",
+            "prior_reads": null,
+            "history_entries": 0,
+            "history_capacity": 0
+          },
+          {
+            "index": 46,
+            "id": "post-r1-18",
+            "block": 18,
+            "source": "medium",
+            "data": "00000000000000000000000000000000",
+            "write": null,
+            "decision": "admit",
+            "reason": "shared-lru-miss",
+            "prior_reads": null,
+            "history_entries": 0,
+            "history_capacity": 0
+          },
+          {
+            "index": 47,
+            "id": "post-r1-19",
+            "block": 19,
+            "source": "medium",
+            "data": "00000000000000000000000000000000",
+            "write": null,
+            "decision": "admit",
+            "reason": "shared-lru-miss",
+            "prior_reads": null,
+            "history_entries": 0,
+            "history_capacity": 0
+          },
+          {
+            "index": 48,
+            "id": "post-r2-16",
+            "block": 16,
+            "source": "cache",
+            "data": "00000000000000000000000000000000",
+            "write": null,
+            "decision": "hit",
+            "reason": "shared-lru",
+            "prior_reads": null,
+            "history_entries": null,
+            "history_capacity": null
+          },
+          {
+            "index": 49,
+            "id": "post-r2-17",
+            "block": 17,
+            "source": "cache",
+            "data": "00000000000000000000000000000000",
+            "write": null,
+            "decision": "hit",
+            "reason": "shared-lru",
+            "prior_reads": null,
+            "history_entries": null,
+            "history_capacity": null
+          },
+          {
+            "index": 50,
+            "id": "post-r2-18",
+            "block": 18,
+            "source": "cache",
+            "data": "00000000000000000000000000000000",
+            "write": null,
+            "decision": "hit",
+            "reason": "shared-lru",
+            "prior_reads": null,
+            "history_entries": null,
+            "history_capacity": null
+          },
+          {
+            "index": 51,
+            "id": "post-r2-19",
+            "block": 19,
+            "source": "cache",
+            "data": "00000000000000000000000000000000",
+            "write": null,
+            "decision": "hit",
+            "reason": "shared-lru",
+            "prior_reads": null,
+            "history_entries": null,
+            "history_capacity": null
+          }
+        ],
+        "peak_history_entries": 0,
+        "bypass_events": [],
+        "read_induced_dirty_destages": [
+          {
+            "event_index": 8,
+            "command": "scan-4",
+            "block": 0,
+            "write": "oh-write",
+            "cause": "evict"
+          }
+        ],
+        "cut": {
+          "id": "cut-end",
+          "epoch": 1,
+          "lost": [],
+          "history_reset": {
+            "policy": "lru",
+            "cleared_entries": 0,
+            "capacity": 0,
+            "survives_cut": false,
+            "note": "基线策略无附加读历史。"
+          }
+        },
+        "final_history": []
+      },
+      "reuse": {
+        "summary": {
+          "stable_writes": 1,
+          "commit_causes": {
+            "evict": 1
+          },
+          "read_hits": 16,
+          "read_misses": 33,
+          "admission_decisions": {
+            "hit": 16,
+            "admit": 12,
+            "bypass": 21
+          },
+          "read_induced_evict_commits": 1,
+          "lost_writes": 0,
+          "peak_dirty": 1
+        },
+        "admission_meta": {
+          "policy": "reuse",
+          "rule": "首次冷读仅登记重访历史并旁路介质；同一地址第二次及以后被读的缺失才准入，准入仍走同一数据槽上限与脏淘汰先落稳规则。",
+          "history_capacity": 20,
+          "history_entries": 4,
+          "history_survives_cut": false,
+          "entry_fields": [
+            "block",
+            "reads",
+            "last"
+          ],
+          "history": [
+            {
+              "block": 16,
+              "reads": 2,
+              "last": 48
+            },
+            {
+              "block": 17,
+              "reads": 2,
+              "last": 49
+            },
+            {
+              "block": 18,
+              "reads": 2,
+              "last": 50
+            },
+            {
+              "block": 19,
+              "reads": 2,
+              "last": 51
+            }
+          ]
+        },
+        "phases": {
+          "old_hotspot": [
+            {
+              "index": 1,
+              "id": "oh-r1",
+              "block": 0,
+              "source": "medium",
+              "data": "02020202020202020202020202020202",
+              "write": null,
+              "decision": "bypass",
+              "reason": "first-encounter-cold-scan",
+              "prior_reads": 0,
+              "history_entries": 1,
+              "history_capacity": 20
+            },
+            {
+              "index": 3,
+              "id": "oh-r2",
+              "block": 0,
+              "source": "cache",
+              "data": "d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0",
+              "write": "oh-write",
+              "decision": "hit",
+              "reason": "resident-lru",
+              "prior_reads": 1,
+              "history_entries": 1,
+              "history_capacity": 20
+            },
+            {
+              "index": 4,
+              "id": "oh-r3",
+              "block": 0,
+              "source": "cache",
+              "data": "d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0",
+              "write": "oh-write",
+              "decision": "hit",
+              "reason": "resident-lru",
+              "prior_reads": 2,
+              "history_entries": 1,
+              "history_capacity": 20
+            },
+            {
+              "index": 17,
+              "id": "fade-r1",
+              "block": 0,
+              "source": "cache",
+              "data": "d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0",
+              "write": "oh-write",
+              "decision": "hit",
+              "reason": "resident-lru",
+              "prior_reads": 3,
+              "history_entries": 13,
+              "history_capacity": 20
+            },
+            {
+              "index": 18,
+              "id": "fade-r2",
+              "block": 0,
+              "source": "cache",
+              "data": "d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0",
+              "write": "oh-write",
+              "decision": "hit",
+              "reason": "resident-lru",
+              "prior_reads": 4,
+              "history_entries": 13,
+              "history_capacity": 20
+            }
+          ],
+          "long_scan": [
+            {
+              "index": 5,
+              "id": "scan-1",
+              "block": 1,
+              "source": "medium",
+              "data": "00000000000000000000000000000000",
+              "write": null,
+              "decision": "bypass",
+              "reason": "first-encounter-cold-scan",
+              "prior_reads": 0,
+              "history_entries": 2,
+              "history_capacity": 20
+            },
+            {
+              "index": 6,
+              "id": "scan-2",
+              "block": 2,
+              "source": "medium",
+              "data": "00000000000000000000000000000000",
+              "write": null,
+              "decision": "bypass",
+              "reason": "first-encounter-cold-scan",
+              "prior_reads": 0,
+              "history_entries": 3,
+              "history_capacity": 20
+            },
+            {
+              "index": 7,
+              "id": "scan-3",
+              "block": 3,
+              "source": "medium",
+              "data": "00000000000000000000000000000000",
+              "write": null,
+              "decision": "bypass",
+              "reason": "first-encounter-cold-scan",
+              "prior_reads": 0,
+              "history_entries": 4,
+              "history_capacity": 20
+            },
+            {
+              "index": 8,
+              "id": "scan-4",
+              "block": 4,
+              "source": "medium",
+              "data": "00000000000000000000000000000000",
+              "write": null,
+              "decision": "bypass",
+              "reason": "first-encounter-cold-scan",
+              "prior_reads": 0,
+              "history_entries": 5,
+              "history_capacity": 20
+            },
+            {
+              "index": 9,
+              "id": "scan-5",
+              "block": 5,
+              "source": "medium",
+              "data": "00000000000000000000000000000000",
+              "write": null,
+              "decision": "bypass",
+              "reason": "first-encounter-cold-scan",
+              "prior_reads": 0,
+              "history_entries": 6,
+              "history_capacity": 20
+            },
+            {
+              "index": 10,
+              "id": "scan-6",
+              "block": 6,
+              "source": "medium",
+              "data": "00000000000000000000000000000000",
+              "write": null,
+              "decision": "bypass",
+              "reason": "first-encounter-cold-scan",
+              "prior_reads": 0,
+              "history_entries": 7,
+              "history_capacity": 20
+            },
+            {
+              "index": 11,
+              "id": "scan-7",
+              "block": 7,
+              "source": "medium",
+              "data": "00000000000000000000000000000000",
+              "write": null,
+              "decision": "bypass",
+              "reason": "first-encounter-cold-scan",
+              "prior_reads": 0,
+              "history_entries": 8,
+              "history_capacity": 20
+            },
+            {
+              "index": 12,
+              "id": "scan-8",
+              "block": 8,
+              "source": "medium",
+              "data": "00000000000000000000000000000000",
+              "write": null,
+              "decision": "bypass",
+              "reason": "first-encounter-cold-scan",
+              "prior_reads": 0,
+              "history_entries": 9,
+              "history_capacity": 20
+            },
+            {
+              "index": 13,
+              "id": "scan-9",
+              "block": 9,
+              "source": "medium",
+              "data": "00000000000000000000000000000000",
+              "write": null,
+              "decision": "bypass",
+              "reason": "first-encounter-cold-scan",
+              "prior_reads": 0,
+              "history_entries": 10,
+              "history_capacity": 20
+            },
+            {
+              "index": 14,
+              "id": "scan-10",
+              "block": 10,
+              "source": "medium",
+              "data": "00000000000000000000000000000000",
+              "write": null,
+              "decision": "bypass",
+              "reason": "first-encounter-cold-scan",
+              "prior_reads": 0,
+              "history_entries": 11,
+              "history_capacity": 20
+            },
+            {
+              "index": 15,
+              "id": "scan-11",
+              "block": 11,
+              "source": "medium",
+              "data": "00000000000000000000000000000000",
+              "write": null,
+              "decision": "bypass",
+              "reason": "first-encounter-cold-scan",
+              "prior_reads": 0,
+              "history_entries": 12,
+              "history_capacity": 20
+            },
+            {
+              "index": 16,
+              "id": "scan-12",
+              "block": 12,
+              "source": "medium",
+              "data": "00000000000000000000000000000000",
+              "write": null,
+              "decision": "bypass",
+              "reason": "first-encounter-cold-scan",
+              "prior_reads": 0,
+              "history_entries": 13,
+              "history_capacity": 20
+            }
+          ],
+          "loop_a_round1": [
+            {
+              "index": 19,
+              "id": "a1-4",
+              "block": 4,
+              "source": "medium",
+              "data": "00000000000000000000000000000000",
+              "write": null,
+              "decision": "admit",
+              "reason": "reread-confirmed",
+              "prior_reads": 1,
+              "history_entries": 13,
+              "history_capacity": 20
+            },
+            {
+              "index": 20,
+              "id": "a1-5",
+              "block": 5,
+              "source": "medium",
+              "data": "00000000000000000000000000000000",
+              "write": null,
+              "decision": "admit",
+              "reason": "reread-confirmed",
+              "prior_reads": 1,
+              "history_entries": 13,
+              "history_capacity": 20
+            },
+            {
+              "index": 21,
+              "id": "a1-6",
+              "block": 6,
+              "source": "medium",
+              "data": "00000000000000000000000000000000",
+              "write": null,
+              "decision": "admit",
+              "reason": "reread-confirmed",
+              "prior_reads": 1,
+              "history_entries": 13,
+              "history_capacity": 20
+            },
+            {
+              "index": 22,
+              "id": "a1-7",
+              "block": 7,
+              "source": "medium",
+              "data": "00000000000000000000000000000000",
+              "write": null,
+              "decision": "admit",
+              "reason": "reread-confirmed",
+              "prior_reads": 1,
+              "history_entries": 13,
+              "history_capacity": 20
+            }
+          ],
+          "loop_a_round2": [
+            {
+              "index": 23,
+              "id": "a2-4",
+              "block": 4,
+              "source": "cache",
+              "data": "00000000000000000000000000000000",
+              "write": null,
+              "decision": "hit",
+              "reason": "resident-lru",
+              "prior_reads": 2,
+              "history_entries": 13,
+              "history_capacity": 20
+            },
+            {
+              "index": 24,
+              "id": "a2-5",
+              "block": 5,
+              "source": "cache",
+              "data": "00000000000000000000000000000000",
+              "write": null,
+              "decision": "hit",
+              "reason": "resident-lru",
+              "prior_reads": 2,
+              "history_entries": 13,
+              "history_capacity": 20
+            },
+            {
+              "index": 25,
+              "id": "a2-6",
+              "block": 6,
+              "source": "cache",
+              "data": "00000000000000000000000000000000",
+              "write": null,
+              "decision": "hit",
+              "reason": "resident-lru",
+              "prior_reads": 2,
+              "history_entries": 13,
+              "history_capacity": 20
+            },
+            {
+              "index": 26,
+              "id": "a2-7",
+              "block": 7,
+              "source": "cache",
+              "data": "00000000000000000000000000000000",
+              "write": null,
+              "decision": "hit",
+              "reason": "resident-lru",
+              "prior_reads": 2,
+              "history_entries": 13,
+              "history_capacity": 20
+            }
+          ],
+          "loop_a_round3": [
+            {
+              "index": 27,
+              "id": "a3-4",
+              "block": 4,
+              "source": "cache",
+              "data": "00000000000000000000000000000000",
+              "write": null,
+              "decision": "hit",
+              "reason": "resident-lru",
+              "prior_reads": 3,
+              "history_entries": 13,
+              "history_capacity": 20
+            },
+            {
+              "index": 28,
+              "id": "a3-5",
+              "block": 5,
+              "source": "cache",
+              "data": "00000000000000000000000000000000",
+              "write": null,
+              "decision": "hit",
+              "reason": "resident-lru",
+              "prior_reads": 3,
+              "history_entries": 13,
+              "history_capacity": 20
+            },
+            {
+              "index": 29,
+              "id": "a3-6",
+              "block": 6,
+              "source": "cache",
+              "data": "00000000000000000000000000000000",
+              "write": null,
+              "decision": "hit",
+              "reason": "resident-lru",
+              "prior_reads": 3,
+              "history_entries": 13,
+              "history_capacity": 20
+            },
+            {
+              "index": 30,
+              "id": "a3-7",
+              "block": 7,
+              "source": "cache",
+              "data": "00000000000000000000000000000000",
+              "write": null,
+              "decision": "hit",
+              "reason": "resident-lru",
+              "prior_reads": 3,
+              "history_entries": 13,
+              "history_capacity": 20
+            }
+          ],
+          "loop_b_round1_fresh": [
+            {
+              "index": 31,
+              "id": "b1-16",
+              "block": 16,
+              "source": "medium",
+              "data": "00000000000000000000000000000000",
+              "write": null,
+              "decision": "bypass",
+              "reason": "first-encounter-cold-scan",
+              "prior_reads": 0,
+              "history_entries": 14,
+              "history_capacity": 20
+            },
+            {
+              "index": 32,
+              "id": "b1-17",
+              "block": 17,
+              "source": "medium",
+              "data": "00000000000000000000000000000000",
+              "write": null,
+              "decision": "bypass",
+              "reason": "first-encounter-cold-scan",
+              "prior_reads": 0,
+              "history_entries": 15,
+              "history_capacity": 20
+            },
+            {
+              "index": 33,
+              "id": "b1-18",
+              "block": 18,
+              "source": "medium",
+              "data": "00000000000000000000000000000000",
+              "write": null,
+              "decision": "bypass",
+              "reason": "first-encounter-cold-scan",
+              "prior_reads": 0,
+              "history_entries": 16,
+              "history_capacity": 20
+            },
+            {
+              "index": 34,
+              "id": "b1-19",
+              "block": 19,
+              "source": "medium",
+              "data": "00000000000000000000000000000000",
+              "write": null,
+              "decision": "bypass",
+              "reason": "first-encounter-cold-scan",
+              "prior_reads": 0,
+              "history_entries": 17,
+              "history_capacity": 20
+            }
+          ],
+          "loop_b_round2": [
+            {
+              "index": 35,
+              "id": "b2-16",
+              "block": 16,
+              "source": "medium",
+              "data": "00000000000000000000000000000000",
+              "write": null,
+              "decision": "admit",
+              "reason": "reread-confirmed",
+              "prior_reads": 1,
+              "history_entries": 17,
+              "history_capacity": 20
+            },
+            {
+              "index": 36,
+              "id": "b2-17",
+              "block": 17,
+              "source": "medium",
+              "data": "00000000000000000000000000000000",
+              "write": null,
+              "decision": "admit",
+              "reason": "reread-confirmed",
+              "prior_reads": 1,
+              "history_entries": 17,
+              "history_capacity": 20
+            },
+            {
+              "index": 37,
+              "id": "b2-18",
+              "block": 18,
+              "source": "medium",
+              "data": "00000000000000000000000000000000",
+              "write": null,
+              "decision": "admit",
+              "reason": "reread-confirmed",
+              "prior_reads": 1,
+              "history_entries": 17,
+              "history_capacity": 20
+            },
+            {
+              "index": 38,
+              "id": "b2-19",
+              "block": 19,
+              "source": "medium",
+              "data": "00000000000000000000000000000000",
+              "write": null,
+              "decision": "admit",
+              "reason": "reread-confirmed",
+              "prior_reads": 1,
+              "history_entries": 17,
+              "history_capacity": 20
+            }
+          ],
+          "loop_b_round3": [
+            {
+              "index": 39,
+              "id": "b3-16",
+              "block": 16,
+              "source": "cache",
+              "data": "00000000000000000000000000000000",
+              "write": null,
+              "decision": "hit",
+              "reason": "resident-lru",
+              "prior_reads": 2,
+              "history_entries": 17,
+              "history_capacity": 20
+            },
+            {
+              "index": 40,
+              "id": "b3-17",
+              "block": 17,
+              "source": "cache",
+              "data": "00000000000000000000000000000000",
+              "write": null,
+              "decision": "hit",
+              "reason": "resident-lru",
+              "prior_reads": 2,
+              "history_entries": 17,
+              "history_capacity": 20
+            },
+            {
+              "index": 41,
+              "id": "b3-18",
+              "block": 18,
+              "source": "cache",
+              "data": "00000000000000000000000000000000",
+              "write": null,
+              "decision": "hit",
+              "reason": "resident-lru",
+              "prior_reads": 2,
+              "history_entries": 17,
+              "history_capacity": 20
+            },
+            {
+              "index": 42,
+              "id": "b3-19",
+              "block": 19,
+              "source": "cache",
+              "data": "00000000000000000000000000000000",
+              "write": null,
+              "decision": "hit",
+              "reason": "resident-lru",
+              "prior_reads": 2,
+              "history_entries": 17,
+              "history_capacity": 20
+            }
+          ],
+          "post_cut_round1": [
+            {
+              "index": 44,
+              "id": "post-r1-16",
+              "block": 16,
+              "source": "medium",
+              "data": "00000000000000000000000000000000",
+              "write": null,
+              "decision": "bypass",
+              "reason": "first-encounter-cold-scan",
+              "prior_reads": 0,
+              "history_entries": 1,
+              "history_capacity": 20
+            },
+            {
+              "index": 45,
+              "id": "post-r1-17",
+              "block": 17,
+              "source": "medium",
+              "data": "00000000000000000000000000000000",
+              "write": null,
+              "decision": "bypass",
+              "reason": "first-encounter-cold-scan",
+              "prior_reads": 0,
+              "history_entries": 2,
+              "history_capacity": 20
+            },
+            {
+              "index": 46,
+              "id": "post-r1-18",
+              "block": 18,
+              "source": "medium",
+              "data": "00000000000000000000000000000000",
+              "write": null,
+              "decision": "bypass",
+              "reason": "first-encounter-cold-scan",
+              "prior_reads": 0,
+              "history_entries": 3,
+              "history_capacity": 20
+            },
+            {
+              "index": 47,
+              "id": "post-r1-19",
+              "block": 19,
+              "source": "medium",
+              "data": "00000000000000000000000000000000",
+              "write": null,
+              "decision": "bypass",
+              "reason": "first-encounter-cold-scan",
+              "prior_reads": 0,
+              "history_entries": 4,
+              "history_capacity": 20
+            }
+          ],
+          "post_cut_round2": [
+            {
+              "index": 48,
+              "id": "post-r2-16",
+              "block": 16,
+              "source": "medium",
+              "data": "00000000000000000000000000000000",
+              "write": null,
+              "decision": "admit",
+              "reason": "reread-confirmed",
+              "prior_reads": 1,
+              "history_entries": 4,
+              "history_capacity": 20
+            },
+            {
+              "index": 49,
+              "id": "post-r2-17",
+              "block": 17,
+              "source": "medium",
+              "data": "00000000000000000000000000000000",
+              "write": null,
+              "decision": "admit",
+              "reason": "reread-confirmed",
+              "prior_reads": 1,
+              "history_entries": 4,
+              "history_capacity": 20
+            },
+            {
+              "index": 50,
+              "id": "post-r2-18",
+              "block": 18,
+              "source": "medium",
+              "data": "00000000000000000000000000000000",
+              "write": null,
+              "decision": "admit",
+              "reason": "reread-confirmed",
+              "prior_reads": 1,
+              "history_entries": 4,
+              "history_capacity": 20
+            },
+            {
+              "index": 51,
+              "id": "post-r2-19",
+              "block": 19,
+              "source": "medium",
+              "data": "00000000000000000000000000000000",
+              "write": null,
+              "decision": "admit",
+              "reason": "reread-confirmed",
+              "prior_reads": 1,
+              "history_entries": 4,
+              "history_capacity": 20
+            }
+          ]
+        },
+        "trace": [
+          {
+            "index": 1,
+            "id": "oh-r1",
+            "block": 0,
+            "source": "medium",
+            "data": "02020202020202020202020202020202",
+            "write": null,
+            "decision": "bypass",
+            "reason": "first-encounter-cold-scan",
+            "prior_reads": 0,
+            "history_entries": 1,
+            "history_capacity": 20
+          },
+          {
+            "index": 3,
+            "id": "oh-r2",
+            "block": 0,
+            "source": "cache",
+            "data": "d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0",
+            "write": "oh-write",
+            "decision": "hit",
+            "reason": "resident-lru",
+            "prior_reads": 1,
+            "history_entries": 1,
+            "history_capacity": 20
+          },
+          {
+            "index": 4,
+            "id": "oh-r3",
+            "block": 0,
+            "source": "cache",
+            "data": "d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0",
+            "write": "oh-write",
+            "decision": "hit",
+            "reason": "resident-lru",
+            "prior_reads": 2,
+            "history_entries": 1,
+            "history_capacity": 20
+          },
+          {
+            "index": 5,
+            "id": "scan-1",
+            "block": 1,
+            "source": "medium",
+            "data": "00000000000000000000000000000000",
+            "write": null,
+            "decision": "bypass",
+            "reason": "first-encounter-cold-scan",
+            "prior_reads": 0,
+            "history_entries": 2,
+            "history_capacity": 20
+          },
+          {
+            "index": 6,
+            "id": "scan-2",
+            "block": 2,
+            "source": "medium",
+            "data": "00000000000000000000000000000000",
+            "write": null,
+            "decision": "bypass",
+            "reason": "first-encounter-cold-scan",
+            "prior_reads": 0,
+            "history_entries": 3,
+            "history_capacity": 20
+          },
+          {
+            "index": 7,
+            "id": "scan-3",
+            "block": 3,
+            "source": "medium",
+            "data": "00000000000000000000000000000000",
+            "write": null,
+            "decision": "bypass",
+            "reason": "first-encounter-cold-scan",
+            "prior_reads": 0,
+            "history_entries": 4,
+            "history_capacity": 20
+          },
+          {
+            "index": 8,
+            "id": "scan-4",
+            "block": 4,
+            "source": "medium",
+            "data": "00000000000000000000000000000000",
+            "write": null,
+            "decision": "bypass",
+            "reason": "first-encounter-cold-scan",
+            "prior_reads": 0,
+            "history_entries": 5,
+            "history_capacity": 20
+          },
+          {
+            "index": 9,
+            "id": "scan-5",
+            "block": 5,
+            "source": "medium",
+            "data": "00000000000000000000000000000000",
+            "write": null,
+            "decision": "bypass",
+            "reason": "first-encounter-cold-scan",
+            "prior_reads": 0,
+            "history_entries": 6,
+            "history_capacity": 20
+          },
+          {
+            "index": 10,
+            "id": "scan-6",
+            "block": 6,
+            "source": "medium",
+            "data": "00000000000000000000000000000000",
+            "write": null,
+            "decision": "bypass",
+            "reason": "first-encounter-cold-scan",
+            "prior_reads": 0,
+            "history_entries": 7,
+            "history_capacity": 20
+          },
+          {
+            "index": 11,
+            "id": "scan-7",
+            "block": 7,
+            "source": "medium",
+            "data": "00000000000000000000000000000000",
+            "write": null,
+            "decision": "bypass",
+            "reason": "first-encounter-cold-scan",
+            "prior_reads": 0,
+            "history_entries": 8,
+            "history_capacity": 20
+          },
+          {
+            "index": 12,
+            "id": "scan-8",
+            "block": 8,
+            "source": "medium",
+            "data": "00000000000000000000000000000000",
+            "write": null,
+            "decision": "bypass",
+            "reason": "first-encounter-cold-scan",
+            "prior_reads": 0,
+            "history_entries": 9,
+            "history_capacity": 20
+          },
+          {
+            "index": 13,
+            "id": "scan-9",
+            "block": 9,
+            "source": "medium",
+            "data": "00000000000000000000000000000000",
+            "write": null,
+            "decision": "bypass",
+            "reason": "first-encounter-cold-scan",
+            "prior_reads": 0,
+            "history_entries": 10,
+            "history_capacity": 20
+          },
+          {
+            "index": 14,
+            "id": "scan-10",
+            "block": 10,
+            "source": "medium",
+            "data": "00000000000000000000000000000000",
+            "write": null,
+            "decision": "bypass",
+            "reason": "first-encounter-cold-scan",
+            "prior_reads": 0,
+            "history_entries": 11,
+            "history_capacity": 20
+          },
+          {
+            "index": 15,
+            "id": "scan-11",
+            "block": 11,
+            "source": "medium",
+            "data": "00000000000000000000000000000000",
+            "write": null,
+            "decision": "bypass",
+            "reason": "first-encounter-cold-scan",
+            "prior_reads": 0,
+            "history_entries": 12,
+            "history_capacity": 20
+          },
+          {
+            "index": 16,
+            "id": "scan-12",
+            "block": 12,
+            "source": "medium",
+            "data": "00000000000000000000000000000000",
+            "write": null,
+            "decision": "bypass",
+            "reason": "first-encounter-cold-scan",
+            "prior_reads": 0,
+            "history_entries": 13,
+            "history_capacity": 20
+          },
+          {
+            "index": 17,
+            "id": "fade-r1",
+            "block": 0,
+            "source": "cache",
+            "data": "d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0",
+            "write": "oh-write",
+            "decision": "hit",
+            "reason": "resident-lru",
+            "prior_reads": 3,
+            "history_entries": 13,
+            "history_capacity": 20
+          },
+          {
+            "index": 18,
+            "id": "fade-r2",
+            "block": 0,
+            "source": "cache",
+            "data": "d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0",
+            "write": "oh-write",
+            "decision": "hit",
+            "reason": "resident-lru",
+            "prior_reads": 4,
+            "history_entries": 13,
+            "history_capacity": 20
+          },
+          {
+            "index": 19,
+            "id": "a1-4",
+            "block": 4,
+            "source": "medium",
+            "data": "00000000000000000000000000000000",
+            "write": null,
+            "decision": "admit",
+            "reason": "reread-confirmed",
+            "prior_reads": 1,
+            "history_entries": 13,
+            "history_capacity": 20
+          },
+          {
+            "index": 20,
+            "id": "a1-5",
+            "block": 5,
+            "source": "medium",
+            "data": "00000000000000000000000000000000",
+            "write": null,
+            "decision": "admit",
+            "reason": "reread-confirmed",
+            "prior_reads": 1,
+            "history_entries": 13,
+            "history_capacity": 20
+          },
+          {
+            "index": 21,
+            "id": "a1-6",
+            "block": 6,
+            "source": "medium",
+            "data": "00000000000000000000000000000000",
+            "write": null,
+            "decision": "admit",
+            "reason": "reread-confirmed",
+            "prior_reads": 1,
+            "history_entries": 13,
+            "history_capacity": 20
+          },
+          {
+            "index": 22,
+            "id": "a1-7",
+            "block": 7,
+            "source": "medium",
+            "data": "00000000000000000000000000000000",
+            "write": null,
+            "decision": "admit",
+            "reason": "reread-confirmed",
+            "prior_reads": 1,
+            "history_entries": 13,
+            "history_capacity": 20
+          },
+          {
+            "index": 23,
+            "id": "a2-4",
+            "block": 4,
+            "source": "cache",
+            "data": "00000000000000000000000000000000",
+            "write": null,
+            "decision": "hit",
+            "reason": "resident-lru",
+            "prior_reads": 2,
+            "history_entries": 13,
+            "history_capacity": 20
+          },
+          {
+            "index": 24,
+            "id": "a2-5",
+            "block": 5,
+            "source": "cache",
+            "data": "00000000000000000000000000000000",
+            "write": null,
+            "decision": "hit",
+            "reason": "resident-lru",
+            "prior_reads": 2,
+            "history_entries": 13,
+            "history_capacity": 20
+          },
+          {
+            "index": 25,
+            "id": "a2-6",
+            "block": 6,
+            "source": "cache",
+            "data": "00000000000000000000000000000000",
+            "write": null,
+            "decision": "hit",
+            "reason": "resident-lru",
+            "prior_reads": 2,
+            "history_entries": 13,
+            "history_capacity": 20
+          },
+          {
+            "index": 26,
+            "id": "a2-7",
+            "block": 7,
+            "source": "cache",
+            "data": "00000000000000000000000000000000",
+            "write": null,
+            "decision": "hit",
+            "reason": "resident-lru",
+            "prior_reads": 2,
+            "history_entries": 13,
+            "history_capacity": 20
+          },
+          {
+            "index": 27,
+            "id": "a3-4",
+            "block": 4,
+            "source": "cache",
+            "data": "00000000000000000000000000000000",
+            "write": null,
+            "decision": "hit",
+            "reason": "resident-lru",
+            "prior_reads": 3,
+            "history_entries": 13,
+            "history_capacity": 20
+          },
+          {
+            "index": 28,
+            "id": "a3-5",
+            "block": 5,
+            "source": "cache",
+            "data": "00000000000000000000000000000000",
+            "write": null,
+            "decision": "hit",
+            "reason": "resident-lru",
+            "prior_reads": 3,
+            "history_entries": 13,
+            "history_capacity": 20
+          },
+          {
+            "index": 29,
+            "id": "a3-6",
+            "block": 6,
+            "source": "cache",
+            "data": "00000000000000000000000000000000",
+            "write": null,
+            "decision": "hit",
+            "reason": "resident-lru",
+            "prior_reads": 3,
+            "history_entries": 13,
+            "history_capacity": 20
+          },
+          {
+            "index": 30,
+            "id": "a3-7",
+            "block": 7,
+            "source": "cache",
+            "data": "00000000000000000000000000000000",
+            "write": null,
+            "decision": "hit",
+            "reason": "resident-lru",
+            "prior_reads": 3,
+            "history_entries": 13,
+            "history_capacity": 20
+          },
+          {
+            "index": 31,
+            "id": "b1-16",
+            "block": 16,
+            "source": "medium",
+            "data": "00000000000000000000000000000000",
+            "write": null,
+            "decision": "bypass",
+            "reason": "first-encounter-cold-scan",
+            "prior_reads": 0,
+            "history_entries": 14,
+            "history_capacity": 20
+          },
+          {
+            "index": 32,
+            "id": "b1-17",
+            "block": 17,
+            "source": "medium",
+            "data": "00000000000000000000000000000000",
+            "write": null,
+            "decision": "bypass",
+            "reason": "first-encounter-cold-scan",
+            "prior_reads": 0,
+            "history_entries": 15,
+            "history_capacity": 20
+          },
+          {
+            "index": 33,
+            "id": "b1-18",
+            "block": 18,
+            "source": "medium",
+            "data": "00000000000000000000000000000000",
+            "write": null,
+            "decision": "bypass",
+            "reason": "first-encounter-cold-scan",
+            "prior_reads": 0,
+            "history_entries": 16,
+            "history_capacity": 20
+          },
+          {
+            "index": 34,
+            "id": "b1-19",
+            "block": 19,
+            "source": "medium",
+            "data": "00000000000000000000000000000000",
+            "write": null,
+            "decision": "bypass",
+            "reason": "first-encounter-cold-scan",
+            "prior_reads": 0,
+            "history_entries": 17,
+            "history_capacity": 20
+          },
+          {
+            "index": 35,
+            "id": "b2-16",
+            "block": 16,
+            "source": "medium",
+            "data": "00000000000000000000000000000000",
+            "write": null,
+            "decision": "admit",
+            "reason": "reread-confirmed",
+            "prior_reads": 1,
+            "history_entries": 17,
+            "history_capacity": 20
+          },
+          {
+            "index": 36,
+            "id": "b2-17",
+            "block": 17,
+            "source": "medium",
+            "data": "00000000000000000000000000000000",
+            "write": null,
+            "decision": "admit",
+            "reason": "reread-confirmed",
+            "prior_reads": 1,
+            "history_entries": 17,
+            "history_capacity": 20
+          },
+          {
+            "index": 37,
+            "id": "b2-18",
+            "block": 18,
+            "source": "medium",
+            "data": "00000000000000000000000000000000",
+            "write": null,
+            "decision": "admit",
+            "reason": "reread-confirmed",
+            "prior_reads": 1,
+            "history_entries": 17,
+            "history_capacity": 20
+          },
+          {
+            "index": 38,
+            "id": "b2-19",
+            "block": 19,
+            "source": "medium",
+            "data": "00000000000000000000000000000000",
+            "write": null,
+            "decision": "admit",
+            "reason": "reread-confirmed",
+            "prior_reads": 1,
+            "history_entries": 17,
+            "history_capacity": 20
+          },
+          {
+            "index": 39,
+            "id": "b3-16",
+            "block": 16,
+            "source": "cache",
+            "data": "00000000000000000000000000000000",
+            "write": null,
+            "decision": "hit",
+            "reason": "resident-lru",
+            "prior_reads": 2,
+            "history_entries": 17,
+            "history_capacity": 20
+          },
+          {
+            "index": 40,
+            "id": "b3-17",
+            "block": 17,
+            "source": "cache",
+            "data": "00000000000000000000000000000000",
+            "write": null,
+            "decision": "hit",
+            "reason": "resident-lru",
+            "prior_reads": 2,
+            "history_entries": 17,
+            "history_capacity": 20
+          },
+          {
+            "index": 41,
+            "id": "b3-18",
+            "block": 18,
+            "source": "cache",
+            "data": "00000000000000000000000000000000",
+            "write": null,
+            "decision": "hit",
+            "reason": "resident-lru",
+            "prior_reads": 2,
+            "history_entries": 17,
+            "history_capacity": 20
+          },
+          {
+            "index": 42,
+            "id": "b3-19",
+            "block": 19,
+            "source": "cache",
+            "data": "00000000000000000000000000000000",
+            "write": null,
+            "decision": "hit",
+            "reason": "resident-lru",
+            "prior_reads": 2,
+            "history_entries": 17,
+            "history_capacity": 20
+          },
+          {
+            "index": 44,
+            "id": "post-r1-16",
+            "block": 16,
+            "source": "medium",
+            "data": "00000000000000000000000000000000",
+            "write": null,
+            "decision": "bypass",
+            "reason": "first-encounter-cold-scan",
+            "prior_reads": 0,
+            "history_entries": 1,
+            "history_capacity": 20
+          },
+          {
+            "index": 45,
+            "id": "post-r1-17",
+            "block": 17,
+            "source": "medium",
+            "data": "00000000000000000000000000000000",
+            "write": null,
+            "decision": "bypass",
+            "reason": "first-encounter-cold-scan",
+            "prior_reads": 0,
+            "history_entries": 2,
+            "history_capacity": 20
+          },
+          {
+            "index": 46,
+            "id": "post-r1-18",
+            "block": 18,
+            "source": "medium",
+            "data": "00000000000000000000000000000000",
+            "write": null,
+            "decision": "bypass",
+            "reason": "first-encounter-cold-scan",
+            "prior_reads": 0,
+            "history_entries": 3,
+            "history_capacity": 20
+          },
+          {
+            "index": 47,
+            "id": "post-r1-19",
+            "block": 19,
+            "source": "medium",
+            "data": "00000000000000000000000000000000",
+            "write": null,
+            "decision": "bypass",
+            "reason": "first-encounter-cold-scan",
+            "prior_reads": 0,
+            "history_entries": 4,
+            "history_capacity": 20
+          },
+          {
+            "index": 48,
+            "id": "post-r2-16",
+            "block": 16,
+            "source": "medium",
+            "data": "00000000000000000000000000000000",
+            "write": null,
+            "decision": "admit",
+            "reason": "reread-confirmed",
+            "prior_reads": 1,
+            "history_entries": 4,
+            "history_capacity": 20
+          },
+          {
+            "index": 49,
+            "id": "post-r2-17",
+            "block": 17,
+            "source": "medium",
+            "data": "00000000000000000000000000000000",
+            "write": null,
+            "decision": "admit",
+            "reason": "reread-confirmed",
+            "prior_reads": 1,
+            "history_entries": 4,
+            "history_capacity": 20
+          },
+          {
+            "index": 50,
+            "id": "post-r2-18",
+            "block": 18,
+            "source": "medium",
+            "data": "00000000000000000000000000000000",
+            "write": null,
+            "decision": "admit",
+            "reason": "reread-confirmed",
+            "prior_reads": 1,
+            "history_entries": 4,
+            "history_capacity": 20
+          },
+          {
+            "index": 51,
+            "id": "post-r2-19",
+            "block": 19,
+            "source": "medium",
+            "data": "00000000000000000000000000000000",
+            "write": null,
+            "decision": "admit",
+            "reason": "reread-confirmed",
+            "prior_reads": 1,
+            "history_entries": 4,
+            "history_capacity": 20
+          }
+        ],
+        "peak_history_entries": 17,
+        "bypass_events": [
+          {
+            "id": "oh-r1",
+            "block": 0,
+            "reason": "first-encounter-cold-scan"
+          },
+          {
+            "id": "scan-1",
+            "block": 1,
+            "reason": "first-encounter-cold-scan"
+          },
+          {
+            "id": "scan-2",
+            "block": 2,
+            "reason": "first-encounter-cold-scan"
+          },
+          {
+            "id": "scan-3",
+            "block": 3,
+            "reason": "first-encounter-cold-scan"
+          },
+          {
+            "id": "scan-4",
+            "block": 4,
+            "reason": "first-encounter-cold-scan"
+          },
+          {
+            "id": "scan-5",
+            "block": 5,
+            "reason": "first-encounter-cold-scan"
+          },
+          {
+            "id": "scan-6",
+            "block": 6,
+            "reason": "first-encounter-cold-scan"
+          },
+          {
+            "id": "scan-7",
+            "block": 7,
+            "reason": "first-encounter-cold-scan"
+          },
+          {
+            "id": "scan-8",
+            "block": 8,
+            "reason": "first-encounter-cold-scan"
+          },
+          {
+            "id": "scan-9",
+            "block": 9,
+            "reason": "first-encounter-cold-scan"
+          },
+          {
+            "id": "scan-10",
+            "block": 10,
+            "reason": "first-encounter-cold-scan"
+          },
+          {
+            "id": "scan-11",
+            "block": 11,
+            "reason": "first-encounter-cold-scan"
+          },
+          {
+            "id": "scan-12",
+            "block": 12,
+            "reason": "first-encounter-cold-scan"
+          },
+          {
+            "id": "b1-16",
+            "block": 16,
+            "reason": "first-encounter-cold-scan"
+          },
+          {
+            "id": "b1-17",
+            "block": 17,
+            "reason": "first-encounter-cold-scan"
+          },
+          {
+            "id": "b1-18",
+            "block": 18,
+            "reason": "first-encounter-cold-scan"
+          },
+          {
+            "id": "b1-19",
+            "block": 19,
+            "reason": "first-encounter-cold-scan"
+          },
+          {
+            "id": "post-r1-16",
+            "block": 16,
+            "reason": "first-encounter-cold-scan"
+          },
+          {
+            "id": "post-r1-17",
+            "block": 17,
+            "reason": "first-encounter-cold-scan"
+          },
+          {
+            "id": "post-r1-18",
+            "block": 18,
+            "reason": "first-encounter-cold-scan"
+          },
+          {
+            "id": "post-r1-19",
+            "block": 19,
+            "reason": "first-encounter-cold-scan"
+          }
+        ],
+        "read_induced_dirty_destages": [
+          {
+            "event_index": 22,
+            "command": "a1-7",
+            "block": 0,
+            "write": "oh-write",
+            "cause": "evict"
+          }
+        ],
+        "cut": {
+          "id": "cut-end",
+          "epoch": 1,
+          "lost": [],
+          "history_reset": {
+            "policy": "reuse",
+            "cleared_entries": 17,
+            "capacity": 20,
+            "survives_cut": false,
+            "note": "读准入历史位于易失内存，随掉电清空；稳定介质与写身份保留。"
+          }
+        },
+        "final_history": [
+          {
+            "block": 16,
+            "reads": 2,
+            "last": 48
+          },
+          {
+            "block": 17,
+            "reads": 2,
+            "last": 49
+          },
+          {
+            "block": 18,
+            "reads": 2,
+            "last": 50
+          },
+          {
+            "block": 19,
+            "reads": 2,
+            "last": 51
+          }
+        ]
+      }
+    },
+    "comparison": {
+      "summary": {
+        "lru": {
+          "stable_writes": 1,
+          "commit_causes": {
+            "evict": 1
+          },
+          "read_hits": 23,
+          "read_misses": 26,
+          "admission_decisions": {
+            "hit": 23,
+            "admit": 26
+          },
+          "read_induced_evict_commits": 1,
+          "lost_writes": 0,
+          "peak_dirty": 1
+        },
+        "reuse": {
+          "stable_writes": 1,
+          "commit_causes": {
+            "evict": 1
+          },
+          "read_hits": 16,
+          "read_misses": 33,
+          "admission_decisions": {
+            "hit": 16,
+            "admit": 12,
+            "bypass": 21
+          },
+          "read_induced_evict_commits": 1,
+          "lost_writes": 0,
+          "peak_dirty": 1
+        }
+      },
+      "loop_a": {
+        "decisions": {
+          "lru": [
+            [
+              "admit",
+              "admit",
+              "admit",
+              "admit"
+            ],
+            [
+              "hit",
+              "hit",
+              "hit",
+              "hit"
+            ],
+            [
+              "hit",
+              "hit",
+              "hit",
+              "hit"
+            ]
+          ],
+          "reuse": [
+            [
+              "admit",
+              "admit",
+              "admit",
+              "admit"
+            ],
+            [
+              "hit",
+              "hit",
+              "hit",
+              "hit"
+            ],
+            [
+              "hit",
+              "hit",
+              "hit",
+              "hit"
+            ]
+          ]
+        },
+        "cache_hits_per_round": {
+          "lru": [
+            0,
+            4,
+            4
+          ],
+          "reuse": [
+            0,
+            4,
+            4
+          ]
+        }
+      },
+      "loop_b_fresh_window": {
+        "decisions": {
+          "lru": [
+            [
+              "admit",
+              "admit",
+              "admit",
+              "admit"
+            ],
+            [
+              "hit",
+              "hit",
+              "hit",
+              "hit"
+            ],
+            [
+              "hit",
+              "hit",
+              "hit",
+              "hit"
+            ]
+          ],
+          "reuse": [
+            [
+              "bypass",
+              "bypass",
+              "bypass",
+              "bypass"
+            ],
+            [
+              "admit",
+              "admit",
+              "admit",
+              "admit"
+            ],
+            [
+              "hit",
+              "hit",
+              "hit",
+              "hit"
+            ]
+          ]
+        },
+        "cache_hits_per_round": {
+          "lru": [
+            0,
+            4,
+            4
+          ],
+          "reuse": [
+            0,
+            0,
+            4
+          ]
+        },
+        "confirmation_bypass_round": "loop_b_round1_fresh"
+      },
+      "old_hotspot": {
+        "lru_decisions": [
+          "admit",
+          "hit",
+          "hit",
+          "admit",
+          "hit"
+        ],
+        "reuse_decisions": [
+          "bypass",
+          "hit",
+          "hit",
+          "hit",
+          "hit"
+        ],
+        "lru_read_induced_destages": [
+          {
+            "event_index": 8,
+            "command": "scan-4",
+            "block": 0,
+            "write": "oh-write",
+            "cause": "evict"
+          }
+        ],
+        "reuse_read_induced_destages": [
+          {
+            "event_index": 22,
+            "command": "a1-7",
+            "block": 0,
+            "write": "oh-write",
+            "cause": "evict"
+          }
+        ]
+      },
+      "history_space": {
+        "capacity": 20,
+        "peak_entries": 17,
+        "cleared_at_cut": 17,
+        "post_cut_final_entries": 4
+      },
+      "post_cut_relearn": {
+        "reuse_round1": [
+          "bypass",
+          "bypass",
+          "bypass",
+          "bypass"
+        ],
+        "reuse_round2": [
+          "admit",
+          "admit",
+          "admit",
+          "admit"
+        ],
+        "lru_round1": [
+          "admit",
+          "admit",
+          "admit",
+          "admit"
+        ],
+        "lru_round2": [
+          "hit",
+          "hit",
+          "hit",
+          "hit"
+        ]
+      }
+    }
+  }
+]

@@ -8,6 +8,8 @@ main { max-width:1480px; margin:auto; padding:24px; }
 .record { display:grid; grid-template-columns:auto minmax(158px,1fr); align-items:center; gap:4px 12px; min-width:0; }
 .record select { max-width:340px; width:100%; }
 .record .secondary { grid-column:2; overflow-wrap:anywhere; }
+.scenario-pick { display:grid; gap:3px; align-content:end; }
+.scenario-pick select { min-width:224px; max-width:300px; }
 form label { display:grid; gap:3px; }
 form { align-items:end; }
 .status { min-height:33px; padding:7px 2px 3px; color:var(--ink-soft); font-size:12px; }

@@ -6,7 +6,6 @@ import {showEffects} from './effects.js';
 import {showHistory} from './history.js';
 import {showSummary} from './summary.js';
 import {bindTabs} from './tabs.js';
-import {mountTrack} from './track.js';
 import {loadFile, saveHandoff} from './transfer.js';
 
 let active;
@@ -28,6 +27,7 @@ async function run(action) {
     if (active) {
       byId('recordings').value = active.digest;
       byId('mode').value = active.settings.mode;
+      byId('admission').value = active.settings.admission ?? 'lru';
       byId('slots').value = active.settings.slots;
     }
     status(error.message, true);
@@ -39,7 +39,11 @@ async function run(action) {
 }
 
 function getSettings(prefix = '') {
-  return {mode: byId(prefix + 'mode').value, slots: byId(prefix + 'slots').valueAsNumber};
+  return {
+    mode: byId(prefix + 'mode').value,
+    slots: byId(prefix + 'slots').valueAsNumber,
+    admission: byId(prefix + 'admission').value,
+  };
 }
 
 async function list(selected) {
@@ -57,11 +61,37 @@ async function list(selected) {
   byId('recordings').value = selected;
 }
 
+async function loadScenarios() {
+  const scenarios = await request('/examples');
+  const picker = byId('scenario-pick');
+  for (const item of scenarios) {
+    const option = el('option', `${item.name}（建议 ${item.slots} 槽）`);
+    option.value = item.key;
+    option.title = item.description;
+    option.dataset.slots = String(item.slots);
+    picker.append(option);
+  }
+}
+
+function applyScenarioPreset(key) {
+  const option = byId('scenario-pick').selectedOptions[0];
+  const slots = Number(option?.dataset.slots) || byId('slots').valueAsNumber;
+  // 主视图先落到与录制配套的基线（lru）同容量；对照页候选预填 reuse 同容量，
+  // 便于一键得到任务要求的同容量准入对照。
+  byId('slots').value = slots;
+  byId('admission').value = 'lru';
+  byId('compare-mode').value = 'back';
+  byId('compare-admission').value = 'reuse';
+  byId('compare-slots').value = slots;
+  return slots;
+}
+
 async function render(digest, settings, refresh = false) {
   const result = await request('/replay', {digest, settings});
   if (refresh) await list(digest);
   active = {digest, settings};
   byId('mode').value = settings.mode;
+  byId('admission').value = settings.admission ?? 'lru';
   byId('slots').value = settings.slots;
   byId('record-meta').textContent = `${result.initial.length} 块 · ${digest.slice(0, 12)}`;
   showSummary(result.summary);
@@ -93,6 +123,17 @@ byId('compare-form').addEventListener('submit', event => {
   event.preventDefault();
   run(() => comparePolicies(active.digest, active.settings, getSettings('compare-')));
 });
+byId('scenario-pick').addEventListener('change', event => {
+  const key = event.target.value;
+  if (!key) return;
+  run(async () => {
+    applyScenarioPreset(key);
+    const document = await request(`/examples/${key}`);
+    const receipt = await request('/recordings', document);
+    await render(receipt.digest, getSettings(), true);
+    event.target.value = '';
+  });
+});
 byId('upload').addEventListener('change', () => run(async () => {
   const input = byId('upload');
   const file = input.files[0];
@@ -103,6 +144,7 @@ byId('upload').addEventListener('change', () => run(async () => {
 }));
 byId('export').addEventListener('click', () => run(() => saveHandoff(active.digest, active.settings)));
 run(async () => {
+  await loadScenarios();
   const {digest} = await request('/recordings', await request('/example'));
   await render(digest, getSettings(), true);
 });

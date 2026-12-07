@@ -6,6 +6,10 @@
 .effect { display:inline-block; border-radius:4px; background:#e4efe8; padding:3px 7px; overflow-wrap:anywhere; }
 .effect.loss { background:#f6e4e3; color:var(--lost); }
 .effect.eviction { background:#f8eee0; color:#86460f; }
+.effect.admission.admit { background:#dff0e6; color:#1d5b3f; font-weight:650; }
+.effect.admission.bypass { background:#e6edf8; color:#274a7a; font-weight:650; }
+.effect.admission.hit { background:#e4efe8; color:var(--ink-soft); }
+.effect.history-reset { background:#eceff1; color:#46545f; }
 .table-scroll { overflow:auto; max-height:460px; }
 table { width:100%; border-collapse:collapse; font-size:13px; }
 th,td { text-align:left; white-space:nowrap; border-bottom:1px solid var(--rule); padding:8px 12px; vertical-align:middle; }

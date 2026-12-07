@@ -1,0 +1,135 @@
+{
+  "format": 1,
+  "name": "双扫夹热 · 准入对照（16 块 · 4 槽）",
+  "blocks": 16,
+  "initial": [
+    {
+      "block": 0,
+      "data": "01010101010101010101010101010101"
+    }
+  ],
+  "commands": [
+    {
+      "id": "hot-seed",
+      "op": "read",
+      "block": 0
+    },
+    {
+      "id": "hot-write",
+      "op": "write",
+      "block": 0,
+      "data": "a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0"
+    },
+    {
+      "id": "hot-reread-1",
+      "op": "read",
+      "block": 0
+    },
+    {
+      "id": "l1",
+      "op": "read",
+      "block": 1
+    },
+    {
+      "id": "r1",
+      "op": "read",
+      "block": 9
+    },
+    {
+      "id": "l2",
+      "op": "read",
+      "block": 2
+    },
+    {
+      "id": "r2",
+      "op": "read",
+      "block": 10
+    },
+    {
+      "id": "l3",
+      "op": "read",
+      "block": 3
+    },
+    {
+      "id": "r3",
+      "op": "read",
+      "block": 11
+    },
+    {
+      "id": "hot-reread-2",
+      "op": "read",
+      "block": 0
+    },
+    {
+      "id": "hot-reread-3",
+      "op": "read",
+      "block": 0
+    },
+    {
+      "id": "l4",
+      "op": "read",
+      "block": 4
+    },
+    {
+      "id": "r4",
+      "op": "read",
+      "block": 12
+    },
+    {
+      "id": "write-l",
+      "op": "write",
+      "block": 1,
+      "data": "b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1"
+    },
+    {
+      "id": "write-r",
+      "op": "write",
+      "block": 9,
+      "data": "b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9"
+    },
+    {
+      "id": "l5",
+      "op": "read",
+      "block": 5
+    },
+    {
+      "id": "r5",
+      "op": "read",
+      "block": 13
+    },
+    {
+      "id": "l6",
+      "op": "read",
+      "block": 6
+    },
+    {
+      "id": "r6",
+      "op": "read",
+      "block": 14
+    },
+    {
+      "id": "hot-reread-4",
+      "op": "read",
+      "block": 0
+    },
+    {
+      "id": "cut-main",
+      "op": "cut"
+    },
+    {
+      "id": "recover-hot",
+      "op": "read",
+      "block": 0
+    },
+    {
+      "id": "recover-l",
+      "op": "read",
+      "block": 1
+    },
+    {
+      "id": "recover-r",
+      "op": "read",
+      "block": 9
+    }
+  ]
+}

@@ -11,6 +11,7 @@ from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
 from .api import PREFIX
+from .scenarios import SCENARIOS, load_document
 from .server import open_server
 
 
@@ -124,6 +125,8 @@ def check(scope, root, path):
         require(0 in cut['visible'] and 'lost' in cut['effects'] and verdict['right']['lost_writes'] == 0, '对照未对齐掉电后的差异')
         require(ok(root, '/compare', {**query, 'right': args['settings']})['differences'] == [], '同策略应无差异')
         print('对照：同录制按请求对齐，识别掉电差异，通过同策略对照')
+    if chosen('admission'):
+        check_admission(root)
     if chosen('handoff'):
         package = ok(root, '/export', args)
         changed = {**package, 'settings': {'mode': 'through', 'slots': 2}}
@@ -135,10 +138,164 @@ def check(scope, root, path):
         print('交接：另一目录复算、证据失配拒绝及一致入册通过')
 
 
+def replay_scenario(root, key, admission, slots=4):
+    document = load_document(key)
+    digest = ok(root, '/recordings', document)['digest']
+    settings = {'mode': 'back', 'slots': slots, 'admission': admission}
+    return digest, ok(root, '/replay', {'digest': digest, 'settings': settings})
+
+
+def event_map(result):
+    return {item['command']['id']: item for item in result['events']}
+
+
+def decisions(result, ids):
+    events = event_map(result)
+    return [events[cid]['effects']['read']['admission']['decision'] for cid in ids]
+
+
+def check_admission(root):
+    """读准入新策略 reuse 与基线 lru 的同容量对照及逐事件证据。"""
+    examples = ok(root, '/examples')
+    require({item['key'] for item in examples} >= set(SCENARIOS), '内置对照场景未送达')
+    require(ok(root, '/examples/scan-hotspot')['name'], '场景一文档读取失败')
+    require(request(root, '/examples/missing')[0] == 404, '未知内置场景应 404')
+
+    # ---- 场景一：双扫夹热 -------------------------------------------------
+    digest1, lru1 = replay_scenario(root, 'scan-hotspot', 'lru')
+    _, reuse1 = replay_scenario(root, 'scan-hotspot', 'reuse')
+    el, er = event_map(lru1), event_map(reuse1)
+    hot_ids = ['hot-reread-1', 'hot-reread-2', 'hot-reread-3', 'hot-reread-4']
+    lru_hot_hits = sum(el[cid]['effects']['read']['source'] == 'cache' for cid in hot_ids)
+    reuse_hot_hits = sum(er[cid]['effects']['read']['source'] == 'cache' for cid in hot_ids)
+    require(lru_hot_hits == 2 and reuse_hot_hits == 4,
+            f'热点命中对照错误：lru={lru_hot_hits} reuse={reuse_hot_hits}（应 2/4）')
+
+    def read_dirty_destages(result):
+        rows = []
+        for event in result['events']:
+            if event['effects']['read']:
+                rows.extend(c for c in event['effects']['commits'] if c['cause'] == 'evict')
+        return rows
+
+    lru_destage = read_dirty_destages(lru1)
+    reuse_destage = read_dirty_destages(reuse1)
+    require([c['write'] for c in lru_destage] == ['hot-write', 'write-l', 'write-r'],
+            '基线读路径应三次诱发脏落稳且次序对应三个未落稳写')
+    require([c['block'] for c in lru_destage] == [0, 1, 9], '读诱发脏落稳地址错误')
+    require(reuse_destage == [], 'reuse 旁路读不应诱发任何淘汰落稳')
+
+    lru_cut, reuse_cut = el['cut-main']['effects'], er['cut-main']['effects']
+    require([item['acknowledged']['write'] for item in lru_cut['lost']] == [],
+            '基线的读诱发落稳应使三份写在掉电前进入介质')
+    require(sorted(item['acknowledged']['write'] for item in reuse_cut['lost'])
+            == ['hot-write', 'write-l', 'write-r'], 'reuse 下三份写应仍在脏缓存并于掉电遗失')
+    require(lru_cut['history_reset']['cleared_entries'] == 0, 'lru 不应有附加历史')
+    require(reuse_cut['history_reset']['cleared_entries'] == 13
+            and reuse_cut['history_reset']['capacity'] == 16
+            and reuse_cut['history_reset']['survives_cut'] is False,
+            '掉电应清空 13 条 reuse 历史并报告 16 条容量上界')
+    require(reuse1['admission']['history_capacity'] == 16
+            and reuse1['admission']['history_survives_cut'] is False, '历史空间上界文档错误')
+
+    lru_rec = {cid: el[cid]['effects']['read'] for cid in ('recover-hot', 'recover-l', 'recover-r')}
+    reuse_rec = {cid: er[cid]['effects']['read'] for cid in ('recover-hot', 'recover-l', 'recover-r')}
+    require(lru_rec['recover-hot']['data'] == 'a0' * 16 and lru_rec['recover-hot']['write'] == 'hot-write',
+            '基线掉电后应恢复读诱发落稳的热点写版本')
+    require(reuse_rec['recover-hot']['data'] == '01' * 16 and reuse_rec['recover-hot']['write'] is None,
+            'reuse 掉电后热点应回退到初始映像')
+    require(reuse_rec['recover-l']['data'] == '00' * 16 and reuse_rec['recover-r']['data'] == '00' * 16,
+            'reuse 掉电后扫描写应回退全零')
+
+    rejected = er['l1']['effects']['read']
+    require(rejected['admission']['decision'] == 'bypass'
+            and rejected['admission']['reason'] == 'first-encounter-cold-scan'
+            and rejected['admission']['prior_reads'] == 0
+            and rejected['admission']['history_capacity'] == 16,
+            '缺失读 l1 的旁路准入证据不完整')
+    require(er['l1']['effects']['commits'] == [] and er['l1']['effects']['evictions'] == [],
+            '被旁路的缺失读不得产生淘汰或落稳')
+    admitted_by_reread = er['hot-reread-1']['effects']['read']
+    require(admitted_by_reread['source'] == 'cache'
+            and admitted_by_reread['admission']['decision'] == 'hit', '热点写后重读应命中')
+
+    # 同录制同容量的 /compare 应按事件对齐两套准入证据；同策略自对照无差异
+    query = {'digest': digest1,
+             'left': {'mode': 'back', 'slots': 4, 'admission': 'lru'},
+             'right': {'mode': 'back', 'slots': 4, 'admission': 'reuse'}}
+    verdict = ok(root, '/compare', query)
+    require(verdict['left']['admission_decisions'].get('admit') == 18
+            and verdict['right']['admission_decisions'].get('bypass') == 16,
+            '对照汇总的准入计数错误')
+    cut_diff = next(item for item in verdict['differences'] if item['id'] == 'cut-main')
+    require('lost' in cut_diff['effects'] and 'history_reset' in cut_diff['effects'],
+            '掉电事件的遗失与历史清除应进入对齐差异')
+    same = ok(root, '/compare', {**query, 'right': query['left']})
+    require(same['differences'] == [], '相同准入策略对照应无差异')
+    bad = request(root, '/replay', {'digest': digest1,
+                                    'settings': {'mode': 'back', 'slots': 4, 'admission': 'nope'}})
+    require(bad[0] == 400 and bad[1]['error'] == 'bad_admission', '未知读准入策略必须拒绝')
+    legacy = ok(root, '/replay', {'digest': digest1, 'settings': {'mode': 'back', 'slots': 4}})
+    require(legacy['settings']['admission'] == 'lru'
+            and legacy['summary'] == lru1['summary'], '省略 admission 必须回退基线且结果不变')
+
+    # ---- 场景二：扫缩成环与重访适应 --------------------------------------
+    digest2, lru2 = replay_scenario(root, 'revisit-loop', 'lru')
+    _, reuse2 = replay_scenario(root, 'revisit-loop', 'reuse')
+    el2, er2 = event_map(lru2), event_map(reuse2)
+    loop_a_r1 = [f'a1-{b}' for b in (4, 5, 6, 7)]
+    loop_b_r1 = [f'b1-{b}' for b in (16, 17, 18, 19)]
+    loop_b_r2 = [f'b2-{b}' for b in (16, 17, 18, 19)]
+    loop_b_r3 = [f'b3-{b}' for b in (16, 17, 18, 19)]
+    post_r1 = [f'post-r1-{b}' for b in (16, 17, 18, 19)]
+    post_r2 = [f'post-r2-{b}' for b in (16, 17, 18, 19)]
+    require(decisions(reuse2, loop_a_r1) == ['admit'] * 4,
+            '扫描已首次观察的子区间在短环第一轮应凭重访确认准入')
+    require(decisions(reuse2, [f'a2-{b}' for b in (4, 5, 6, 7)]) == ['hit'] * 4
+            and decisions(reuse2, [f'a3-{b}' for b in (4, 5, 6, 7)]) == ['hit'] * 4,
+            '短环 A 第二、三轮应全部缓存命中')
+    require(decisions(reuse2, loop_b_r1) == ['bypass'] * 4,
+            '全新短环第一轮必须呈现确认延迟（代价）')
+    require(decisions(reuse2, loop_b_r2) == ['admit'] * 4
+            and decisions(reuse2, loop_b_r3) == ['hit'] * 4,
+            '全新短环第二轮准入、第三轮命中，适应多次实际重访失败')
+    require(decisions(lru2, loop_b_r1) == ['admit'] * 4
+            and decisions(lru2, loop_b_r2) == ['hit'] * 4,
+            '基线对全新窗口第一轮即完整准入')
+    require(er2['fade-r1']['effects']['read']['source'] == 'cache'
+            and er2['fade-r2']['effects']['read']['source'] == 'cache',
+            'reuse 下长扫不占槽，淡出的原热点应保持命中')
+    require(el2['fade-r1']['effects']['read']['source'] == 'medium'
+            and el2['fade-r2']['effects']['read']['source'] == 'cache',
+            '基线下长扫应已挤掉原热点，淡出首读为缺失')
+    peak = max(row['admission']['history_entries'] or 0
+               for event in reuse2['events'] if event['effects']['read']
+               for row in [event['effects']['read']])
+    require(peak == 17 and reuse2['admission']['history_capacity'] == 20,
+            f'历史峰值/上界错误：peak={peak}')
+    require(er2['cut-end']['effects']['history_reset']['cleared_entries'] == 17,
+            '场景二掉电应清空 17 条历史')
+    require(decisions(reuse2, post_r1) == ['bypass'] * 4
+            and decisions(reuse2, post_r2) == ['admit'] * 4,
+            '掉电清空历史后应重新经历一轮确认再准入')
+    require(decisions(lru2, post_r1) == ['admit'] * 4
+            and decisions(lru2, post_r2) == ['hit'] * 4,
+            '基线掉电后按原规则直接重新预热')
+    query2 = {'digest': digest2,
+              'left': {'mode': 'back', 'slots': 4, 'admission': 'lru'},
+              'right': {'mode': 'back', 'slots': 4, 'admission': 'reuse'}}
+    verdict2 = ok(root, '/compare', query2)
+    require(verdict2['right']['admission_decisions'].get('bypass') == 21,
+            '场景二 reuse 旁路计数应为 21（1 热点首读 + 12 长扫 + 4 新环首轮 + 4 掉电后首轮）')
+    print('读准入：双扫夹热的命中/脏落稳/恢复版本与旁路证据通过')
+    print('读准入：扫缩成环的重访适应、确认代价、历史上界与掉电清除/再学习通过')
+
+
 def main():
     parser = argparse.ArgumentParser(description='核对稳界生产工作流')
     parser.add_argument('workflow', choices=('all', 'record', 'read', 'write', 'drain', 'flush',
-                                             'fua', 'cut', 'compare', 'inspect', 'handoff'))
+                                             'fua', 'cut', 'compare', 'inspect', 'handoff',
+                                             'admission'))
     args = parser.parse_args()
     with TemporaryDirectory(prefix='persistscope-') as temp:
         path = Path(temp) / 'source.sqlite3'

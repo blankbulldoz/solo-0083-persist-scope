@@ -1,5 +1,5 @@
 import {byId, el} from './dom.js';
-import {causeName, versionName} from './words.js';
+import {causeName, decisionName, versionName} from './words.js';
 
 export function showHistory(result, address, selected) {
   const container = byId('address-history');
@@ -16,7 +16,11 @@ export function showHistory(result, address, selected) {
     if (event.command.op === 'write' && event.command.block === address && event.blocks[address].residency === 'dirty') {
       list.append(el('li', `${event.index} · ${event.command.id} 已确认，仍在易失缓存`));
     }
-    if (read?.block === address) list.append(el('li', `${event.index} · 读到 ${versionName(read)} · ${read.data}`));
+    if (read?.block === address) {
+      const admission = read.admission;
+      const verdict = admission ? ` · 准入${decisionName[admission.decision] ?? admission.decision}` : '';
+      list.append(el('li', `${event.index} · 读到 ${versionName(read)} · ${read.data}${verdict}`));
+    }
     const loss = lost.find(item => item.block === address);
     if (loss) list.append(el('li', `${event.index} · 掉电遗失 ${loss.acknowledged.write}，恢复 ${versionName(loss.recovered)}`));
   }
