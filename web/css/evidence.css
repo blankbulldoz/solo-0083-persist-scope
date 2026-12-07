@@ -6,6 +6,9 @@
 .effect { display:inline-block; border-radius:4px; background:#e4efe8; padding:3px 7px; overflow-wrap:anywhere; }
 .effect.loss { background:#f6e4e3; color:var(--lost); }
 .effect.eviction { background:#f8eee0; color:#86460f; }
+.effect.contract { background:#e9edf8; color:#31406e; }
+.effect.contract.breached { background:#f6e4e3; color:var(--lost); }
+.effect.contract.superseded, .effect.contract.absent { background:#f8eee0; color:#86460f; }
 .table-scroll { overflow:auto; max-height:460px; }
 table { width:100%; border-collapse:collapse; font-size:13px; }
 th,td { text-align:left; white-space:nowrap; border-bottom:1px solid var(--rule); padding:8px 12px; vertical-align:middle; }

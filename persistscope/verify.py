@@ -133,12 +133,138 @@ def check(scope, root, path):
             require(ok(remote, '/import', package)['digest'] == digest, '有效交接件未保存')
             require(ok(remote, '/replay', args) == result, '接收端证据不一致')
         print('交接：另一目录复算、证据失配拒绝及一致入册通过')
+    if chosen('contract'):
+        require(set(result) == {'model', 'settings', 'initial', 'events', 'summary'},
+                '未声明契约的录制结果应保持原样')
+
+        def declared(contracts, commands):
+            recording = {**example, 'contracts': contracts, 'commands': commands}
+            receipt = ok(root, '/recordings', recording)
+            return receipt['digest'], ok(root, '/replay', {**args, 'digest': receipt['digest']})
+
+        # 同一标记地址连续提交两代
+        two_digest, two = declared(
+            [{'marker': 'mark-1', 'expects': ['data-1']}, {'marker': 'mark-2', 'expects': ['data-2']}],
+            [{'id': 'data-1', 'op': 'write', 'block': 1, 'data': 'a1' * 16},
+             {'id': 'mark-1', 'op': 'write', 'block': 7, 'data': 'b1' * 16},
+             {'id': 'seal-1', 'op': 'flush'},
+             {'id': 'data-2', 'op': 'write', 'block': 2, 'data': 'c2' * 16},
+             {'id': 'mark-2', 'op': 'write', 'block': 7, 'data': 'd2' * 16},
+             {'id': 'seal-2', 'op': 'flush'},
+             {'id': 'power', 'op': 'cut'},
+             {'id': 'probe', 'op': 'read', 'block': 7},
+             {'id': 'scout', 'op': 'read', 'block': 1}])
+        gen1, gen2 = two['contracts']
+        require([j['verdict'] for j in gen1['judgments']] == ['honored', 'superseded', 'absent', 'absent'],
+                '第一代判定轨迹错误')
+        shift = gen1['judgments'][1]
+        require(shift['event'] == 6 and shift['command'] == 'seal-2' and shift['observed'] == 'mark-2',
+                '取代第一代的事件或身份错误')
+        require([j['verdict'] for j in gen2['judgments']] == ['honored', 'honored', 'honored'],
+                '第二代判定轨迹错误')
+        readback = gen2['judgments'][-1]
+        require(readback['trigger'] == 'read' and readback['observed'] == 'mark-2'
+                and gen2['status'] == 'honored', '恢复后重新读取应见到第二代')
+        require(gen1['status'] == 'absent' and len(gen1['judgments']) == 4 and len(gen2['judgments']) == 3,
+                '非标记地址的读取不应产生契约判定')
+
+        # 同字节复写：承诺身份决定履约
+        _, same = declared(
+            [{'marker': 'tag-a', 'expects': ['first']}, {'marker': 'tag-b', 'expects': ['again']}],
+            [{'id': 'first', 'op': 'write', 'block': 3, 'data': 'aa' * 16},
+             {'id': 'again', 'op': 'write', 'block': 3, 'data': 'aa' * 16},
+             {'id': 'tag-a', 'op': 'write', 'block': 7, 'data': 'b7' * 16},
+             {'id': 'tag-b', 'op': 'write', 'block': 6, 'data': 'b6' * 16},
+             {'id': 'seal', 'op': 'flush'}])
+        tag_a, tag_b = same['contracts']
+        violation = tag_a['judgments'][0]['violations'][0]
+        require(tag_a['judgments'][0]['verdict'] == 'breached' and violation['kind'] == 'replaced',
+                '同字节异身份应判取代违约')
+        require(violation['write'] == 'first' and violation['stable']['write'] == 'again'
+                and violation['stable']['data'] == 'aa' * 16, '取代证据应指向同字节的第二次写')
+        require(tag_a['status'] == 'breached' and tag_b['judgments'][0]['verdict'] == 'honored',
+                '承诺第二次写的契约应履约')
+
+        # FUA 标记领先于部分数据，立即掉电
+        _, rushed = declared(
+            [{'marker': 'rush', 'expects': ['data-a', 'data-b']}],
+            [{'id': 'data-a', 'op': 'write', 'block': 1, 'data': 'a1' * 16},
+             {'id': 'data-b', 'op': 'write', 'block': 2, 'data': 'b2' * 16},
+             {'id': 'rush', 'op': 'fua', 'block': 7, 'data': 'c3' * 16},
+             {'id': 'power', 'op': 'cut'}])
+        contract = rushed['contracts'][0]
+        commit, recovery = contract['judgments']
+        require(commit['trigger'] == 'commit' and commit['verdict'] == 'breached'
+                and [v['kind'] for v in commit['violations']] == ['pending', 'pending'],
+                '强制标记领先数据应判当时违约')
+        require(recovery['trigger'] == 'cut' and recovery['verdict'] == 'breached'
+                and all(v['stable']['write'] is None for v in recovery['violations'])
+                and contract['status'] == 'breached', '掉电后应按恢复标记重判违约')
+
+        # 补写不能抹掉当时违约，恢复按介质重判
+        _, healed = declared(
+            [{'marker': 'rush', 'expects': ['data-a', 'data-b']}],
+            [{'id': 'data-a', 'op': 'write', 'block': 1, 'data': 'a1' * 16},
+             {'id': 'data-b', 'op': 'write', 'block': 2, 'data': 'b2' * 16},
+             {'id': 'rush', 'op': 'fua', 'block': 7, 'data': 'c3' * 16},
+             {'id': 'seal', 'op': 'flush'},
+             {'id': 'power', 'op': 'cut'},
+             {'id': 'probe', 'op': 'read', 'block': 7}])
+        contract = healed['contracts'][0]
+        require([j['verdict'] for j in contract['judgments']] == ['breached', 'honored', 'honored'],
+                '补写后的判定轨迹错误')
+        require(contract['judgments'][0]['violations'] and contract['status'] == 'honored',
+                '当时违约证据应保留，恢复后重判履约')
+        require(contract['judgments'][2]['observed'] == 'rush', '重读标记应观察到本代')
+
+        # 同步完成后再标记
+        _, clean = declared(
+            [{'marker': 'tag', 'expects': ['data-a', 'data-b']}],
+            [{'id': 'data-a', 'op': 'write', 'block': 1, 'data': 'a1' * 16},
+             {'id': 'data-b', 'op': 'write', 'block': 2, 'data': 'b2' * 16},
+             {'id': 'seal', 'op': 'flush'},
+             {'id': 'tag', 'op': 'write', 'block': 7, 'data': 'c3' * 16},
+             {'id': 'seal-2', 'op': 'flush'},
+             {'id': 'power', 'op': 'cut'},
+             {'id': 'probe', 'op': 'read', 'block': 7}])
+        contract = clean['contracts'][0]
+        require([j['verdict'] for j in contract['judgments']] == ['honored', 'honored', 'honored']
+                and [j['event'] for j in contract['judgments']] == [5, 6, 7],
+                '同步后标记应全程履约')
+
+        # 声明校验与目录重开
+        base = [{'id': 'data-a', 'op': 'write', 'block': 1, 'data': 'a1' * 16},
+                {'id': 'tag', 'op': 'write', 'block': 7, 'data': 'c3' * 16}]
+
+        def rejected(contracts):
+            return request(root, '/recordings', {**example, 'contracts': contracts, 'commands': base})[0]
+        require(rejected([{'marker': 'missing', 'expects': ['data-a']}]) == 400, '未知标记应拒绝')
+        require(rejected([{'marker': 'tag', 'expects': ['missing']}]) == 400, '未知承诺写应拒绝')
+        require(rejected([{'marker': 'data-a', 'expects': ['tag']}]) == 400, '承诺写晚于标记应拒绝')
+        require(rejected([{'marker': 'tag', 'expects': ['data-a', 'data-a']}]) == 400, '承诺重复应拒绝')
+        require(rejected([{'marker': 'tag', 'expects': ['tag']}]) == 400, '标记不能承诺自身')
+        require(rejected([{'marker': 'tag', 'expects': ['data-a']},
+                          {'marker': 'tag', 'expects': ['data-a']}]) == 400, '标记复用应拒绝')
+        reopened = ok(root, '/recordings/' + two_digest)
+        require(reopened['contracts'] == [{'marker': 'mark-1', 'expects': ['data-1']},
+                                          {'marker': 'mark-2', 'expects': ['data-2']}], '目录重开契约声明不符')
+
+        # 契约证据随交接件复算
+        package = ok(root, '/export', {'digest': two_digest, 'settings': args['settings']})
+        tampered = json.loads(json.dumps(package))
+        tampered['recording']['contracts'] = tampered['recording']['contracts'][:1]
+        with service(path.with_name('receiver.sqlite3')) as remote:
+            require(request(remote, '/import', tampered)[0] == 422, '删改契约声明的交接件应拒绝')
+            require(ok(remote, '/import', package)['digest'] == two_digest, '契约交接件未保存')
+            require(ok(remote, '/replay', {'digest': two_digest, 'settings': args['settings']}) == two,
+                    '接收端契约证据不一致')
+        print('契约：两代同址、同字节异身份、强制领先、同步后标记、掉电重判及交接复算通过')
 
 
 def main():
     parser = argparse.ArgumentParser(description='核对稳界生产工作流')
     parser.add_argument('workflow', choices=('all', 'record', 'read', 'write', 'drain', 'flush',
-                                             'fua', 'cut', 'compare', 'inspect', 'handoff'))
+                                             'fua', 'cut', 'compare', 'inspect', 'handoff', 'contract'))
     args = parser.parse_args()
     with TemporaryDirectory(prefix='persistscope-') as temp:
         path = Path(temp) / 'source.sqlite3'

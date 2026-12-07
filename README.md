@@ -27,10 +27,12 @@ python3 -m persistscope --port 8764
 
 `read`、`write`、`fua` 带 `block`。`write`、`fua` 都带 `data`。`drain` 带 `budget`。`flush` 和 `cut` 只需要命令的 `id`、`op`。服务错误含 `error` 和 `message`。
 
+录制可带可选的 `contracts` 数组声明提交契约：每项含 `marker`（标记写命令 id）与 `expects`（该标记承诺的、先于它出现的写命令 id 数组）。复演在标记落稳、模拟掉电和重新读取标记地址时核对承诺：承诺写未落稳记 `pending`、稳定介质上已是其他身份记 `replaced`，当时违约证据冻结在判定轨迹中，后续补写不能抹除；掉电后按恢复介质上的标记身份重新判定。复演结果顶部含 `contracts` 判定轨迹并随交接件复算，未声明契约的录制结果不变。
+
 ## 有界生产核对
 
 ```sh
 python3 -m persistscope.verify all
 ```
 
-此命令启动临时目录中的真实 HTTP 服务并对代表输入复演，结束自动清理临时数据。可换成 `record`、`read`、`write`、`drain`、`flush`、`fua`、`cut`、`compare`、`inspect`、`handoff` 查看单项。自动化测试套件延后。
+此命令启动临时目录中的真实 HTTP 服务并对代表输入复演，结束自动清理临时数据。可换成 `record`、`read`、`write`、`drain`、`flush`、`fua`、`cut`、`compare`、`inspect`、`handoff`、`contract` 查看单项。自动化测试套件延后。

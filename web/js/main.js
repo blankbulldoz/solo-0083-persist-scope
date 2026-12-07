@@ -64,13 +64,13 @@ async function render(digest, settings, refresh = false) {
   byId('mode').value = settings.mode;
   byId('slots').value = settings.slots;
   byId('record-meta').textContent = `${result.initial.length} 块 · ${digest.slice(0, 12)}`;
-  showSummary(result.summary);
+  showSummary(result.summary, result.contracts);
   resetComparison(settings);
   let address = null;
   const draw = index => {
     const event = result.events[index - 1];
     setPressed(index);
-    showEffects(event);
+    showEffects(event, result.contracts);
     showBlocks(event?.blocks ?? result.initial, selected => {
       address = selected;
       showHistory(result, address, index);
