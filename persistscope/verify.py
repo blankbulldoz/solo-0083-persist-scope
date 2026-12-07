@@ -124,6 +124,8 @@ def check(scope, root, path):
         require(0 in cut['visible'] and 'lost' in cut['effects'] and verdict['right']['lost_writes'] == 0, '对照未对齐掉电后的差异')
         require(ok(root, '/compare', {**query, 'right': args['settings']})['differences'] == [], '同策略应无差异')
         print('对照：同录制按请求对齐，识别掉电差异，通过同策略对照')
+    if chosen('multistream'):
+        check_multistream(root)
     if chosen('handoff'):
         package = ok(root, '/export', args)
         changed = {**package, 'settings': {'mode': 'through', 'slots': 2}}
@@ -135,10 +137,41 @@ def check(scope, root, path):
         print('交接：另一目录复算、证据失配拒绝及一致入册通过')
 
 
+def check_multistream(root):
+    """跨流演练：合法顺序、正反见证、收紧区间与同步覆盖。"""
+    value = ok(root, '/multistream/example')
+    verdict = ok(root, '/multistream', value)
+    require(verdict['verdict'] == 'some', '正反两条合法顺序的演练应判为部分落稳')
+    require(verdict['proven'] == {'stable_order': True, 'unstable_order': True},
+            '两条见证都应被搜索证明')
+    require(verdict['search']['distinct_states'] >= 2, '不同顺序应至少落到两种介质状态')
+    for label in ('stable', 'unstable'):
+        witness = verdict['witnesses'][label]
+        receipt = ok(root, '/recordings', witness['recording'])
+        replay = ok(root, '/replay', {'digest': receipt['digest'], 'settings': verdict['settings']})
+        cut = replay['events'][-1]
+        require(cut['blocks'][0]['stable']['write'] == ('plate' if label == 'stable' else None),
+                f'{label} 见证复演结果不符')
+        require(witness['verified'], f'{label} 见证未经复核')
+    tightened = deepcopy(value)
+    tightened['streams'][0]['commands'][1]['interval'] = [6, 6]
+    stable_only = ok(root, '/multistream', tightened)
+    require(stable_only['verdict'] == 'always' and stable_only['search']['exhausted'],
+            '收紧同步区间后所有合法顺序都应落稳')
+    require(stable_only['witnesses']['stable']['target']['covered_by_sync'],
+            '收紧后的写应由同步覆盖')
+    require(request(root, '/multistream', {**tightened, 'orders': [
+        {'before': 'power', 'after': 'plate'}]})[0] == 422, '矛盾先后关系必须拒绝')
+    witness = stable_only['witnesses']['stable']
+    require([item['write'] for item in witness['sync_covered']] == ['plate', 'spare'],
+            '同步实际覆盖的写应只列被刷清的地址')
+    print('跨流：两类见证、区间收紧、同步覆盖与矛盾输入拒绝通过')
+
+
 def main():
     parser = argparse.ArgumentParser(description='核对稳界生产工作流')
     parser.add_argument('workflow', choices=('all', 'record', 'read', 'write', 'drain', 'flush',
-                                             'fua', 'cut', 'compare', 'inspect', 'handoff'))
+                                             'fua', 'cut', 'compare', 'inspect', 'handoff', 'multistream'))
     args = parser.parse_args()
     with TemporaryDirectory(prefix='persistscope-') as temp:
         path = Path(temp) / 'source.sqlite3'

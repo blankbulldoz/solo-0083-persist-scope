@@ -73,6 +73,14 @@
       ]
     },
     {
+      "id": "steadiness",
+      "name": "跨采集流合法顺序与落稳判定",
+      "paths": [
+        "persistscope/multistream.py",
+        "persistscope/steadiness.py"
+      ]
+    },
+    {
       "id": "comparison",
       "name": "对齐两次独立复演",
       "paths": [
@@ -289,6 +297,25 @@
         "catalog",
         "recordings",
         "replay"
+      ]
+    },
+    {
+      "id": "multistream",
+      "name": "跨流掉电演练判定",
+      "entry": "POST /multistream",
+      "steps": [
+        "严格解码各流命令、区间与明确先后，统一成命令图并拒绝矛盾输入",
+        "按预算枚举合法顺序，执行到指定掉电并核对目标写身份是否落稳",
+        "把落稳与未落稳的顺序抽成单流录制交给既有复演复核"
+      ],
+      "success": "区分全程落稳、部分落稳、始终未落稳与预算内待定，并给出可复核见证",
+      "failure": "矛盾区间或先后在判定前拒绝；待定部分不得谎报为穷尽",
+      "verification": "python3 -m persistscope.verify multistream",
+      "module_ids": [
+        "steadiness",
+        "recordings",
+        "replay",
+        "handoff"
       ]
     }
   ],

@@ -7,6 +7,7 @@ from .handoff import export_recording, import_recording
 from .recordings import parse_recording
 from .replay import replay
 from .settings import parse_settings
+from .steadiness import analyze
 from .validation import digest_value, fields
 
 PREFIX = '/api/steadiness'
@@ -16,6 +17,8 @@ ROOT = Path(__file__).resolve().parents[1]
 def get(catalog, route):
     if route == '/example':
         return json.loads((ROOT / 'examples/nameplate.json').read_text(encoding='utf-8'))
+    if route == '/multistream/example':
+        return json.loads((ROOT / 'examples/cross-stream-power-cut.json').read_text(encoding='utf-8'))
     if route == '/recordings':
         return catalog.list()
     if route.startswith('/recordings/'):
@@ -28,6 +31,8 @@ def post(catalog, route, value):
         return catalog.save(parse_recording(value))
     if route == '/import':
         return import_recording(value, catalog)
+    if route == '/multistream':
+        return analyze(value)
     if route == '/compare':
         fields(value, ('digest', 'left', 'right'))
         recording = catalog.get(digest_value(value['digest']))

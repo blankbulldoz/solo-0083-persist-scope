@@ -22,3 +22,7 @@ class Medium:
 
     def commit(self, address, version):
         self._blocks[address] = version
+
+    def versions(self):
+        """当前介质上已有身份或初值的块；缺省零块不在其中。"""
+        return sorted(self._blocks.items())

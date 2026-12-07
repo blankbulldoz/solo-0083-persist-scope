@@ -1,0 +1,38 @@
+{
+  "format": 1,
+  "name": "三流并发的铭牌写入",
+  "blocks": 8,
+  "initial": [
+    {"block": 0, "data": "19191919191919191919191919191919"}
+  ],
+  "settings": {"mode": "back", "slots": 2},
+  "streams": [
+    {
+      "id": "writer-a",
+      "interval": [0, 10],
+      "commands": [
+        {"id": "plate", "op": "write", "block": 0, "data": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1", "interval": [0, 2]},
+        {"id": "seal", "op": "flush", "interval": [7, 10]}
+      ]
+    },
+    {
+      "id": "writer-b",
+      "interval": [0, 12],
+      "commands": [
+        {"id": "spare", "op": "write", "block": 1, "data": "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2", "interval": [1, 3]},
+        {"id": "power", "op": "cut", "interval": [8, 12]}
+      ]
+    },
+    {
+      "id": "worker-c",
+      "interval": [2, 9],
+      "commands": [
+        {"id": "stamp", "op": "fua", "block": 2, "data": "c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3", "interval": [3, 5]},
+        {"id": "label", "op": "write", "block": 4, "data": "e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5", "interval": [6, 9]}
+      ]
+    }
+  ],
+  "orders": [],
+  "target": {"stream": "writer-a", "id": "plate"},
+  "cut": {"stream": "writer-b", "id": "power"}
+}
