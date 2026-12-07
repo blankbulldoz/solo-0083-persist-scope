@@ -1,0 +1,3191 @@
+{
+  "schema": "persistscope-reduce-report/1",
+  "target": {
+    "cut_id": "cut-field",
+    "block": 0
+  },
+  "settings": {
+    "mode": "back",
+    "slots": 3
+  },
+  "witness_original": {
+    "cut_id": "cut-field",
+    "cut_index": 27,
+    "epoch": 1,
+    "block": 0,
+    "lost_write": "w-lost",
+    "lost_data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+    "lost_source_order": null,
+    "recovered_write": "w-stable",
+    "recovered_data": "c0dec0dec0dec0dec0dec0dec0dec0de"
+  },
+  "witness_recomputed": {
+    "cut_id": "cut-field",
+    "cut_index": 6,
+    "epoch": 1,
+    "block": 0,
+    "lost_write": "w-lost",
+    "lost_data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+    "lost_source_order": null,
+    "recovered_write": "w-stable",
+    "recovered_data": "c0dec0dec0dec0dec0dec0dec0dec0de"
+  },
+  "witness_preserved": true,
+  "identity_note": {
+    "same_bytes_lost_vs_recovered": true,
+    "lost_identity": "w-lost",
+    "recovered_identity": "w-stable",
+    "note": "字节相同也按写身份（请求 ID）区分：遗失的是最新脏版本身份，恢复的是介质上先前落稳的版本身份。"
+  },
+  "original_recording": {
+    "digest": "fc19a4beb0562c259a5c0f809e1e134237866744ad4481c7bf8d3e4e2cdcd14e",
+    "name": "现场长录制·掉电见证缩样（读淘汰/同值覆盖/抵消干扰）",
+    "blocks": 8,
+    "commands": 30
+  },
+  "reduced_recording": {
+    "format": 1,
+    "name": "现场长录制·掉电见证缩样（读淘汰/同值覆盖/抵消干扰）·约简cut-field@b0",
+    "blocks": 8,
+    "initial": [
+      {
+        "block": 0,
+        "data": "11111111111111111111111111111111"
+      }
+    ],
+    "commands": [
+      {
+        "id": "w-stable",
+        "op": "write",
+        "block": 0,
+        "data": "c0dec0dec0dec0dec0dec0dec0dec0de"
+      },
+      {
+        "id": "chain-fill-2",
+        "op": "write",
+        "block": 2,
+        "data": "2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f"
+      },
+      {
+        "id": "chain-order-touch",
+        "op": "read",
+        "block": 1
+      },
+      {
+        "id": "rd-evict-stable",
+        "op": "read",
+        "block": 3
+      },
+      {
+        "id": "w-lost",
+        "op": "write",
+        "block": 0,
+        "data": "c0dec0dec0dec0dec0dec0dec0dec0de"
+      },
+      {
+        "id": "cut-field",
+        "op": "cut"
+      }
+    ]
+  },
+  "reduced_digest": "074a60ce48e6be6fe7223830f4311e79b5dcb3675ce46e3d7da34fec32e21aa3",
+  "recomputed_summary": {
+    "stable_writes": 2,
+    "commit_causes": {
+      "evict": 2
+    },
+    "read_hits": 0,
+    "read_misses": 2,
+    "lost_writes": 1,
+    "peak_dirty": 2
+  },
+  "evidence_digest": "f028122f64dc13ed76c6f227aae1c07399e422d12975018e6643f0d94a3affbf",
+  "handoff": {
+    "format": 1,
+    "model": 1,
+    "recording": {
+      "format": 1,
+      "name": "现场长录制·掉电见证缩样（读淘汰/同值覆盖/抵消干扰）·约简cut-field@b0",
+      "blocks": 8,
+      "initial": [
+        {
+          "block": 0,
+          "data": "11111111111111111111111111111111"
+        }
+      ],
+      "commands": [
+        {
+          "id": "w-stable",
+          "op": "write",
+          "block": 0,
+          "data": "c0dec0dec0dec0dec0dec0dec0dec0de"
+        },
+        {
+          "id": "chain-fill-2",
+          "op": "write",
+          "block": 2,
+          "data": "2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f"
+        },
+        {
+          "id": "chain-order-touch",
+          "op": "read",
+          "block": 1
+        },
+        {
+          "id": "rd-evict-stable",
+          "op": "read",
+          "block": 3
+        },
+        {
+          "id": "w-lost",
+          "op": "write",
+          "block": 0,
+          "data": "c0dec0dec0dec0dec0dec0dec0dec0de"
+        },
+        {
+          "id": "cut-field",
+          "op": "cut"
+        }
+      ]
+    },
+    "recording_digest": "074a60ce48e6be6fe7223830f4311e79b5dcb3675ce46e3d7da34fec32e21aa3",
+    "settings": {
+      "mode": "back",
+      "slots": 3
+    },
+    "evidence_digest": "f028122f64dc13ed76c6f227aae1c07399e422d12975018e6643f0d94a3affbf"
+  },
+  "budget": {
+    "limit": 512,
+    "search_checks_used": 50,
+    "baseline_checks": 1,
+    "final_recompute_checks": 1,
+    "exhausted": false,
+    "stopped_phase": "baseline"
+  },
+  "reduction": {
+    "original_commands": 30,
+    "reduced_commands": 6,
+    "deleted_count": 24,
+    "kept_count": 6,
+    "reduction_ratio": 0.8,
+    "kept_ids": [
+      "w-stable",
+      "chain-fill-2",
+      "chain-order-touch",
+      "rd-evict-stable",
+      "w-lost",
+      "cut-field"
+    ],
+    "deleted_ids": [
+      "field-warm",
+      "noise-a1",
+      "noise-a2",
+      "noise-flush-early",
+      "noise-drain-null",
+      "noise-touch-1",
+      "noise-touch-2",
+      "noise-same-x1",
+      "noise-same-x2",
+      "noise-fua-2",
+      "chain-fill-1",
+      "press-w4",
+      "tap-clean-b3",
+      "guard-lost-0",
+      "press-w5",
+      "tap-clean-b3-2",
+      "guard-lost-0-2",
+      "cancel-dup-read",
+      "cancel-dup-read-2",
+      "cancel-pair-w",
+      "cancel-pair-r",
+      "after-recover-0",
+      "tail-write",
+      "tail-flush"
+    ],
+    "deleted_steps": [
+      {
+        "id": "field-warm",
+        "op": "read",
+        "block": 0,
+        "original_index": 1,
+        "removed_mode": "single",
+        "trial_seq": 2
+      },
+      {
+        "id": "noise-a1",
+        "op": "write",
+        "block": 1,
+        "original_index": 2,
+        "removed_mode": "single",
+        "trial_seq": 3
+      },
+      {
+        "id": "noise-a2",
+        "op": "write",
+        "block": 2,
+        "original_index": 3,
+        "removed_mode": "single",
+        "trial_seq": 4
+      },
+      {
+        "id": "noise-flush-early",
+        "op": "flush",
+        "block": null,
+        "original_index": 4,
+        "removed_mode": "single",
+        "trial_seq": 5
+      },
+      {
+        "id": "noise-drain-null",
+        "op": "drain",
+        "block": null,
+        "original_index": 5,
+        "removed_mode": "single",
+        "trial_seq": 6
+      },
+      {
+        "id": "noise-touch-1",
+        "op": "read",
+        "block": 1,
+        "original_index": 6,
+        "removed_mode": "single",
+        "trial_seq": 7
+      },
+      {
+        "id": "noise-touch-2",
+        "op": "read",
+        "block": 2,
+        "original_index": 7,
+        "removed_mode": "single",
+        "trial_seq": 8
+      },
+      {
+        "id": "noise-same-x1",
+        "op": "write",
+        "block": 6,
+        "original_index": 8,
+        "removed_mode": "single",
+        "trial_seq": 9
+      },
+      {
+        "id": "noise-same-x2",
+        "op": "write",
+        "block": 6,
+        "original_index": 9,
+        "removed_mode": "single",
+        "trial_seq": 10
+      },
+      {
+        "id": "noise-fua-2",
+        "op": "fua",
+        "block": 2,
+        "original_index": 10,
+        "removed_mode": "single",
+        "trial_seq": 11
+      },
+      {
+        "id": "chain-fill-1",
+        "op": "write",
+        "block": 1,
+        "original_index": 12,
+        "removed_mode": "single",
+        "trial_seq": 13
+      },
+      {
+        "id": "press-w4",
+        "op": "write",
+        "block": 4,
+        "original_index": 17,
+        "removed_mode": "single",
+        "trial_seq": 18
+      },
+      {
+        "id": "tap-clean-b3",
+        "op": "read",
+        "block": 3,
+        "original_index": 18,
+        "removed_mode": "single",
+        "trial_seq": 19
+      },
+      {
+        "id": "guard-lost-0",
+        "op": "read",
+        "block": 0,
+        "original_index": 19,
+        "removed_mode": "single",
+        "trial_seq": 20
+      },
+      {
+        "id": "press-w5",
+        "op": "write",
+        "block": 5,
+        "original_index": 20,
+        "removed_mode": "single",
+        "trial_seq": 21
+      },
+      {
+        "id": "tap-clean-b3-2",
+        "op": "read",
+        "block": 3,
+        "original_index": 21,
+        "removed_mode": "single",
+        "trial_seq": 22
+      },
+      {
+        "id": "guard-lost-0-2",
+        "op": "read",
+        "block": 0,
+        "original_index": 22,
+        "removed_mode": "single",
+        "trial_seq": 23
+      },
+      {
+        "id": "cancel-dup-read",
+        "op": "read",
+        "block": 3,
+        "original_index": 23,
+        "removed_mode": "single",
+        "trial_seq": 24
+      },
+      {
+        "id": "cancel-dup-read-2",
+        "op": "read",
+        "block": 3,
+        "original_index": 24,
+        "removed_mode": "single",
+        "trial_seq": 25
+      },
+      {
+        "id": "cancel-pair-w",
+        "op": "write",
+        "block": 7,
+        "original_index": 25,
+        "removed_mode": "single",
+        "trial_seq": 26
+      },
+      {
+        "id": "cancel-pair-r",
+        "op": "read",
+        "block": 7,
+        "original_index": 26,
+        "removed_mode": "single",
+        "trial_seq": 27
+      },
+      {
+        "id": "after-recover-0",
+        "op": "read",
+        "block": 0,
+        "original_index": 28,
+        "removed_mode": "single",
+        "trial_seq": 28
+      },
+      {
+        "id": "tail-write",
+        "op": "write",
+        "block": 4,
+        "original_index": 29,
+        "removed_mode": "single",
+        "trial_seq": 29
+      },
+      {
+        "id": "tail-flush",
+        "op": "flush",
+        "block": null,
+        "original_index": 30,
+        "removed_mode": "single",
+        "trial_seq": 30
+      }
+    ]
+  },
+  "certification": {
+    "single_deletion_minimal": true,
+    "certificate_pass": 2,
+    "certificate_items": 5,
+    "all_single_deletions_break_witness": true,
+    "group_sweep": "complete",
+    "group_rounds": 1,
+    "unchecked_items": []
+  },
+  "lineage": {
+    "lost_origin": {
+      "id": "w-lost",
+      "op": "write",
+      "reduced_index": 5
+    },
+    "recovered_source": {
+      "event_id": "rd-evict-stable",
+      "index": 4,
+      "write": "w-stable",
+      "data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+      "cause": "evict"
+    },
+    "block_commits_before_cut": [
+      {
+        "event_id": "rd-evict-stable",
+        "index": 4,
+        "write": "w-stable",
+        "data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+        "cause": "evict"
+      }
+    ],
+    "block_evictions_before_cut": [
+      {
+        "event_id": "rd-evict-stable",
+        "index": 4,
+        "write": "w-stable",
+        "dirty": true
+      }
+    ]
+  },
+  "kept_steps": [
+    {
+      "id": "w-stable",
+      "op": "write",
+      "block": 0,
+      "original_index": 11,
+      "reduced_index": 1,
+      "role_tags": [
+        "recovered-version-write"
+      ],
+      "role_labels": [
+        "恢复版本写身份来源"
+      ],
+      "observed_effect": "写入块 0 身份 `w-stable`，回写确认后作为脏版本驻留缓存",
+      "why_it_matters": "单独删除 w-stable（写入块0）后，同一掉电见证无法保持：恢复稳定身份 `w-stable` → 初始映像；恢复字节 `c0dec0dec0dec0dec0dec0dec0dec0de` → `11111111111111111111111111111111`。 落稳链差异：约简版中由 rd-evict-stable 以淘汰把 `w-stable` 落稳的链段消失。",
+      "single_deletion_checked": true,
+      "single_deletion_preserves_witness": false,
+      "counterfactual_change": {
+        "recovered_write": [
+          "w-stable",
+          null
+        ],
+        "recovered_data": [
+          "c0dec0dec0dec0dec0dec0dec0dec0de",
+          "11111111111111111111111111111111"
+        ]
+      }
+    },
+    {
+      "id": "chain-fill-2",
+      "op": "write",
+      "block": 2,
+      "original_index": 13,
+      "reduced_index": 2,
+      "role_tags": [
+        "lru-pressure-or-resident"
+      ],
+      "role_labels": [
+        "LRU/槽位压力"
+      ],
+      "observed_effect": "写入块 2 身份 `chain-fill-2`，回写确认后作为脏版本驻留缓存",
+      "why_it_matters": "单独删除 chain-fill-2（写入块2）后，同一掉电见证无法保持：恢复稳定身份 `w-stable` → 初始映像；恢复字节 `c0dec0dec0dec0dec0dec0dec0dec0de` → `11111111111111111111111111111111`。 落稳链差异：约简版中由 rd-evict-stable 以淘汰把 `w-stable` 落稳的链段消失。",
+      "single_deletion_checked": true,
+      "single_deletion_preserves_witness": false,
+      "counterfactual_change": {
+        "recovered_write": [
+          "w-stable",
+          null
+        ],
+        "recovered_data": [
+          "c0dec0dec0dec0dec0dec0dec0dec0de",
+          "11111111111111111111111111111111"
+        ]
+      }
+    },
+    {
+      "id": "chain-order-touch",
+      "op": "read",
+      "block": 1,
+      "original_index": 14,
+      "reduced_index": 3,
+      "role_tags": [
+        "lru-pressure-or-resident"
+      ],
+      "role_labels": [
+        "LRU/槽位压力"
+      ],
+      "observed_effect": "读块 1：介质缺失读，读时身份 初始映像",
+      "why_it_matters": "单独删除 chain-order-touch（读取块1）后，同一掉电见证无法保持：恢复稳定身份 `w-stable` → 初始映像；恢复字节 `c0dec0dec0dec0dec0dec0dec0dec0de` → `11111111111111111111111111111111`。 落稳链差异：约简版中由 rd-evict-stable 以淘汰把 `w-stable` 落稳的链段消失。",
+      "single_deletion_checked": true,
+      "single_deletion_preserves_witness": false,
+      "counterfactual_change": {
+        "recovered_write": [
+          "w-stable",
+          null
+        ],
+        "recovered_data": [
+          "c0dec0dec0dec0dec0dec0dec0dec0de",
+          "11111111111111111111111111111111"
+        ]
+      }
+    },
+    {
+      "id": "rd-evict-stable",
+      "op": "read",
+      "block": 3,
+      "original_index": 15,
+      "reduced_index": 4,
+      "role_tags": [
+        "recovered-version-source",
+        "read-or-write-eviction-trigger",
+        "target-block-eviction",
+        "read-triggered-eviction"
+      ],
+      "role_labels": [
+        "恢复版本落稳触发",
+        "淘汰触发者",
+        "目标块被淘汰",
+        "读触发淘汰"
+      ],
+      "observed_effect": "读块 3：介质缺失读，读时身份 初始映像；连带落稳块 0 身份 `w-stable`（淘汰）；淘汰块 0（脏版本，身份 `w-stable`）",
+      "why_it_matters": "单独删除 rd-evict-stable（读取块3）后，同一掉电见证无法保持：恢复稳定身份 `w-stable` → 初始映像；恢复字节 `c0dec0dec0dec0dec0dec0dec0dec0de` → `11111111111111111111111111111111`。 落稳链差异：约简版中由 rd-evict-stable 以淘汰把 `w-stable` 落稳的链段消失。",
+      "single_deletion_checked": true,
+      "single_deletion_preserves_witness": false,
+      "counterfactual_change": {
+        "recovered_write": [
+          "w-stable",
+          null
+        ],
+        "recovered_data": [
+          "c0dec0dec0dec0dec0dec0dec0dec0de",
+          "11111111111111111111111111111111"
+        ]
+      }
+    },
+    {
+      "id": "w-lost",
+      "op": "write",
+      "block": 0,
+      "original_index": 16,
+      "reduced_index": 5,
+      "role_tags": [
+        "lost-version-write",
+        "write-triggered-eviction"
+      ],
+      "role_labels": [
+        "遗失写身份来源",
+        "写触发淘汰"
+      ],
+      "observed_effect": "写入块 0 身份 `w-lost`，回写确认后作为脏版本驻留缓存；连带落稳块 2 身份 `chain-fill-2`（淘汰）；淘汰块 2（脏版本，身份 `chain-fill-2`）",
+      "why_it_matters": "单独删除 w-lost（写入块0）后，同一掉电见证无法保持：切点 cut-field 的块 0 遗失行消失（切点或该块脏版本不再存在）。",
+      "single_deletion_checked": true,
+      "single_deletion_preserves_witness": false,
+      "counterfactual_change": {
+        "missing": true
+      }
+    },
+    {
+      "id": "cut-field",
+      "op": "cut",
+      "block": null,
+      "original_index": 27,
+      "reduced_index": 6,
+      "role_tags": [
+        "anchor-cut"
+      ],
+      "role_labels": [
+        "掉电锚点"
+      ],
+      "observed_effect": "本切点遗失块 0 身份 `w-lost`",
+      "why_it_matters": "掉电切点 cut-field：见证事件本身，按操作者选择锚定保留；删除它则所选掉电事件与见证行都不存在。",
+      "single_deletion_checked": false,
+      "single_deletion_preserves_witness": null,
+      "counterfactual_change": null
+    }
+  ],
+  "certificate": [
+    {
+      "id": "w-stable",
+      "op": "write",
+      "block": 0,
+      "checked": true,
+      "trial_seq": 31,
+      "pass": 2,
+      "deletion_preserves_witness": false,
+      "witness_after": {
+        "cut_id": "cut-field",
+        "cut_index": 5,
+        "epoch": 1,
+        "block": 0,
+        "lost_write": "w-lost",
+        "lost_data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+        "lost_source_order": null,
+        "recovered_write": null,
+        "recovered_data": "11111111111111111111111111111111"
+      },
+      "change": {
+        "recovered_write": [
+          "w-stable",
+          null
+        ],
+        "recovered_data": [
+          "c0dec0dec0dec0dec0dec0dec0dec0de",
+          "11111111111111111111111111111111"
+        ]
+      },
+      "explanation": "单独删除 w-stable（写入块0）后，同一掉电见证无法保持：恢复稳定身份 `w-stable` → 初始映像；恢复字节 `c0dec0dec0dec0dec0dec0dec0dec0de` → `11111111111111111111111111111111`。 落稳链差异：约简版中由 rd-evict-stable 以淘汰把 `w-stable` 落稳的链段消失。"
+    },
+    {
+      "id": "chain-fill-2",
+      "op": "write",
+      "block": 2,
+      "checked": true,
+      "trial_seq": 32,
+      "pass": 2,
+      "deletion_preserves_witness": false,
+      "witness_after": {
+        "cut_id": "cut-field",
+        "cut_index": 5,
+        "epoch": 1,
+        "block": 0,
+        "lost_write": "w-lost",
+        "lost_data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+        "lost_source_order": null,
+        "recovered_write": null,
+        "recovered_data": "11111111111111111111111111111111"
+      },
+      "change": {
+        "recovered_write": [
+          "w-stable",
+          null
+        ],
+        "recovered_data": [
+          "c0dec0dec0dec0dec0dec0dec0dec0de",
+          "11111111111111111111111111111111"
+        ]
+      },
+      "explanation": "单独删除 chain-fill-2（写入块2）后，同一掉电见证无法保持：恢复稳定身份 `w-stable` → 初始映像；恢复字节 `c0dec0dec0dec0dec0dec0dec0dec0de` → `11111111111111111111111111111111`。 落稳链差异：约简版中由 rd-evict-stable 以淘汰把 `w-stable` 落稳的链段消失。"
+    },
+    {
+      "id": "chain-order-touch",
+      "op": "read",
+      "block": 1,
+      "checked": true,
+      "trial_seq": 33,
+      "pass": 2,
+      "deletion_preserves_witness": false,
+      "witness_after": {
+        "cut_id": "cut-field",
+        "cut_index": 5,
+        "epoch": 1,
+        "block": 0,
+        "lost_write": "w-lost",
+        "lost_data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+        "lost_source_order": null,
+        "recovered_write": null,
+        "recovered_data": "11111111111111111111111111111111"
+      },
+      "change": {
+        "recovered_write": [
+          "w-stable",
+          null
+        ],
+        "recovered_data": [
+          "c0dec0dec0dec0dec0dec0dec0dec0de",
+          "11111111111111111111111111111111"
+        ]
+      },
+      "explanation": "单独删除 chain-order-touch（读取块1）后，同一掉电见证无法保持：恢复稳定身份 `w-stable` → 初始映像；恢复字节 `c0dec0dec0dec0dec0dec0dec0dec0de` → `11111111111111111111111111111111`。 落稳链差异：约简版中由 rd-evict-stable 以淘汰把 `w-stable` 落稳的链段消失。"
+    },
+    {
+      "id": "rd-evict-stable",
+      "op": "read",
+      "block": 3,
+      "checked": true,
+      "trial_seq": 34,
+      "pass": 2,
+      "deletion_preserves_witness": false,
+      "witness_after": {
+        "cut_id": "cut-field",
+        "cut_index": 5,
+        "epoch": 1,
+        "block": 0,
+        "lost_write": "w-lost",
+        "lost_data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+        "lost_source_order": null,
+        "recovered_write": null,
+        "recovered_data": "11111111111111111111111111111111"
+      },
+      "change": {
+        "recovered_write": [
+          "w-stable",
+          null
+        ],
+        "recovered_data": [
+          "c0dec0dec0dec0dec0dec0dec0dec0de",
+          "11111111111111111111111111111111"
+        ]
+      },
+      "explanation": "单独删除 rd-evict-stable（读取块3）后，同一掉电见证无法保持：恢复稳定身份 `w-stable` → 初始映像；恢复字节 `c0dec0dec0dec0dec0dec0dec0dec0de` → `11111111111111111111111111111111`。 落稳链差异：约简版中由 rd-evict-stable 以淘汰把 `w-stable` 落稳的链段消失。"
+    },
+    {
+      "id": "w-lost",
+      "op": "write",
+      "block": 0,
+      "checked": true,
+      "trial_seq": 35,
+      "pass": 2,
+      "deletion_preserves_witness": false,
+      "witness_after": null,
+      "change": {
+        "missing": true
+      },
+      "explanation": "单独删除 w-lost（写入块0）后，同一掉电见证无法保持：切点 cut-field 的块 0 遗失行消失（切点或该块脏版本不再存在）。"
+    }
+  ],
+  "audit": [
+    {
+      "seq": 1,
+      "phase": "original",
+      "pass": null,
+      "targets": [],
+      "candidate_size": 30,
+      "preserves_witness": true,
+      "witness_after": {
+        "cut_id": "cut-field",
+        "cut_index": 27,
+        "epoch": 1,
+        "block": 0,
+        "lost_write": "w-lost",
+        "lost_data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+        "lost_source_order": null,
+        "recovered_write": "w-stable",
+        "recovered_data": "c0dec0dec0dec0dec0dec0dec0dec0de"
+      },
+      "change": {},
+      "trace": {
+        "cut_present": true,
+        "block_commits": [
+          {
+            "event_id": "rd-evict-stable",
+            "index": 15,
+            "write": "w-stable",
+            "data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+            "cause": "evict"
+          }
+        ],
+        "block_evictions": [
+          {
+            "event_id": "noise-same-x1",
+            "index": 8,
+            "write": null,
+            "dirty": false
+          },
+          {
+            "event_id": "rd-evict-stable",
+            "index": 15,
+            "write": "w-stable",
+            "dirty": true
+          }
+        ],
+        "lost": {
+          "acknowledged": {
+            "data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+            "write": "w-lost"
+          },
+          "recovered": {
+            "data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+            "write": "w-stable"
+          }
+        }
+      }
+    },
+    {
+      "seq": 2,
+      "phase": "scan",
+      "pass": 1,
+      "targets": [
+        "field-warm"
+      ],
+      "candidate_size": 29,
+      "preserves_witness": true,
+      "witness_after": {
+        "cut_id": "cut-field",
+        "cut_index": 26,
+        "epoch": 1,
+        "block": 0,
+        "lost_write": "w-lost",
+        "lost_data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+        "lost_source_order": null,
+        "recovered_write": "w-stable",
+        "recovered_data": "c0dec0dec0dec0dec0dec0dec0dec0de"
+      },
+      "change": {},
+      "trace": {
+        "cut_present": true,
+        "block_commits": [
+          {
+            "event_id": "rd-evict-stable",
+            "index": 14,
+            "write": "w-stable",
+            "data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+            "cause": "evict"
+          }
+        ],
+        "block_evictions": [
+          {
+            "event_id": "rd-evict-stable",
+            "index": 14,
+            "write": "w-stable",
+            "dirty": true
+          }
+        ],
+        "lost": {
+          "acknowledged": {
+            "data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+            "write": "w-lost"
+          },
+          "recovered": {
+            "data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+            "write": "w-stable"
+          }
+        }
+      }
+    },
+    {
+      "seq": 3,
+      "phase": "scan",
+      "pass": 1,
+      "targets": [
+        "noise-a1"
+      ],
+      "candidate_size": 28,
+      "preserves_witness": true,
+      "witness_after": {
+        "cut_id": "cut-field",
+        "cut_index": 25,
+        "epoch": 1,
+        "block": 0,
+        "lost_write": "w-lost",
+        "lost_data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+        "lost_source_order": null,
+        "recovered_write": "w-stable",
+        "recovered_data": "c0dec0dec0dec0dec0dec0dec0dec0de"
+      },
+      "change": {},
+      "trace": {
+        "cut_present": true,
+        "block_commits": [
+          {
+            "event_id": "rd-evict-stable",
+            "index": 13,
+            "write": "w-stable",
+            "data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+            "cause": "evict"
+          }
+        ],
+        "block_evictions": [
+          {
+            "event_id": "rd-evict-stable",
+            "index": 13,
+            "write": "w-stable",
+            "dirty": true
+          }
+        ],
+        "lost": {
+          "acknowledged": {
+            "data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+            "write": "w-lost"
+          },
+          "recovered": {
+            "data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+            "write": "w-stable"
+          }
+        }
+      }
+    },
+    {
+      "seq": 4,
+      "phase": "scan",
+      "pass": 1,
+      "targets": [
+        "noise-a2"
+      ],
+      "candidate_size": 27,
+      "preserves_witness": true,
+      "witness_after": {
+        "cut_id": "cut-field",
+        "cut_index": 24,
+        "epoch": 1,
+        "block": 0,
+        "lost_write": "w-lost",
+        "lost_data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+        "lost_source_order": null,
+        "recovered_write": "w-stable",
+        "recovered_data": "c0dec0dec0dec0dec0dec0dec0dec0de"
+      },
+      "change": {},
+      "trace": {
+        "cut_present": true,
+        "block_commits": [
+          {
+            "event_id": "rd-evict-stable",
+            "index": 12,
+            "write": "w-stable",
+            "data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+            "cause": "evict"
+          }
+        ],
+        "block_evictions": [
+          {
+            "event_id": "rd-evict-stable",
+            "index": 12,
+            "write": "w-stable",
+            "dirty": true
+          }
+        ],
+        "lost": {
+          "acknowledged": {
+            "data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+            "write": "w-lost"
+          },
+          "recovered": {
+            "data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+            "write": "w-stable"
+          }
+        }
+      }
+    },
+    {
+      "seq": 5,
+      "phase": "scan",
+      "pass": 1,
+      "targets": [
+        "noise-flush-early"
+      ],
+      "candidate_size": 26,
+      "preserves_witness": true,
+      "witness_after": {
+        "cut_id": "cut-field",
+        "cut_index": 23,
+        "epoch": 1,
+        "block": 0,
+        "lost_write": "w-lost",
+        "lost_data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+        "lost_source_order": null,
+        "recovered_write": "w-stable",
+        "recovered_data": "c0dec0dec0dec0dec0dec0dec0dec0de"
+      },
+      "change": {},
+      "trace": {
+        "cut_present": true,
+        "block_commits": [
+          {
+            "event_id": "rd-evict-stable",
+            "index": 11,
+            "write": "w-stable",
+            "data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+            "cause": "evict"
+          }
+        ],
+        "block_evictions": [
+          {
+            "event_id": "rd-evict-stable",
+            "index": 11,
+            "write": "w-stable",
+            "dirty": true
+          }
+        ],
+        "lost": {
+          "acknowledged": {
+            "data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+            "write": "w-lost"
+          },
+          "recovered": {
+            "data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+            "write": "w-stable"
+          }
+        }
+      }
+    },
+    {
+      "seq": 6,
+      "phase": "scan",
+      "pass": 1,
+      "targets": [
+        "noise-drain-null"
+      ],
+      "candidate_size": 25,
+      "preserves_witness": true,
+      "witness_after": {
+        "cut_id": "cut-field",
+        "cut_index": 22,
+        "epoch": 1,
+        "block": 0,
+        "lost_write": "w-lost",
+        "lost_data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+        "lost_source_order": null,
+        "recovered_write": "w-stable",
+        "recovered_data": "c0dec0dec0dec0dec0dec0dec0dec0de"
+      },
+      "change": {},
+      "trace": {
+        "cut_present": true,
+        "block_commits": [
+          {
+            "event_id": "rd-evict-stable",
+            "index": 10,
+            "write": "w-stable",
+            "data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+            "cause": "evict"
+          }
+        ],
+        "block_evictions": [
+          {
+            "event_id": "rd-evict-stable",
+            "index": 10,
+            "write": "w-stable",
+            "dirty": true
+          }
+        ],
+        "lost": {
+          "acknowledged": {
+            "data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+            "write": "w-lost"
+          },
+          "recovered": {
+            "data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+            "write": "w-stable"
+          }
+        }
+      }
+    },
+    {
+      "seq": 7,
+      "phase": "scan",
+      "pass": 1,
+      "targets": [
+        "noise-touch-1"
+      ],
+      "candidate_size": 24,
+      "preserves_witness": true,
+      "witness_after": {
+        "cut_id": "cut-field",
+        "cut_index": 21,
+        "epoch": 1,
+        "block": 0,
+        "lost_write": "w-lost",
+        "lost_data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+        "lost_source_order": null,
+        "recovered_write": "w-stable",
+        "recovered_data": "c0dec0dec0dec0dec0dec0dec0dec0de"
+      },
+      "change": {},
+      "trace": {
+        "cut_present": true,
+        "block_commits": [
+          {
+            "event_id": "rd-evict-stable",
+            "index": 9,
+            "write": "w-stable",
+            "data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+            "cause": "evict"
+          }
+        ],
+        "block_evictions": [
+          {
+            "event_id": "rd-evict-stable",
+            "index": 9,
+            "write": "w-stable",
+            "dirty": true
+          }
+        ],
+        "lost": {
+          "acknowledged": {
+            "data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+            "write": "w-lost"
+          },
+          "recovered": {
+            "data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+            "write": "w-stable"
+          }
+        }
+      }
+    },
+    {
+      "seq": 8,
+      "phase": "scan",
+      "pass": 1,
+      "targets": [
+        "noise-touch-2"
+      ],
+      "candidate_size": 23,
+      "preserves_witness": true,
+      "witness_after": {
+        "cut_id": "cut-field",
+        "cut_index": 20,
+        "epoch": 1,
+        "block": 0,
+        "lost_write": "w-lost",
+        "lost_data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+        "lost_source_order": null,
+        "recovered_write": "w-stable",
+        "recovered_data": "c0dec0dec0dec0dec0dec0dec0dec0de"
+      },
+      "change": {},
+      "trace": {
+        "cut_present": true,
+        "block_commits": [
+          {
+            "event_id": "rd-evict-stable",
+            "index": 8,
+            "write": "w-stable",
+            "data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+            "cause": "evict"
+          }
+        ],
+        "block_evictions": [
+          {
+            "event_id": "rd-evict-stable",
+            "index": 8,
+            "write": "w-stable",
+            "dirty": true
+          }
+        ],
+        "lost": {
+          "acknowledged": {
+            "data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+            "write": "w-lost"
+          },
+          "recovered": {
+            "data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+            "write": "w-stable"
+          }
+        }
+      }
+    },
+    {
+      "seq": 9,
+      "phase": "scan",
+      "pass": 1,
+      "targets": [
+        "noise-same-x1"
+      ],
+      "candidate_size": 22,
+      "preserves_witness": true,
+      "witness_after": {
+        "cut_id": "cut-field",
+        "cut_index": 19,
+        "epoch": 1,
+        "block": 0,
+        "lost_write": "w-lost",
+        "lost_data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+        "lost_source_order": null,
+        "recovered_write": "w-stable",
+        "recovered_data": "c0dec0dec0dec0dec0dec0dec0dec0de"
+      },
+      "change": {},
+      "trace": {
+        "cut_present": true,
+        "block_commits": [
+          {
+            "event_id": "rd-evict-stable",
+            "index": 7,
+            "write": "w-stable",
+            "data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+            "cause": "evict"
+          }
+        ],
+        "block_evictions": [
+          {
+            "event_id": "rd-evict-stable",
+            "index": 7,
+            "write": "w-stable",
+            "dirty": true
+          }
+        ],
+        "lost": {
+          "acknowledged": {
+            "data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+            "write": "w-lost"
+          },
+          "recovered": {
+            "data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+            "write": "w-stable"
+          }
+        }
+      }
+    },
+    {
+      "seq": 10,
+      "phase": "scan",
+      "pass": 1,
+      "targets": [
+        "noise-same-x2"
+      ],
+      "candidate_size": 21,
+      "preserves_witness": true,
+      "witness_after": {
+        "cut_id": "cut-field",
+        "cut_index": 18,
+        "epoch": 1,
+        "block": 0,
+        "lost_write": "w-lost",
+        "lost_data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+        "lost_source_order": null,
+        "recovered_write": "w-stable",
+        "recovered_data": "c0dec0dec0dec0dec0dec0dec0dec0de"
+      },
+      "change": {},
+      "trace": {
+        "cut_present": true,
+        "block_commits": [
+          {
+            "event_id": "rd-evict-stable",
+            "index": 6,
+            "write": "w-stable",
+            "data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+            "cause": "evict"
+          }
+        ],
+        "block_evictions": [
+          {
+            "event_id": "rd-evict-stable",
+            "index": 6,
+            "write": "w-stable",
+            "dirty": true
+          }
+        ],
+        "lost": {
+          "acknowledged": {
+            "data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+            "write": "w-lost"
+          },
+          "recovered": {
+            "data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+            "write": "w-stable"
+          }
+        }
+      }
+    },
+    {
+      "seq": 11,
+      "phase": "scan",
+      "pass": 1,
+      "targets": [
+        "noise-fua-2"
+      ],
+      "candidate_size": 20,
+      "preserves_witness": true,
+      "witness_after": {
+        "cut_id": "cut-field",
+        "cut_index": 17,
+        "epoch": 1,
+        "block": 0,
+        "lost_write": "w-lost",
+        "lost_data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+        "lost_source_order": null,
+        "recovered_write": "w-stable",
+        "recovered_data": "c0dec0dec0dec0dec0dec0dec0dec0de"
+      },
+      "change": {},
+      "trace": {
+        "cut_present": true,
+        "block_commits": [
+          {
+            "event_id": "rd-evict-stable",
+            "index": 5,
+            "write": "w-stable",
+            "data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+            "cause": "evict"
+          }
+        ],
+        "block_evictions": [
+          {
+            "event_id": "rd-evict-stable",
+            "index": 5,
+            "write": "w-stable",
+            "dirty": true
+          }
+        ],
+        "lost": {
+          "acknowledged": {
+            "data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+            "write": "w-lost"
+          },
+          "recovered": {
+            "data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+            "write": "w-stable"
+          }
+        }
+      }
+    },
+    {
+      "seq": 12,
+      "phase": "scan",
+      "pass": 1,
+      "targets": [
+        "w-stable"
+      ],
+      "candidate_size": 19,
+      "preserves_witness": false,
+      "witness_after": {
+        "cut_id": "cut-field",
+        "cut_index": 16,
+        "epoch": 1,
+        "block": 0,
+        "lost_write": "w-lost",
+        "lost_data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+        "lost_source_order": null,
+        "recovered_write": null,
+        "recovered_data": "11111111111111111111111111111111"
+      },
+      "change": {
+        "recovered_write": [
+          "w-stable",
+          null
+        ],
+        "recovered_data": [
+          "c0dec0dec0dec0dec0dec0dec0dec0de",
+          "11111111111111111111111111111111"
+        ]
+      },
+      "trace": {
+        "cut_present": true,
+        "block_commits": [],
+        "block_evictions": [],
+        "lost": {
+          "acknowledged": {
+            "data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+            "write": "w-lost"
+          },
+          "recovered": {
+            "data": "11111111111111111111111111111111",
+            "write": null
+          }
+        }
+      }
+    },
+    {
+      "seq": 13,
+      "phase": "scan",
+      "pass": 1,
+      "targets": [
+        "chain-fill-1"
+      ],
+      "candidate_size": 19,
+      "preserves_witness": true,
+      "witness_after": {
+        "cut_id": "cut-field",
+        "cut_index": 16,
+        "epoch": 1,
+        "block": 0,
+        "lost_write": "w-lost",
+        "lost_data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+        "lost_source_order": null,
+        "recovered_write": "w-stable",
+        "recovered_data": "c0dec0dec0dec0dec0dec0dec0dec0de"
+      },
+      "change": {},
+      "trace": {
+        "cut_present": true,
+        "block_commits": [
+          {
+            "event_id": "rd-evict-stable",
+            "index": 4,
+            "write": "w-stable",
+            "data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+            "cause": "evict"
+          }
+        ],
+        "block_evictions": [
+          {
+            "event_id": "rd-evict-stable",
+            "index": 4,
+            "write": "w-stable",
+            "dirty": true
+          }
+        ],
+        "lost": {
+          "acknowledged": {
+            "data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+            "write": "w-lost"
+          },
+          "recovered": {
+            "data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+            "write": "w-stable"
+          }
+        }
+      }
+    },
+    {
+      "seq": 14,
+      "phase": "scan",
+      "pass": 1,
+      "targets": [
+        "chain-fill-2"
+      ],
+      "candidate_size": 18,
+      "preserves_witness": false,
+      "witness_after": {
+        "cut_id": "cut-field",
+        "cut_index": 15,
+        "epoch": 1,
+        "block": 0,
+        "lost_write": "w-lost",
+        "lost_data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+        "lost_source_order": null,
+        "recovered_write": null,
+        "recovered_data": "11111111111111111111111111111111"
+      },
+      "change": {
+        "recovered_write": [
+          "w-stable",
+          null
+        ],
+        "recovered_data": [
+          "c0dec0dec0dec0dec0dec0dec0dec0de",
+          "11111111111111111111111111111111"
+        ]
+      },
+      "trace": {
+        "cut_present": true,
+        "block_commits": [],
+        "block_evictions": [],
+        "lost": {
+          "acknowledged": {
+            "data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+            "write": "w-lost"
+          },
+          "recovered": {
+            "data": "11111111111111111111111111111111",
+            "write": null
+          }
+        }
+      }
+    },
+    {
+      "seq": 15,
+      "phase": "scan",
+      "pass": 1,
+      "targets": [
+        "chain-order-touch"
+      ],
+      "candidate_size": 18,
+      "preserves_witness": false,
+      "witness_after": {
+        "cut_id": "cut-field",
+        "cut_index": 15,
+        "epoch": 1,
+        "block": 0,
+        "lost_write": "w-lost",
+        "lost_data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+        "lost_source_order": null,
+        "recovered_write": null,
+        "recovered_data": "11111111111111111111111111111111"
+      },
+      "change": {
+        "recovered_write": [
+          "w-stable",
+          null
+        ],
+        "recovered_data": [
+          "c0dec0dec0dec0dec0dec0dec0dec0de",
+          "11111111111111111111111111111111"
+        ]
+      },
+      "trace": {
+        "cut_present": true,
+        "block_commits": [],
+        "block_evictions": [],
+        "lost": {
+          "acknowledged": {
+            "data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+            "write": "w-lost"
+          },
+          "recovered": {
+            "data": "11111111111111111111111111111111",
+            "write": null
+          }
+        }
+      }
+    },
+    {
+      "seq": 16,
+      "phase": "scan",
+      "pass": 1,
+      "targets": [
+        "rd-evict-stable"
+      ],
+      "candidate_size": 18,
+      "preserves_witness": false,
+      "witness_after": {
+        "cut_id": "cut-field",
+        "cut_index": 15,
+        "epoch": 1,
+        "block": 0,
+        "lost_write": "w-lost",
+        "lost_data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+        "lost_source_order": null,
+        "recovered_write": null,
+        "recovered_data": "11111111111111111111111111111111"
+      },
+      "change": {
+        "recovered_write": [
+          "w-stable",
+          null
+        ],
+        "recovered_data": [
+          "c0dec0dec0dec0dec0dec0dec0dec0de",
+          "11111111111111111111111111111111"
+        ]
+      },
+      "trace": {
+        "cut_present": true,
+        "block_commits": [],
+        "block_evictions": [],
+        "lost": {
+          "acknowledged": {
+            "data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+            "write": "w-lost"
+          },
+          "recovered": {
+            "data": "11111111111111111111111111111111",
+            "write": null
+          }
+        }
+      }
+    },
+    {
+      "seq": 17,
+      "phase": "scan",
+      "pass": 1,
+      "targets": [
+        "w-lost"
+      ],
+      "candidate_size": 18,
+      "preserves_witness": false,
+      "witness_after": null,
+      "change": {
+        "missing": true
+      },
+      "trace": {
+        "cut_present": true,
+        "block_commits": [
+          {
+            "event_id": "rd-evict-stable",
+            "index": 4,
+            "write": "w-stable",
+            "data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+            "cause": "evict"
+          }
+        ],
+        "block_evictions": [
+          {
+            "event_id": "rd-evict-stable",
+            "index": 4,
+            "write": "w-stable",
+            "dirty": true
+          }
+        ],
+        "lost": null
+      }
+    },
+    {
+      "seq": 18,
+      "phase": "scan",
+      "pass": 1,
+      "targets": [
+        "press-w4"
+      ],
+      "candidate_size": 18,
+      "preserves_witness": true,
+      "witness_after": {
+        "cut_id": "cut-field",
+        "cut_index": 15,
+        "epoch": 1,
+        "block": 0,
+        "lost_write": "w-lost",
+        "lost_data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+        "lost_source_order": null,
+        "recovered_write": "w-stable",
+        "recovered_data": "c0dec0dec0dec0dec0dec0dec0dec0de"
+      },
+      "change": {},
+      "trace": {
+        "cut_present": true,
+        "block_commits": [
+          {
+            "event_id": "rd-evict-stable",
+            "index": 4,
+            "write": "w-stable",
+            "data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+            "cause": "evict"
+          }
+        ],
+        "block_evictions": [
+          {
+            "event_id": "rd-evict-stable",
+            "index": 4,
+            "write": "w-stable",
+            "dirty": true
+          }
+        ],
+        "lost": {
+          "acknowledged": {
+            "data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+            "write": "w-lost"
+          },
+          "recovered": {
+            "data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+            "write": "w-stable"
+          }
+        }
+      }
+    },
+    {
+      "seq": 19,
+      "phase": "scan",
+      "pass": 1,
+      "targets": [
+        "tap-clean-b3"
+      ],
+      "candidate_size": 17,
+      "preserves_witness": true,
+      "witness_after": {
+        "cut_id": "cut-field",
+        "cut_index": 14,
+        "epoch": 1,
+        "block": 0,
+        "lost_write": "w-lost",
+        "lost_data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+        "lost_source_order": null,
+        "recovered_write": "w-stable",
+        "recovered_data": "c0dec0dec0dec0dec0dec0dec0dec0de"
+      },
+      "change": {},
+      "trace": {
+        "cut_present": true,
+        "block_commits": [
+          {
+            "event_id": "rd-evict-stable",
+            "index": 4,
+            "write": "w-stable",
+            "data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+            "cause": "evict"
+          }
+        ],
+        "block_evictions": [
+          {
+            "event_id": "rd-evict-stable",
+            "index": 4,
+            "write": "w-stable",
+            "dirty": true
+          }
+        ],
+        "lost": {
+          "acknowledged": {
+            "data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+            "write": "w-lost"
+          },
+          "recovered": {
+            "data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+            "write": "w-stable"
+          }
+        }
+      }
+    },
+    {
+      "seq": 20,
+      "phase": "scan",
+      "pass": 1,
+      "targets": [
+        "guard-lost-0"
+      ],
+      "candidate_size": 16,
+      "preserves_witness": true,
+      "witness_after": {
+        "cut_id": "cut-field",
+        "cut_index": 13,
+        "epoch": 1,
+        "block": 0,
+        "lost_write": "w-lost",
+        "lost_data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+        "lost_source_order": null,
+        "recovered_write": "w-stable",
+        "recovered_data": "c0dec0dec0dec0dec0dec0dec0dec0de"
+      },
+      "change": {},
+      "trace": {
+        "cut_present": true,
+        "block_commits": [
+          {
+            "event_id": "rd-evict-stable",
+            "index": 4,
+            "write": "w-stable",
+            "data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+            "cause": "evict"
+          }
+        ],
+        "block_evictions": [
+          {
+            "event_id": "rd-evict-stable",
+            "index": 4,
+            "write": "w-stable",
+            "dirty": true
+          }
+        ],
+        "lost": {
+          "acknowledged": {
+            "data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+            "write": "w-lost"
+          },
+          "recovered": {
+            "data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+            "write": "w-stable"
+          }
+        }
+      }
+    },
+    {
+      "seq": 21,
+      "phase": "scan",
+      "pass": 1,
+      "targets": [
+        "press-w5"
+      ],
+      "candidate_size": 15,
+      "preserves_witness": true,
+      "witness_after": {
+        "cut_id": "cut-field",
+        "cut_index": 12,
+        "epoch": 1,
+        "block": 0,
+        "lost_write": "w-lost",
+        "lost_data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+        "lost_source_order": null,
+        "recovered_write": "w-stable",
+        "recovered_data": "c0dec0dec0dec0dec0dec0dec0dec0de"
+      },
+      "change": {},
+      "trace": {
+        "cut_present": true,
+        "block_commits": [
+          {
+            "event_id": "rd-evict-stable",
+            "index": 4,
+            "write": "w-stable",
+            "data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+            "cause": "evict"
+          }
+        ],
+        "block_evictions": [
+          {
+            "event_id": "rd-evict-stable",
+            "index": 4,
+            "write": "w-stable",
+            "dirty": true
+          }
+        ],
+        "lost": {
+          "acknowledged": {
+            "data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+            "write": "w-lost"
+          },
+          "recovered": {
+            "data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+            "write": "w-stable"
+          }
+        }
+      }
+    },
+    {
+      "seq": 22,
+      "phase": "scan",
+      "pass": 1,
+      "targets": [
+        "tap-clean-b3-2"
+      ],
+      "candidate_size": 14,
+      "preserves_witness": true,
+      "witness_after": {
+        "cut_id": "cut-field",
+        "cut_index": 11,
+        "epoch": 1,
+        "block": 0,
+        "lost_write": "w-lost",
+        "lost_data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+        "lost_source_order": null,
+        "recovered_write": "w-stable",
+        "recovered_data": "c0dec0dec0dec0dec0dec0dec0dec0de"
+      },
+      "change": {},
+      "trace": {
+        "cut_present": true,
+        "block_commits": [
+          {
+            "event_id": "rd-evict-stable",
+            "index": 4,
+            "write": "w-stable",
+            "data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+            "cause": "evict"
+          }
+        ],
+        "block_evictions": [
+          {
+            "event_id": "rd-evict-stable",
+            "index": 4,
+            "write": "w-stable",
+            "dirty": true
+          }
+        ],
+        "lost": {
+          "acknowledged": {
+            "data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+            "write": "w-lost"
+          },
+          "recovered": {
+            "data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+            "write": "w-stable"
+          }
+        }
+      }
+    },
+    {
+      "seq": 23,
+      "phase": "scan",
+      "pass": 1,
+      "targets": [
+        "guard-lost-0-2"
+      ],
+      "candidate_size": 13,
+      "preserves_witness": true,
+      "witness_after": {
+        "cut_id": "cut-field",
+        "cut_index": 10,
+        "epoch": 1,
+        "block": 0,
+        "lost_write": "w-lost",
+        "lost_data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+        "lost_source_order": null,
+        "recovered_write": "w-stable",
+        "recovered_data": "c0dec0dec0dec0dec0dec0dec0dec0de"
+      },
+      "change": {},
+      "trace": {
+        "cut_present": true,
+        "block_commits": [
+          {
+            "event_id": "rd-evict-stable",
+            "index": 4,
+            "write": "w-stable",
+            "data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+            "cause": "evict"
+          }
+        ],
+        "block_evictions": [
+          {
+            "event_id": "rd-evict-stable",
+            "index": 4,
+            "write": "w-stable",
+            "dirty": true
+          }
+        ],
+        "lost": {
+          "acknowledged": {
+            "data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+            "write": "w-lost"
+          },
+          "recovered": {
+            "data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+            "write": "w-stable"
+          }
+        }
+      }
+    },
+    {
+      "seq": 24,
+      "phase": "scan",
+      "pass": 1,
+      "targets": [
+        "cancel-dup-read"
+      ],
+      "candidate_size": 12,
+      "preserves_witness": true,
+      "witness_after": {
+        "cut_id": "cut-field",
+        "cut_index": 9,
+        "epoch": 1,
+        "block": 0,
+        "lost_write": "w-lost",
+        "lost_data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+        "lost_source_order": null,
+        "recovered_write": "w-stable",
+        "recovered_data": "c0dec0dec0dec0dec0dec0dec0dec0de"
+      },
+      "change": {},
+      "trace": {
+        "cut_present": true,
+        "block_commits": [
+          {
+            "event_id": "rd-evict-stable",
+            "index": 4,
+            "write": "w-stable",
+            "data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+            "cause": "evict"
+          }
+        ],
+        "block_evictions": [
+          {
+            "event_id": "rd-evict-stable",
+            "index": 4,
+            "write": "w-stable",
+            "dirty": true
+          }
+        ],
+        "lost": {
+          "acknowledged": {
+            "data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+            "write": "w-lost"
+          },
+          "recovered": {
+            "data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+            "write": "w-stable"
+          }
+        }
+      }
+    },
+    {
+      "seq": 25,
+      "phase": "scan",
+      "pass": 1,
+      "targets": [
+        "cancel-dup-read-2"
+      ],
+      "candidate_size": 11,
+      "preserves_witness": true,
+      "witness_after": {
+        "cut_id": "cut-field",
+        "cut_index": 8,
+        "epoch": 1,
+        "block": 0,
+        "lost_write": "w-lost",
+        "lost_data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+        "lost_source_order": null,
+        "recovered_write": "w-stable",
+        "recovered_data": "c0dec0dec0dec0dec0dec0dec0dec0de"
+      },
+      "change": {},
+      "trace": {
+        "cut_present": true,
+        "block_commits": [
+          {
+            "event_id": "rd-evict-stable",
+            "index": 4,
+            "write": "w-stable",
+            "data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+            "cause": "evict"
+          }
+        ],
+        "block_evictions": [
+          {
+            "event_id": "rd-evict-stable",
+            "index": 4,
+            "write": "w-stable",
+            "dirty": true
+          }
+        ],
+        "lost": {
+          "acknowledged": {
+            "data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+            "write": "w-lost"
+          },
+          "recovered": {
+            "data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+            "write": "w-stable"
+          }
+        }
+      }
+    },
+    {
+      "seq": 26,
+      "phase": "scan",
+      "pass": 1,
+      "targets": [
+        "cancel-pair-w"
+      ],
+      "candidate_size": 10,
+      "preserves_witness": true,
+      "witness_after": {
+        "cut_id": "cut-field",
+        "cut_index": 7,
+        "epoch": 1,
+        "block": 0,
+        "lost_write": "w-lost",
+        "lost_data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+        "lost_source_order": null,
+        "recovered_write": "w-stable",
+        "recovered_data": "c0dec0dec0dec0dec0dec0dec0dec0de"
+      },
+      "change": {},
+      "trace": {
+        "cut_present": true,
+        "block_commits": [
+          {
+            "event_id": "rd-evict-stable",
+            "index": 4,
+            "write": "w-stable",
+            "data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+            "cause": "evict"
+          }
+        ],
+        "block_evictions": [
+          {
+            "event_id": "rd-evict-stable",
+            "index": 4,
+            "write": "w-stable",
+            "dirty": true
+          }
+        ],
+        "lost": {
+          "acknowledged": {
+            "data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+            "write": "w-lost"
+          },
+          "recovered": {
+            "data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+            "write": "w-stable"
+          }
+        }
+      }
+    },
+    {
+      "seq": 27,
+      "phase": "scan",
+      "pass": 1,
+      "targets": [
+        "cancel-pair-r"
+      ],
+      "candidate_size": 9,
+      "preserves_witness": true,
+      "witness_after": {
+        "cut_id": "cut-field",
+        "cut_index": 6,
+        "epoch": 1,
+        "block": 0,
+        "lost_write": "w-lost",
+        "lost_data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+        "lost_source_order": null,
+        "recovered_write": "w-stable",
+        "recovered_data": "c0dec0dec0dec0dec0dec0dec0dec0de"
+      },
+      "change": {},
+      "trace": {
+        "cut_present": true,
+        "block_commits": [
+          {
+            "event_id": "rd-evict-stable",
+            "index": 4,
+            "write": "w-stable",
+            "data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+            "cause": "evict"
+          }
+        ],
+        "block_evictions": [
+          {
+            "event_id": "rd-evict-stable",
+            "index": 4,
+            "write": "w-stable",
+            "dirty": true
+          }
+        ],
+        "lost": {
+          "acknowledged": {
+            "data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+            "write": "w-lost"
+          },
+          "recovered": {
+            "data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+            "write": "w-stable"
+          }
+        }
+      }
+    },
+    {
+      "seq": 28,
+      "phase": "scan",
+      "pass": 1,
+      "targets": [
+        "after-recover-0"
+      ],
+      "candidate_size": 8,
+      "preserves_witness": true,
+      "witness_after": {
+        "cut_id": "cut-field",
+        "cut_index": 6,
+        "epoch": 1,
+        "block": 0,
+        "lost_write": "w-lost",
+        "lost_data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+        "lost_source_order": null,
+        "recovered_write": "w-stable",
+        "recovered_data": "c0dec0dec0dec0dec0dec0dec0dec0de"
+      },
+      "change": {},
+      "trace": {
+        "cut_present": true,
+        "block_commits": [
+          {
+            "event_id": "rd-evict-stable",
+            "index": 4,
+            "write": "w-stable",
+            "data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+            "cause": "evict"
+          }
+        ],
+        "block_evictions": [
+          {
+            "event_id": "rd-evict-stable",
+            "index": 4,
+            "write": "w-stable",
+            "dirty": true
+          }
+        ],
+        "lost": {
+          "acknowledged": {
+            "data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+            "write": "w-lost"
+          },
+          "recovered": {
+            "data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+            "write": "w-stable"
+          }
+        }
+      }
+    },
+    {
+      "seq": 29,
+      "phase": "scan",
+      "pass": 1,
+      "targets": [
+        "tail-write"
+      ],
+      "candidate_size": 7,
+      "preserves_witness": true,
+      "witness_after": {
+        "cut_id": "cut-field",
+        "cut_index": 6,
+        "epoch": 1,
+        "block": 0,
+        "lost_write": "w-lost",
+        "lost_data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+        "lost_source_order": null,
+        "recovered_write": "w-stable",
+        "recovered_data": "c0dec0dec0dec0dec0dec0dec0dec0de"
+      },
+      "change": {},
+      "trace": {
+        "cut_present": true,
+        "block_commits": [
+          {
+            "event_id": "rd-evict-stable",
+            "index": 4,
+            "write": "w-stable",
+            "data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+            "cause": "evict"
+          }
+        ],
+        "block_evictions": [
+          {
+            "event_id": "rd-evict-stable",
+            "index": 4,
+            "write": "w-stable",
+            "dirty": true
+          }
+        ],
+        "lost": {
+          "acknowledged": {
+            "data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+            "write": "w-lost"
+          },
+          "recovered": {
+            "data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+            "write": "w-stable"
+          }
+        }
+      }
+    },
+    {
+      "seq": 30,
+      "phase": "scan",
+      "pass": 1,
+      "targets": [
+        "tail-flush"
+      ],
+      "candidate_size": 6,
+      "preserves_witness": true,
+      "witness_after": {
+        "cut_id": "cut-field",
+        "cut_index": 6,
+        "epoch": 1,
+        "block": 0,
+        "lost_write": "w-lost",
+        "lost_data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+        "lost_source_order": null,
+        "recovered_write": "w-stable",
+        "recovered_data": "c0dec0dec0dec0dec0dec0dec0dec0de"
+      },
+      "change": {},
+      "trace": {
+        "cut_present": true,
+        "block_commits": [
+          {
+            "event_id": "rd-evict-stable",
+            "index": 4,
+            "write": "w-stable",
+            "data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+            "cause": "evict"
+          }
+        ],
+        "block_evictions": [
+          {
+            "event_id": "rd-evict-stable",
+            "index": 4,
+            "write": "w-stable",
+            "dirty": true
+          }
+        ],
+        "lost": {
+          "acknowledged": {
+            "data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+            "write": "w-lost"
+          },
+          "recovered": {
+            "data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+            "write": "w-stable"
+          }
+        }
+      }
+    },
+    {
+      "seq": 31,
+      "phase": "scan",
+      "pass": 2,
+      "targets": [
+        "w-stable"
+      ],
+      "candidate_size": 5,
+      "preserves_witness": false,
+      "witness_after": {
+        "cut_id": "cut-field",
+        "cut_index": 5,
+        "epoch": 1,
+        "block": 0,
+        "lost_write": "w-lost",
+        "lost_data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+        "lost_source_order": null,
+        "recovered_write": null,
+        "recovered_data": "11111111111111111111111111111111"
+      },
+      "change": {
+        "recovered_write": [
+          "w-stable",
+          null
+        ],
+        "recovered_data": [
+          "c0dec0dec0dec0dec0dec0dec0dec0de",
+          "11111111111111111111111111111111"
+        ]
+      },
+      "trace": {
+        "cut_present": true,
+        "block_commits": [],
+        "block_evictions": [],
+        "lost": {
+          "acknowledged": {
+            "data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+            "write": "w-lost"
+          },
+          "recovered": {
+            "data": "11111111111111111111111111111111",
+            "write": null
+          }
+        }
+      }
+    },
+    {
+      "seq": 32,
+      "phase": "scan",
+      "pass": 2,
+      "targets": [
+        "chain-fill-2"
+      ],
+      "candidate_size": 5,
+      "preserves_witness": false,
+      "witness_after": {
+        "cut_id": "cut-field",
+        "cut_index": 5,
+        "epoch": 1,
+        "block": 0,
+        "lost_write": "w-lost",
+        "lost_data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+        "lost_source_order": null,
+        "recovered_write": null,
+        "recovered_data": "11111111111111111111111111111111"
+      },
+      "change": {
+        "recovered_write": [
+          "w-stable",
+          null
+        ],
+        "recovered_data": [
+          "c0dec0dec0dec0dec0dec0dec0dec0de",
+          "11111111111111111111111111111111"
+        ]
+      },
+      "trace": {
+        "cut_present": true,
+        "block_commits": [],
+        "block_evictions": [],
+        "lost": {
+          "acknowledged": {
+            "data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+            "write": "w-lost"
+          },
+          "recovered": {
+            "data": "11111111111111111111111111111111",
+            "write": null
+          }
+        }
+      }
+    },
+    {
+      "seq": 33,
+      "phase": "scan",
+      "pass": 2,
+      "targets": [
+        "chain-order-touch"
+      ],
+      "candidate_size": 5,
+      "preserves_witness": false,
+      "witness_after": {
+        "cut_id": "cut-field",
+        "cut_index": 5,
+        "epoch": 1,
+        "block": 0,
+        "lost_write": "w-lost",
+        "lost_data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+        "lost_source_order": null,
+        "recovered_write": null,
+        "recovered_data": "11111111111111111111111111111111"
+      },
+      "change": {
+        "recovered_write": [
+          "w-stable",
+          null
+        ],
+        "recovered_data": [
+          "c0dec0dec0dec0dec0dec0dec0dec0de",
+          "11111111111111111111111111111111"
+        ]
+      },
+      "trace": {
+        "cut_present": true,
+        "block_commits": [],
+        "block_evictions": [],
+        "lost": {
+          "acknowledged": {
+            "data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+            "write": "w-lost"
+          },
+          "recovered": {
+            "data": "11111111111111111111111111111111",
+            "write": null
+          }
+        }
+      }
+    },
+    {
+      "seq": 34,
+      "phase": "scan",
+      "pass": 2,
+      "targets": [
+        "rd-evict-stable"
+      ],
+      "candidate_size": 5,
+      "preserves_witness": false,
+      "witness_after": {
+        "cut_id": "cut-field",
+        "cut_index": 5,
+        "epoch": 1,
+        "block": 0,
+        "lost_write": "w-lost",
+        "lost_data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+        "lost_source_order": null,
+        "recovered_write": null,
+        "recovered_data": "11111111111111111111111111111111"
+      },
+      "change": {
+        "recovered_write": [
+          "w-stable",
+          null
+        ],
+        "recovered_data": [
+          "c0dec0dec0dec0dec0dec0dec0dec0de",
+          "11111111111111111111111111111111"
+        ]
+      },
+      "trace": {
+        "cut_present": true,
+        "block_commits": [],
+        "block_evictions": [],
+        "lost": {
+          "acknowledged": {
+            "data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+            "write": "w-lost"
+          },
+          "recovered": {
+            "data": "11111111111111111111111111111111",
+            "write": null
+          }
+        }
+      }
+    },
+    {
+      "seq": 35,
+      "phase": "scan",
+      "pass": 2,
+      "targets": [
+        "w-lost"
+      ],
+      "candidate_size": 5,
+      "preserves_witness": false,
+      "witness_after": null,
+      "change": {
+        "missing": true
+      },
+      "trace": {
+        "cut_present": true,
+        "block_commits": [
+          {
+            "event_id": "rd-evict-stable",
+            "index": 4,
+            "write": "w-stable",
+            "data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+            "cause": "evict"
+          }
+        ],
+        "block_evictions": [
+          {
+            "event_id": "rd-evict-stable",
+            "index": 4,
+            "write": "w-stable",
+            "dirty": true
+          }
+        ],
+        "lost": null
+      }
+    },
+    {
+      "seq": 36,
+      "phase": "group-pair",
+      "pass": null,
+      "targets": [
+        "w-stable",
+        "chain-fill-2"
+      ],
+      "candidate_size": 4,
+      "preserves_witness": false,
+      "witness_after": {
+        "cut_id": "cut-field",
+        "cut_index": 4,
+        "epoch": 1,
+        "block": 0,
+        "lost_write": "w-lost",
+        "lost_data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+        "lost_source_order": null,
+        "recovered_write": null,
+        "recovered_data": "11111111111111111111111111111111"
+      },
+      "change": {
+        "recovered_write": [
+          "w-stable",
+          null
+        ],
+        "recovered_data": [
+          "c0dec0dec0dec0dec0dec0dec0dec0de",
+          "11111111111111111111111111111111"
+        ]
+      },
+      "trace": {
+        "cut_present": true,
+        "block_commits": [],
+        "block_evictions": [],
+        "lost": {
+          "acknowledged": {
+            "data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+            "write": "w-lost"
+          },
+          "recovered": {
+            "data": "11111111111111111111111111111111",
+            "write": null
+          }
+        }
+      }
+    },
+    {
+      "seq": 37,
+      "phase": "group-pair",
+      "pass": null,
+      "targets": [
+        "w-stable",
+        "chain-order-touch"
+      ],
+      "candidate_size": 4,
+      "preserves_witness": false,
+      "witness_after": {
+        "cut_id": "cut-field",
+        "cut_index": 4,
+        "epoch": 1,
+        "block": 0,
+        "lost_write": "w-lost",
+        "lost_data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+        "lost_source_order": null,
+        "recovered_write": null,
+        "recovered_data": "11111111111111111111111111111111"
+      },
+      "change": {
+        "recovered_write": [
+          "w-stable",
+          null
+        ],
+        "recovered_data": [
+          "c0dec0dec0dec0dec0dec0dec0dec0de",
+          "11111111111111111111111111111111"
+        ]
+      },
+      "trace": {
+        "cut_present": true,
+        "block_commits": [],
+        "block_evictions": [],
+        "lost": {
+          "acknowledged": {
+            "data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+            "write": "w-lost"
+          },
+          "recovered": {
+            "data": "11111111111111111111111111111111",
+            "write": null
+          }
+        }
+      }
+    },
+    {
+      "seq": 38,
+      "phase": "group-pair",
+      "pass": null,
+      "targets": [
+        "w-stable",
+        "rd-evict-stable"
+      ],
+      "candidate_size": 4,
+      "preserves_witness": false,
+      "witness_after": {
+        "cut_id": "cut-field",
+        "cut_index": 4,
+        "epoch": 1,
+        "block": 0,
+        "lost_write": "w-lost",
+        "lost_data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+        "lost_source_order": null,
+        "recovered_write": null,
+        "recovered_data": "11111111111111111111111111111111"
+      },
+      "change": {
+        "recovered_write": [
+          "w-stable",
+          null
+        ],
+        "recovered_data": [
+          "c0dec0dec0dec0dec0dec0dec0dec0de",
+          "11111111111111111111111111111111"
+        ]
+      },
+      "trace": {
+        "cut_present": true,
+        "block_commits": [],
+        "block_evictions": [],
+        "lost": {
+          "acknowledged": {
+            "data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+            "write": "w-lost"
+          },
+          "recovered": {
+            "data": "11111111111111111111111111111111",
+            "write": null
+          }
+        }
+      }
+    },
+    {
+      "seq": 39,
+      "phase": "group-pair",
+      "pass": null,
+      "targets": [
+        "w-stable",
+        "w-lost"
+      ],
+      "candidate_size": 4,
+      "preserves_witness": false,
+      "witness_after": null,
+      "change": {
+        "missing": true
+      },
+      "trace": {
+        "cut_present": true,
+        "block_commits": [],
+        "block_evictions": [],
+        "lost": null
+      }
+    },
+    {
+      "seq": 40,
+      "phase": "group-pair",
+      "pass": null,
+      "targets": [
+        "chain-fill-2",
+        "chain-order-touch"
+      ],
+      "candidate_size": 4,
+      "preserves_witness": false,
+      "witness_after": {
+        "cut_id": "cut-field",
+        "cut_index": 4,
+        "epoch": 1,
+        "block": 0,
+        "lost_write": "w-lost",
+        "lost_data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+        "lost_source_order": null,
+        "recovered_write": null,
+        "recovered_data": "11111111111111111111111111111111"
+      },
+      "change": {
+        "recovered_write": [
+          "w-stable",
+          null
+        ],
+        "recovered_data": [
+          "c0dec0dec0dec0dec0dec0dec0dec0de",
+          "11111111111111111111111111111111"
+        ]
+      },
+      "trace": {
+        "cut_present": true,
+        "block_commits": [],
+        "block_evictions": [],
+        "lost": {
+          "acknowledged": {
+            "data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+            "write": "w-lost"
+          },
+          "recovered": {
+            "data": "11111111111111111111111111111111",
+            "write": null
+          }
+        }
+      }
+    },
+    {
+      "seq": 41,
+      "phase": "group-pair",
+      "pass": null,
+      "targets": [
+        "chain-fill-2",
+        "rd-evict-stable"
+      ],
+      "candidate_size": 4,
+      "preserves_witness": false,
+      "witness_after": {
+        "cut_id": "cut-field",
+        "cut_index": 4,
+        "epoch": 1,
+        "block": 0,
+        "lost_write": "w-lost",
+        "lost_data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+        "lost_source_order": null,
+        "recovered_write": null,
+        "recovered_data": "11111111111111111111111111111111"
+      },
+      "change": {
+        "recovered_write": [
+          "w-stable",
+          null
+        ],
+        "recovered_data": [
+          "c0dec0dec0dec0dec0dec0dec0dec0de",
+          "11111111111111111111111111111111"
+        ]
+      },
+      "trace": {
+        "cut_present": true,
+        "block_commits": [],
+        "block_evictions": [],
+        "lost": {
+          "acknowledged": {
+            "data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+            "write": "w-lost"
+          },
+          "recovered": {
+            "data": "11111111111111111111111111111111",
+            "write": null
+          }
+        }
+      }
+    },
+    {
+      "seq": 42,
+      "phase": "group-pair",
+      "pass": null,
+      "targets": [
+        "chain-fill-2",
+        "w-lost"
+      ],
+      "candidate_size": 4,
+      "preserves_witness": false,
+      "witness_after": {
+        "cut_id": "cut-field",
+        "cut_index": 4,
+        "epoch": 1,
+        "block": 0,
+        "lost_write": "w-stable",
+        "lost_data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+        "lost_source_order": null,
+        "recovered_write": null,
+        "recovered_data": "11111111111111111111111111111111"
+      },
+      "change": {
+        "lost_write": [
+          "w-lost",
+          "w-stable"
+        ],
+        "recovered_write": [
+          "w-stable",
+          null
+        ],
+        "recovered_data": [
+          "c0dec0dec0dec0dec0dec0dec0dec0de",
+          "11111111111111111111111111111111"
+        ]
+      },
+      "trace": {
+        "cut_present": true,
+        "block_commits": [],
+        "block_evictions": [],
+        "lost": {
+          "acknowledged": {
+            "data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+            "write": "w-stable"
+          },
+          "recovered": {
+            "data": "11111111111111111111111111111111",
+            "write": null
+          }
+        }
+      }
+    },
+    {
+      "seq": 43,
+      "phase": "group-pair",
+      "pass": null,
+      "targets": [
+        "chain-order-touch",
+        "rd-evict-stable"
+      ],
+      "candidate_size": 4,
+      "preserves_witness": false,
+      "witness_after": {
+        "cut_id": "cut-field",
+        "cut_index": 4,
+        "epoch": 1,
+        "block": 0,
+        "lost_write": "w-lost",
+        "lost_data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+        "lost_source_order": null,
+        "recovered_write": null,
+        "recovered_data": "11111111111111111111111111111111"
+      },
+      "change": {
+        "recovered_write": [
+          "w-stable",
+          null
+        ],
+        "recovered_data": [
+          "c0dec0dec0dec0dec0dec0dec0dec0de",
+          "11111111111111111111111111111111"
+        ]
+      },
+      "trace": {
+        "cut_present": true,
+        "block_commits": [],
+        "block_evictions": [],
+        "lost": {
+          "acknowledged": {
+            "data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+            "write": "w-lost"
+          },
+          "recovered": {
+            "data": "11111111111111111111111111111111",
+            "write": null
+          }
+        }
+      }
+    },
+    {
+      "seq": 44,
+      "phase": "group-pair",
+      "pass": null,
+      "targets": [
+        "chain-order-touch",
+        "w-lost"
+      ],
+      "candidate_size": 4,
+      "preserves_witness": false,
+      "witness_after": {
+        "cut_id": "cut-field",
+        "cut_index": 4,
+        "epoch": 1,
+        "block": 0,
+        "lost_write": "w-stable",
+        "lost_data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+        "lost_source_order": null,
+        "recovered_write": null,
+        "recovered_data": "11111111111111111111111111111111"
+      },
+      "change": {
+        "lost_write": [
+          "w-lost",
+          "w-stable"
+        ],
+        "recovered_write": [
+          "w-stable",
+          null
+        ],
+        "recovered_data": [
+          "c0dec0dec0dec0dec0dec0dec0dec0de",
+          "11111111111111111111111111111111"
+        ]
+      },
+      "trace": {
+        "cut_present": true,
+        "block_commits": [],
+        "block_evictions": [],
+        "lost": {
+          "acknowledged": {
+            "data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+            "write": "w-stable"
+          },
+          "recovered": {
+            "data": "11111111111111111111111111111111",
+            "write": null
+          }
+        }
+      }
+    },
+    {
+      "seq": 45,
+      "phase": "group-pair",
+      "pass": null,
+      "targets": [
+        "rd-evict-stable",
+        "w-lost"
+      ],
+      "candidate_size": 4,
+      "preserves_witness": false,
+      "witness_after": {
+        "cut_id": "cut-field",
+        "cut_index": 4,
+        "epoch": 1,
+        "block": 0,
+        "lost_write": "w-stable",
+        "lost_data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+        "lost_source_order": null,
+        "recovered_write": null,
+        "recovered_data": "11111111111111111111111111111111"
+      },
+      "change": {
+        "lost_write": [
+          "w-lost",
+          "w-stable"
+        ],
+        "recovered_write": [
+          "w-stable",
+          null
+        ],
+        "recovered_data": [
+          "c0dec0dec0dec0dec0dec0dec0dec0de",
+          "11111111111111111111111111111111"
+        ]
+      },
+      "trace": {
+        "cut_present": true,
+        "block_commits": [],
+        "block_evictions": [],
+        "lost": {
+          "acknowledged": {
+            "data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+            "write": "w-stable"
+          },
+          "recovered": {
+            "data": "11111111111111111111111111111111",
+            "write": null
+          }
+        }
+      }
+    },
+    {
+      "seq": 46,
+      "phase": "group-chunk-3",
+      "pass": null,
+      "targets": [
+        "w-stable",
+        "chain-fill-2",
+        "chain-order-touch"
+      ],
+      "candidate_size": 3,
+      "preserves_witness": false,
+      "witness_after": {
+        "cut_id": "cut-field",
+        "cut_index": 3,
+        "epoch": 1,
+        "block": 0,
+        "lost_write": "w-lost",
+        "lost_data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+        "lost_source_order": null,
+        "recovered_write": null,
+        "recovered_data": "11111111111111111111111111111111"
+      },
+      "change": {
+        "recovered_write": [
+          "w-stable",
+          null
+        ],
+        "recovered_data": [
+          "c0dec0dec0dec0dec0dec0dec0dec0de",
+          "11111111111111111111111111111111"
+        ]
+      },
+      "trace": {
+        "cut_present": true,
+        "block_commits": [],
+        "block_evictions": [],
+        "lost": {
+          "acknowledged": {
+            "data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+            "write": "w-lost"
+          },
+          "recovered": {
+            "data": "11111111111111111111111111111111",
+            "write": null
+          }
+        }
+      }
+    },
+    {
+      "seq": 47,
+      "phase": "group-chunk-3",
+      "pass": null,
+      "targets": [
+        "chain-fill-2",
+        "chain-order-touch",
+        "rd-evict-stable"
+      ],
+      "candidate_size": 3,
+      "preserves_witness": false,
+      "witness_after": {
+        "cut_id": "cut-field",
+        "cut_index": 3,
+        "epoch": 1,
+        "block": 0,
+        "lost_write": "w-lost",
+        "lost_data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+        "lost_source_order": null,
+        "recovered_write": null,
+        "recovered_data": "11111111111111111111111111111111"
+      },
+      "change": {
+        "recovered_write": [
+          "w-stable",
+          null
+        ],
+        "recovered_data": [
+          "c0dec0dec0dec0dec0dec0dec0dec0de",
+          "11111111111111111111111111111111"
+        ]
+      },
+      "trace": {
+        "cut_present": true,
+        "block_commits": [],
+        "block_evictions": [],
+        "lost": {
+          "acknowledged": {
+            "data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+            "write": "w-lost"
+          },
+          "recovered": {
+            "data": "11111111111111111111111111111111",
+            "write": null
+          }
+        }
+      }
+    },
+    {
+      "seq": 48,
+      "phase": "group-chunk-3",
+      "pass": null,
+      "targets": [
+        "chain-order-touch",
+        "rd-evict-stable",
+        "w-lost"
+      ],
+      "candidate_size": 3,
+      "preserves_witness": false,
+      "witness_after": {
+        "cut_id": "cut-field",
+        "cut_index": 3,
+        "epoch": 1,
+        "block": 0,
+        "lost_write": "w-stable",
+        "lost_data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+        "lost_source_order": null,
+        "recovered_write": null,
+        "recovered_data": "11111111111111111111111111111111"
+      },
+      "change": {
+        "lost_write": [
+          "w-lost",
+          "w-stable"
+        ],
+        "recovered_write": [
+          "w-stable",
+          null
+        ],
+        "recovered_data": [
+          "c0dec0dec0dec0dec0dec0dec0dec0de",
+          "11111111111111111111111111111111"
+        ]
+      },
+      "trace": {
+        "cut_present": true,
+        "block_commits": [],
+        "block_evictions": [],
+        "lost": {
+          "acknowledged": {
+            "data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+            "write": "w-stable"
+          },
+          "recovered": {
+            "data": "11111111111111111111111111111111",
+            "write": null
+          }
+        }
+      }
+    },
+    {
+      "seq": 49,
+      "phase": "group-chunk-4",
+      "pass": null,
+      "targets": [
+        "w-stable",
+        "chain-fill-2",
+        "chain-order-touch",
+        "rd-evict-stable"
+      ],
+      "candidate_size": 2,
+      "preserves_witness": false,
+      "witness_after": {
+        "cut_id": "cut-field",
+        "cut_index": 2,
+        "epoch": 1,
+        "block": 0,
+        "lost_write": "w-lost",
+        "lost_data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+        "lost_source_order": null,
+        "recovered_write": null,
+        "recovered_data": "11111111111111111111111111111111"
+      },
+      "change": {
+        "recovered_write": [
+          "w-stable",
+          null
+        ],
+        "recovered_data": [
+          "c0dec0dec0dec0dec0dec0dec0dec0de",
+          "11111111111111111111111111111111"
+        ]
+      },
+      "trace": {
+        "cut_present": true,
+        "block_commits": [],
+        "block_evictions": [],
+        "lost": {
+          "acknowledged": {
+            "data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+            "write": "w-lost"
+          },
+          "recovered": {
+            "data": "11111111111111111111111111111111",
+            "write": null
+          }
+        }
+      }
+    },
+    {
+      "seq": 50,
+      "phase": "group-chunk-4",
+      "pass": null,
+      "targets": [
+        "chain-fill-2",
+        "chain-order-touch",
+        "rd-evict-stable",
+        "w-lost"
+      ],
+      "candidate_size": 2,
+      "preserves_witness": false,
+      "witness_after": {
+        "cut_id": "cut-field",
+        "cut_index": 2,
+        "epoch": 1,
+        "block": 0,
+        "lost_write": "w-stable",
+        "lost_data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+        "lost_source_order": null,
+        "recovered_write": null,
+        "recovered_data": "11111111111111111111111111111111"
+      },
+      "change": {
+        "lost_write": [
+          "w-lost",
+          "w-stable"
+        ],
+        "recovered_write": [
+          "w-stable",
+          null
+        ],
+        "recovered_data": [
+          "c0dec0dec0dec0dec0dec0dec0dec0de",
+          "11111111111111111111111111111111"
+        ]
+      },
+      "trace": {
+        "cut_present": true,
+        "block_commits": [],
+        "block_evictions": [],
+        "lost": {
+          "acknowledged": {
+            "data": "c0dec0dec0dec0dec0dec0dec0dec0de",
+            "write": "w-stable"
+          },
+          "recovered": {
+            "data": "11111111111111111111111111111111",
+            "write": null
+          }
+        }
+      }
+    }
+  ],
+  "uncertainty": [
+    "已在预算内完成贪心逐条终轮证书与全部两两/连续 3–4 步成组核对；未尝试任意更大的子集组合，故不声明数学上的全局最小，只承诺单条不可删且已查成组均不可删。"
+  ],
+  "commitment": "在 512 次检查预算内，录制由 30 条缩至 6 条（删除 24 条，约简 80.0%），约简版复算保持同一遗失写身份与同一恢复稳定身份。\n终轮逐条删除证书成立：每个保留项单独删除都会破坏见证，已可逐项核对（见 certificate）。\n全部两两删除与连续 3–4 步成组删除均已试且不能再缩。"
+}

@@ -8,6 +8,7 @@ import {showSummary} from './summary.js';
 import {bindTabs} from './tabs.js';
 import {mountTrack} from './track.js';
 import {loadFile, saveHandoff} from './transfer.js';
+import {populateReduceTargets, runReduction} from './reduce.js';
 
 let active;
 let busy = false;
@@ -21,7 +22,7 @@ function status(message, error = false) {
 async function run(action) {
   if (busy) return;
   busy = true;
-  const controls = document.querySelectorAll('.controls input, .controls select, form button, #export, #upload, #compare-form input, #compare-form select');
+  const controls = document.querySelectorAll('.controls input, .controls select, form button, #export, #upload, #compare-form input, #compare-form select, #reduce-form input, #reduce-form select');
   controls.forEach(control => { control.disabled = true; });
   status('正在处理…');
   try { await action(); status(''); } catch (error) {
@@ -80,6 +81,7 @@ async function render(digest, settings, refresh = false) {
   const setPressed = mountTrack(result.events, draw);
   const cut = result.events.find(event => event.command.op === 'cut');
   draw(cut?.index ?? result.events.length);
+  populateReduceTargets(result, settings);
   byId('workspace').hidden = false;
 }
 
@@ -93,6 +95,16 @@ byId('compare-form').addEventListener('submit', event => {
   event.preventDefault();
   run(() => comparePolicies(active.digest, active.settings, getSettings('compare-')));
 });
+byId('reduce-form').addEventListener('submit', event => {
+  event.preventDefault();
+  run(() => runReduction(active));
+});
+window.addEventListener('persistscope:open-reduced', event => run(async () => {
+  const report = event.detail;
+  const receipt = await request('/recordings', report.reduced_recording);
+  await render(receipt.digest, report.settings, true);
+  byId('tab-replay').click();
+}));
 byId('upload').addEventListener('change', () => run(async () => {
   const input = byId('upload');
   const file = input.files[0];

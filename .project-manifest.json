@@ -103,6 +103,18 @@
         "web/js/history.js",
         "web/js/blocks.js"
       ]
+    },
+    {
+      "id": "reduce",
+      "name": "掉电见证录制约简与逐项反证",
+      "paths": [
+        "persistscope/reduce.py",
+        "web/js/reduce.js",
+        "web/css/reduce.css",
+        "examples/reduce_witness.json",
+        "examples/reduction/reduce_witness.report.json",
+        "tests/test_reduce.py"
+      ]
     }
   ],
   "workflows": [
@@ -289,6 +301,28 @@
         "catalog",
         "recordings",
         "replay"
+      ]
+    },
+    {
+      "id": "reduce",
+      "name": "掉电见证约简与交班小录制",
+      "entry": "POST /api/steadiness/reduce 或 python3 -m persistscope.reduce",
+      "steps": [
+        "操作者选择 cut 掉电事件与块地址，提取遗失写身份和恢复稳定身份",
+        "在有界检查预算内贪心逐条删除、成组删除并全程记账",
+        "对最终保留项逐条删除反证，生成角色与淘汰对象替换解释",
+        "约简录制经原复演与交接件导入复算，原始录制只读保留"
+      ],
+      "success": "混合录制 30→6，同一 w-lost 遗失与 w-stable 恢复身份（同字节区分），逐条证书成立",
+      "failure": "无见证的 cut×块拒绝；预算不足时交付当前最优并列出未核对不确定性",
+      "verification": "python3 -m persistscope.verify reduce",
+      "module_ids": [
+        "reduce",
+        "replay",
+        "handoff",
+        "recordings",
+        "transport",
+        "workspace"
       ]
     }
   ],

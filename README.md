@@ -24,8 +24,25 @@ python3 -m persistscope --port 8764
 | `POST /api/steadiness/compare` | `{digest, left:{mode,slots}, right:{mode,slots}}`，对齐请求差异及字节下的持久性证据 |
 | `POST /api/steadiness/export` | 与复演相同的输入，生成可复算交接件 |
 | `POST /api/steadiness/import` | 交接件对象，复算吻合后保存录制 |
+| `POST /api/steadiness/reduce` | `{digest, settings:{mode,slots}, cut_id, block, budget?, group_sweep?}`，按指定掉电事件与块约简见证，返回删除清单、逐项证书、角色解释、预算不确定性、约简录制与内嵌交接件 |
 
 `read`、`write`、`fua` 带 `block`。`write`、`fua` 都带 `data`。`drain` 带 `budget`。`flush` 和 `cut` 只需要命令的 `id`、`op`。服务错误含 `error` 和 `message`。
+
+## 掉电见证约简（长录制 → 交班小录制）
+
+现场长录制可按「掉电事件 + 块地址」缩成保留同一见证的小录制。见证按写身份核对：所选 `cut` 处该块被丢弃的最新确认写（`lost[].acknowledged.write`）与重新上线恢复的稳定版本身份（`lost[].recovered.write`）都必须与原录制一致；两个版本字节相同也按请求 ID 区分。约简只删除命令、保留原请求 ID 与顺序，产物仍是格式 `1` 的合法录制，可直接走原复演与交接复算。
+
+```sh
+# 先列出当前策略下可选的 cut×块 见证
+python3 -m persistscope.reduce --recording examples/reduce_witness.json --list-witnesses --mode back --slots 3
+# 约简并写出 约简录制 / 完整报告 / 交接件（原始录制不修改）
+python3 -m persistscope.reduce --recording examples/reduce_witness.json \
+  --cut cut-field --block 0 --mode back --slots 3 --budget 512 --out reductions
+```
+
+算法在显式检查预算（8–4096 次复演）内做：基线见证提取 → 贪心逐条删除并全程记账 → 整轮零删除得到单条不可删证书 → 有界两两/连续 3–4 步成组删除以处理彼此抵消的干扰组 → 对最终保留项逐条反证并生成中文影响说明（例如删掉某次读会让后续缺失读的淘汰受害者从目标块换成别的脏块）。预算耗尽时返回当前最优已验证约简、已用检查数与未核对项，明确剩余不确定性；不声称超出核对范围的全局最小。
+
+混合验证样例 `examples/reduce_witness.json` 同时包含读触发淘汰、同值覆盖（`w-stable`/`w-lost` 同字节不同身份）和抵消干扰步骤；在 `back/slots=3` 下确定性地 30 → 6 条，保留 `w-stable、chain-fill-2、chain-order-touch、rd-evict-stable、w-lost、cut-field`，5 个非锚点保留项的单独删除全部破坏见证。实际产物与逐项报告在 `examples/reduction/`（含可直接拖入网页导入的 `reduce_witness.handoff.json` 与交班说明）。网页「掉电见证约简」标签页提供事件/块选择、预算、报告表、一键复演约简版与下载。离线回归见 `python3 -m unittest discover -s tests`。
 
 ## 有界生产核对
 
@@ -33,4 +50,4 @@ python3 -m persistscope --port 8764
 python3 -m persistscope.verify all
 ```
 
-此命令启动临时目录中的真实 HTTP 服务并对代表输入复演，结束自动清理临时数据。可换成 `record`、`read`、`write`、`drain`、`flush`、`fua`、`cut`、`compare`、`inspect`、`handoff` 查看单项。自动化测试套件延后。
+此命令启动临时目录中的真实 HTTP 服务并对代表输入复演，结束自动清理临时数据。可换成 `record`、`read`、`write`、`drain`、`flush`、`fua`、`cut`、`reduce`、`compare`、`inspect`、`handoff` 查看单项。自动化测试套件延后。

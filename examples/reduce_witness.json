@@ -1,0 +1,43 @@
+{
+  "format": 1,
+  "name": "现场长录制·掉电见证缩样（读淘汰/同值覆盖/抵消干扰）",
+  "blocks": 8,
+  "initial": [
+    {
+      "block": 0,
+      "data": "11111111111111111111111111111111"
+    }
+  ],
+  "commands": [
+    {"id": "field-warm", "op": "read", "block": 0},
+    {"id": "noise-a1", "op": "write", "block": 1, "data": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"},
+    {"id": "noise-a2", "op": "write", "block": 2, "data": "a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2"},
+    {"id": "noise-flush-early", "op": "flush"},
+    {"id": "noise-drain-null", "op": "drain", "budget": 1},
+    {"id": "noise-touch-1", "op": "read", "block": 1},
+    {"id": "noise-touch-2", "op": "read", "block": 2},
+    {"id": "noise-same-x1", "op": "write", "block": 6, "data": "c6c6c6c6c6c6c6c6c6c6c6c6c6c6c6c6"},
+    {"id": "noise-same-x2", "op": "write", "block": 6, "data": "c6c6c6c6c6c6c6c6c6c6c6c6c6c6c6c6"},
+    {"id": "noise-fua-2", "op": "fua", "block": 2, "data": "f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2"},
+    {"id": "w-stable", "op": "write", "block": 0, "data": "c0dec0dec0dec0dec0dec0dec0dec0de"},
+    {"id": "chain-fill-1", "op": "write", "block": 1, "data": "1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f"},
+    {"id": "chain-fill-2", "op": "write", "block": 2, "data": "2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f"},
+    {"id": "chain-order-touch", "op": "read", "block": 1},
+    {"id": "rd-evict-stable", "op": "read", "block": 3},
+    {"id": "w-lost", "op": "write", "block": 0, "data": "c0dec0dec0dec0dec0dec0dec0dec0de"},
+    {"id": "press-w4", "op": "write", "block": 4, "data": "b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4"},
+    {"id": "tap-clean-b3", "op": "read", "block": 3},
+    {"id": "guard-lost-0", "op": "read", "block": 0},
+    {"id": "press-w5", "op": "write", "block": 5, "data": "b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5"},
+    {"id": "tap-clean-b3-2", "op": "read", "block": 3},
+    {"id": "guard-lost-0-2", "op": "read", "block": 0},
+    {"id": "cancel-dup-read", "op": "read", "block": 3},
+    {"id": "cancel-dup-read-2", "op": "read", "block": 3},
+    {"id": "cancel-pair-w", "op": "write", "block": 7, "data": "77777777777777777777777777777777"},
+    {"id": "cancel-pair-r", "op": "read", "block": 7},
+    {"id": "cut-field", "op": "cut"},
+    {"id": "after-recover-0", "op": "read", "block": 0},
+    {"id": "tail-write", "op": "write", "block": 4, "data": "d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4"},
+    {"id": "tail-flush", "op": "flush"}
+  ]
+}

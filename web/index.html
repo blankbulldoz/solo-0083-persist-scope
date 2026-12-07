@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="/css/base.css">
   <link rel="stylesheet" href="/css/workspace.css">
   <link rel="stylesheet" href="/css/evidence.css">
+  <link rel="stylesheet" href="/css/reduce.css">
 </head>
 <body>
   <header class="masthead">
@@ -24,6 +25,7 @@
       <div class="tabbar" role="tablist" aria-label="复演工作面">
         <button id="tab-replay" role="tab" aria-selected="true" aria-controls="replay-panel">请求与块映像</button>
         <button id="tab-compare" role="tab" aria-selected="false" aria-controls="compare-panel" tabindex="-1">策略对照</button>
+        <button id="tab-reduce" role="tab" aria-selected="false" aria-controls="reduce-panel" tabindex="-1">掉电见证约简</button>
       </div>
       <section id="replay-panel" role="tabpanel" aria-labelledby="tab-replay">
         <div class="replay-grid">
@@ -35,6 +37,20 @@
         <header class="panel-head"><h2>同一录制的策略对照</h2></header>
         <form id="compare-form" class="compare-controls"><span id="left-settings"></span><label>候选策略<select id="compare-mode"><option value="through">直写落稳</option><option value="back">易失回写</option></select></label><label>候选槽数<input id="compare-slots" type="number" min="1" max="32" value="2" required></label><button>计算差异</button></form>
         <div id="compare-results" class="table-scroll"></div>
+      </section>
+      <section id="reduce-panel" class="panel" role="tabpanel" aria-labelledby="tab-reduce" hidden>
+        <header class="panel-head"><h2>掉电见证约简 · 交班小录制</h2><span class="secondary">只删除命令，保留原请求 ID 与顺序</span></header>
+        <form id="reduce-form" class="compare-controls reduce-controls">
+          <label>掉电事件<select id="reduce-cut" disabled></select></label>
+          <label>块地址<select id="reduce-block" disabled></select></label>
+          <label>检查预算<input id="reduce-budget" type="number" min="8" max="4096" step="1" value="512" required></label>
+          <label class="reduce-check"><input id="reduce-groups" type="checkbox" checked>成组删除核对</label>
+          <span id="reduce-settings" class="secondary"></span>
+          <button type="submit">开始约简</button>
+        </form>
+        <div id="reduce-result" class="reduce-result">
+          <p class="empty">先在上方时间轨复演录制，再选择一个掉电事件和带遗失写的块地址。约简会保留同一个被丢弃的写身份与同一个恢复稳定版本身份（同字节也按请求 ID 区分），并给出删除清单、逐项反证与预算承诺。</p>
+        </div>
       </section>
     </div>
   </main>

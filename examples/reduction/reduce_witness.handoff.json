@@ -1,0 +1,55 @@
+{
+  "format": 1,
+  "model": 1,
+  "recording": {
+    "format": 1,
+    "name": "现场长录制·掉电见证缩样（读淘汰/同值覆盖/抵消干扰）·约简cut-field@b0",
+    "blocks": 8,
+    "initial": [
+      {
+        "block": 0,
+        "data": "11111111111111111111111111111111"
+      }
+    ],
+    "commands": [
+      {
+        "id": "w-stable",
+        "op": "write",
+        "block": 0,
+        "data": "c0dec0dec0dec0dec0dec0dec0dec0de"
+      },
+      {
+        "id": "chain-fill-2",
+        "op": "write",
+        "block": 2,
+        "data": "2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f"
+      },
+      {
+        "id": "chain-order-touch",
+        "op": "read",
+        "block": 1
+      },
+      {
+        "id": "rd-evict-stable",
+        "op": "read",
+        "block": 3
+      },
+      {
+        "id": "w-lost",
+        "op": "write",
+        "block": 0,
+        "data": "c0dec0dec0dec0dec0dec0dec0dec0de"
+      },
+      {
+        "id": "cut-field",
+        "op": "cut"
+      }
+    ]
+  },
+  "recording_digest": "074a60ce48e6be6fe7223830f4311e79b5dcb3675ce46e3d7da34fec32e21aa3",
+  "settings": {
+    "mode": "back",
+    "slots": 3
+  },
+  "evidence_digest": "f028122f64dc13ed76c6f227aae1c07399e422d12975018e6643f0d94a3affbf"
+}

@@ -39,6 +39,10 @@
       "command": "python3 -m persistscope.verify cut"
     },
     {
+      "workflow_id": "reduce",
+      "command": "python3 -m persistscope.verify reduce"
+    },
+    {
       "workflow_id": "compare",
       "command": "python3 -m persistscope.verify compare"
     },

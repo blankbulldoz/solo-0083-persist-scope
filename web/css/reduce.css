@@ -1,0 +1,65 @@
+/* 掉电见证约简工作面 */
+.reduce-controls { padding: 14px 16px; flex-wrap: wrap; align-items: end; }
+.reduce-controls label { min-width: 0; }
+#reduce-cut { min-width: 260px; max-width: 420px; }
+#reduce-block { min-width: 300px; max-width: 460px; }
+.reduce-check { display: flex !important; flex-direction: row; align-items: center; gap: 7px; white-space: nowrap; }
+.reduce-check input { width: 16px; height: 16px; min-height: 0; accent-color: var(--accent); }
+#reduce-settings { margin-left: auto; }
+.reduce-result { padding: 16px; display: grid; gap: 14px; }
+
+.reduce-hero { display: grid; gap: 10px; padding: 15px 17px; border: 1px solid #b9d4c6; border-radius: 9px;
+  background: linear-gradient(180deg, #f3f9f5, #eef5f0); }
+.reduce-commitment { font-size: 13px; line-height: 1.7; white-space: pre-line; color: var(--ink); }
+.reduce-badges { display: flex; flex-wrap: wrap; gap: 8px; }
+.reduce-tag { display: inline-block; border-radius: 999px; padding: 2px 10px; font-size: 11px; font-weight: 700;
+  background: #e4efe8; color: var(--accent); border: 1px solid #c4dccf; white-space: nowrap; }
+.reduce-tag.ok { background: #e2f2e8; color: var(--stable); border-color: #b7dcc6; }
+.reduce-tag.warn { background: #f8eee0; color: #86460f; border-color: #e6cfab; }
+
+.reduce-uncertainty { padding: 10px 14px; border-radius: 8px; border: 1px solid #e6cfab; background: #fdf6ea;
+  color: #7a4a12; font-size: 12.5px; line-height: 1.6; }
+
+.reduce-section { display: grid; gap: 10px; border-top: 1px solid var(--rule); padding-top: 14px; }
+.reduce-section h3 { font-size: 14px; color: var(--accent); }
+.reduce-note { font-size: 12.5px; color: var(--ink-soft); line-height: 1.7; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+.witness-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.witness-card { border-radius: 9px; padding: 12px 15px; border: 1px solid var(--rule); background: #fbfcfb; display: grid; gap: 7px; min-width: 0; }
+.witness-card h4 { font-size: 12px; color: var(--ink-soft); font-weight: 700; }
+.witness-card.lost { border-color: #e3b7b8; background: #fdf4f4; }
+.witness-card.lost h4 { color: var(--lost); }
+.witness-card.stable { border-color: #b7dcc6; background: #f2f8f4; }
+.witness-card.stable h4 { color: var(--stable); }
+.witness-id, .witness-data { display: flex; gap: 10px; align-items: baseline; min-width: 0; }
+.witness-id code, .witness-data code { font: 12px var(--mono); overflow-wrap: anywhere; }
+.witness-data code { color: var(--ink-soft); font-size: 11px; }
+
+.reduce-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.reduce-ghost { background: #fff; color: var(--accent); border: 1px solid var(--accent); }
+.reduce-ghost:hover:not(:disabled) { background: #eaf3ee; filter: none; }
+
+.reduce-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; overflow: hidden;
+  border: 1px solid var(--rule); border-radius: 9px; background: var(--rule); }
+.reduce-tile { background: #f9fcfa; padding: 12px 16px; display: grid; gap: 3px; }
+.reduce-tile strong { font: 650 22px/1.2 var(--mono); color: var(--accent); }
+.reduce-tile small { color: var(--ink-soft); }
+
+.reduce-scroll { max-height: 380px; border: 1px solid var(--rule); border-radius: 8px; }
+.reduce-table { font-size: 12.5px; }
+.reduce-table th { position: sticky; top: 0; z-index: 1; }
+.reduce-table td.wrap { white-space: normal; min-width: 240px; line-height: 1.6; }
+.reduce-table code { font: 11.5px var(--mono); color: var(--accent); }
+.role-tags { display: flex; flex-wrap: wrap; gap: 4px; }
+.role-tags .reduce-tag { font-size: 10.5px; padding: 1px 8px; }
+.observed { font-size: 11px; color: var(--ink-soft); margin-bottom: 4px; }
+.why-text { font-size: 12px; color: var(--ink); }
+.reduce-audit summary { cursor: pointer; font-size: 13px; font-weight: 700; color: var(--accent); padding: 4px 0; }
+.reduce-audit .reduce-scroll { max-height: 300px; }
+
+@media (max-width: 820px) {
+  .witness-cards { grid-template-columns: 1fr; }
+  .reduce-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #reduce-cut, #reduce-block { min-width: 0; width: 100%; }
+  #reduce-settings { margin-left: 0; }
+}

@@ -12,6 +12,9 @@ from urllib.request import Request, urlopen
 
 from .api import PREFIX
 from .server import open_server
+from .reduce import reduce_recording
+from .recordings import parse_recording
+from .settings import parse_settings
 
 
 @contextmanager
@@ -133,12 +136,91 @@ def check(scope, root, path):
             require(ok(remote, '/import', package)['digest'] == digest, '有效交接件未保存')
             require(ok(remote, '/replay', args) == result, '接收端证据不一致')
         print('交接：另一目录复算、证据失配拒绝及一致入册通过')
+    if chosen('reduce'):
+        fixture_path = Path(__file__).resolve().parents[1] / 'examples' / 'reduce_witness.json'
+        fixture = json.loads(fixture_path.read_text(encoding='utf-8'))
+        fx_digest = ok(root, '/recordings', fixture)['digest']
+        query = {'digest': fx_digest, 'settings': {'mode': 'back', 'slots': 3},
+                 'cut_id': 'cut-field', 'block': 0, 'budget': 1000}
+        code, bad = request(root, '/reduce', {**query, 'block': 1})
+        require(code == 422 and bad['error'] == 'witness_not_found', '无遗失见证的块必须拒绝约简')
+        report = ok(root, '/reduce', query)
+        wo, wr = report['witness_original'], report['witness_recomputed']
+        pattern = 'c0de' * 8
+        require(wo['lost_write'] == 'w-lost' and wo['recovered_write'] == 'w-stable', '原始掉电见证身份不符')
+        require(wo['lost_data'] == wo['recovered_data'] == pattern, '同值覆盖字节不符')
+        require(wr['lost_write'] == 'w-lost' and wr['recovered_write'] == 'w-stable'
+                and report['witness_preserved'] is True, '约简复算未保持同一写身份见证')
+        require(report['identity_note']['same_bytes_lost_vs_recovered'] is True, '同字节必须按写身份区分')
+        reduction = report['reduction']
+        expected_kept = ['w-stable', 'chain-fill-2', 'chain-order-touch',
+                         'rd-evict-stable', 'w-lost', 'cut-field']
+        expected_deleted = ['field-warm', 'noise-a1', 'noise-a2', 'noise-flush-early',
+                            'noise-drain-null', 'noise-touch-1', 'noise-touch-2',
+                            'noise-same-x1', 'noise-same-x2', 'noise-fua-2',
+                            'chain-fill-1', 'press-w4', 'tap-clean-b3', 'guard-lost-0',
+                            'press-w5', 'tap-clean-b3-2', 'guard-lost-0-2',
+                            'cancel-dup-read', 'cancel-dup-read-2', 'cancel-pair-w',
+                            'cancel-pair-r', 'after-recover-0', 'tail-write', 'tail-flush']
+        require(reduction['original_commands'] == 30 and reduction['reduced_commands'] == 6,
+                '混合录制约简规模不符')
+        require(reduction['kept_ids'] == expected_kept, '约简保留核心与因果链不符：' + str(reduction['kept_ids']))
+        require(reduction['deleted_ids'] == expected_deleted, '实际删除步骤集合不符：' + str(reduction['deleted_ids']))
+        cert = report['certification']
+        require(cert['single_deletion_minimal'] is True and cert['certificate_items'] == 5
+                and cert['unchecked_items'] == [], '逐条删除证书不完整')
+        require(all(row['checked'] and row['deletion_preserves_witness'] is False
+                    for row in report['certificate']), '终轮证书应证明每个保留项单独删除都破坏见证')
+        rd_cert = next(row for row in report['certificate'] if row['id'] == 'rd-evict-stable')
+        require('rd-evict-stable' in rd_cert['explanation'] and '淘汰' in rd_cert['explanation'],
+                '读触发淘汰的换对象解释缺失')
+        lineage = report['lineage']
+        require(lineage['recovered_source']['write'] == 'w-stable'
+                and lineage['recovered_source']['cause'] == 'evict'
+                and lineage['recovered_source']['event_id'] == 'rd-evict-stable',
+                '恢复稳定版本的读淘汰链归因错误')
+        require(report['budget']['search_checks_used'] <= 1000 and report['budget']['exhausted'] is False,
+                '检查预算记账错误')
+        red_receipt = ok(root, '/recordings', report['reduced_recording'])
+        require(red_receipt['digest'] == report['reduced_digest'], '约简录制规范摘要不符')
+        red_replay = ok(root, '/replay', {'digest': red_receipt['digest'], 'settings': report['settings']})
+        require(red_replay['summary'] == report['recomputed_summary'], '约简录制复演摘要与报告不符')
+        red_cut = next(event for event in red_replay['events'] if event['command']['id'] == 'cut-field')
+        red_row = next(row for row in red_cut['effects']['lost'] if row['block'] == 0)
+        require(red_row['acknowledged']['write'] == 'w-lost' and red_row['recovered']['write'] == 'w-stable',
+                '约简录制 HTTP 复演见证不符')
+        package = ok(root, '/export', {'digest': red_receipt['digest'], 'settings': report['settings']})
+        require(package['evidence_digest'] == report['evidence_digest'], '交接件证据摘要与约简报告不符')
+        with service(path.with_name('reduce-receiver.sqlite3')) as remote:
+            imported = ok(remote, '/import', package)
+            require(imported['digest'] == red_receipt['digest'], '约简交接件入册摘要不符')
+            remote_replay = ok(remote, '/replay', {'digest': imported['digest'], 'settings': report['settings']})
+            require(remote_replay == red_replay, '接收端交接复算与约简端不一致')
+            require(ok(remote, '/import', report['handoff'])['digest'] == red_receipt['digest'],
+                    '报告内嵌交接件复算失败')
+        require(ok(root, '/recordings/' + fx_digest)['commands'] == fixture['commands'], '原始录制被约简流程改动')
+        np_report = ok(root, '/reduce', {'digest': digest, 'settings': args['settings'],
+                                         'cut_id': 'power-a', 'block': 0, 'budget': 400})
+        require(np_report['witness_original']['lost_write'] == 'plate'
+                and np_report['witness_original']['recovered_write'] is None, '铭牌见证提取错误')
+        require(np_report['certification']['single_deletion_minimal'] is True, '铭牌约简逐条证书失败')
+        require(np_report['reduction']['kept_ids'] == ['plate', 'power-a'],
+                '铭牌最小核心不符：' + str(np_report['reduction']['kept_ids']))
+        starved = reduce_recording(parse_recording(fixture),
+                                   parse_settings({'mode': 'back', 'slots': 3}),
+                                   'cut-field', 0, budget=12)
+        require(starved['budget']['exhausted'] is True
+                and starved['certification']['single_deletion_minimal'] is False, '预算耗尽状态未如实标记')
+        require(bool(starved['uncertainty']) and starved['witness_preserved'] is True,
+                '预算不足时必须给出剩余不确定性且已得约简仍保见证')
+        require(len(starved['reduction']['kept_ids']) < 30, '预算内仍应产生实际约简')
+        print('约简：混合录制 30→6 保身份见证、逐条反证、读淘汰归因、交接复算与预算不确定性通过')
 
 
 def main():
     parser = argparse.ArgumentParser(description='核对稳界生产工作流')
     parser.add_argument('workflow', choices=('all', 'record', 'read', 'write', 'drain', 'flush',
-                                             'fua', 'cut', 'compare', 'inspect', 'handoff'))
+                                             'fua', 'cut', 'reduce', 'compare', 'inspect', 'handoff'))
     args = parser.parse_args()
     with TemporaryDirectory(prefix='persistscope-') as temp:
         path = Path(temp) / 'source.sqlite3'
