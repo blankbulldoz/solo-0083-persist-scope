@@ -1,0 +1,310 @@
+{
+  "name": "稳界 PersistScope",
+  "project_shape": "fullstack",
+  "product_description": "复演块设备的易失写回缓存、稳定介质和掉电后逐块读值。",
+  "primary_interface": "浏览器与同源 HTTP",
+  "core_workflows": [
+    "核对请求确认和介质落稳",
+    "比较模拟掉电后的真实块字节"
+  ],
+  "modules": [
+    {
+      "id": "recordings",
+      "name": "规格解释与规范身份",
+      "paths": [
+        "persistscope/recordings.py",
+        "persistscope/commands.py",
+        "persistscope/binary.py",
+        "persistscope/validation.py",
+        "persistscope/settings.py",
+        "persistscope/canonical.py"
+      ]
+    },
+    {
+      "id": "catalog",
+      "name": "可重开的摘要目录",
+      "paths": [
+        "persistscope/catalog.py"
+      ]
+    },
+    {
+      "id": "cache",
+      "name": "有界地址槽、LRU 与脏版本顺序",
+      "paths": [
+        "persistscope/cache.py"
+      ]
+    },
+    {
+      "id": "medium",
+      "name": "稳定块值与写身份",
+      "paths": [
+        "persistscope/medium.py"
+      ]
+    },
+    {
+      "id": "device",
+      "name": "读写语义与确认边界",
+      "paths": [
+        "persistscope/device.py"
+      ]
+    },
+    {
+      "id": "destage",
+      "name": "按原因落稳和准确的预算支出",
+      "paths": [
+        "persistscope/destage.py"
+      ]
+    },
+    {
+      "id": "recovery",
+      "name": "掉电切点、遗失及恢复媒介",
+      "paths": [
+        "persistscope/recovery.py"
+      ]
+    },
+    {
+      "id": "replay",
+      "name": "顺序执行、事件证据、快照与计数",
+      "paths": [
+        "persistscope/replay.py",
+        "persistscope/projection.py",
+        "persistscope/effects.py",
+        "persistscope/metrics.py"
+      ]
+    },
+    {
+      "id": "comparison",
+      "name": "对齐两次独立复演",
+      "paths": [
+        "persistscope/comparison.py"
+      ]
+    },
+    {
+      "id": "handoff",
+      "name": "交接封装、核验、入册边界",
+      "paths": [
+        "persistscope/handoff.py"
+      ]
+    },
+    {
+      "id": "transport",
+      "name": "本机同源资源及请求入口",
+      "paths": [
+        "persistscope/api.py",
+        "persistscope/server.py"
+      ]
+    },
+    {
+      "id": "workspace",
+      "name": "交互时间轨、块对照和逐地址历史",
+      "paths": [
+        "web/index.html",
+        "web/js/main.js",
+        "web/js/history.js",
+        "web/js/blocks.js"
+      ]
+    }
+  ],
+  "workflows": [
+    {
+      "id": "record",
+      "name": "保存并重开录制",
+      "entry": "POST/GET recordings",
+      "steps": [
+        "验证顺序、地址和唯一身份，生成规范录制",
+        "提交 SQLite 索引，按摘要另起服务读取"
+      ],
+      "success": "同包得到唯一摘要与原始值",
+      "failure": "越界拒绝，目录无伪录制",
+      "verification": "python3 -m persistscope.verify record",
+      "module_ids": [
+        "recordings",
+        "transport",
+        "catalog"
+      ]
+    },
+    {
+      "id": "read",
+      "name": "读取与缓存淘汰",
+      "entry": "read",
+      "steps": [
+        "命中提升 LRU，缺页准备缓存槽",
+        "先落稳脏淘汰再从介质读取，记录源码身份"
+      ],
+      "success": "命中返回最新写，受压读取记录正确淘汰",
+      "failure": "地址越界或替换见证不一致",
+      "verification": "python3 -m persistscope.verify read",
+      "module_ids": [
+        "device",
+        "cache",
+        "destage",
+        "medium",
+        "replay"
+      ]
+    },
+    {
+      "id": "write",
+      "name": "普通写确认",
+      "entry": "write",
+      "steps": [
+        "分回写与直写解释当前路径",
+        "按请求写身份投影主机值和稳定值"
+      ],
+      "success": "回写与直写分别符合确认和落稳边界",
+      "failure": "无效数据拒绝；同值复写不得折叠身份",
+      "verification": "python3 -m persistscope.verify write",
+      "module_ids": [
+        "device",
+        "cache",
+        "medium",
+        "replay"
+      ]
+    },
+    {
+      "id": "drain",
+      "name": "按预算后台回写",
+      "entry": "drain",
+      "steps": [
+        "收集当前脏版本并按写序排列",
+        "写入介质直到用完块预算或干净"
+      ],
+      "success": "只回写符合预算的最先版本",
+      "failure": "预算不合法拒绝，超预算地址仍脏",
+      "verification": "python3 -m persistscope.verify drain",
+      "module_ids": [
+        "recordings",
+        "cache",
+        "destage",
+        "medium",
+        "replay"
+      ]
+    },
+    {
+      "id": "flush",
+      "name": "显式同步",
+      "entry": "flush",
+      "steps": [
+        "获取仍未落稳的最新版本",
+        "全部落稳后更新脏状态与证据"
+      ],
+      "success": "随后的掉电保留全部被同步的字节",
+      "failure": "不接收额外参数，不能把脏条目漏同步",
+      "verification": "python3 -m persistscope.verify flush",
+      "module_ids": [
+        "device",
+        "cache",
+        "destage",
+        "medium",
+        "replay"
+      ]
+    },
+    {
+      "id": "fua",
+      "name": "目标强制写",
+      "entry": "fua",
+      "steps": [
+        "立即落稳请求的目标版本",
+        "协调已经驻留的目标，旁路缺席目标"
+      ],
+      "success": "目标保证落稳，别处脏块继续脏",
+      "failure": "若已有驻留目标，之后命中不可返回旧字节",
+      "verification": "python3 -m persistscope.verify fua",
+      "module_ids": [
+        "device",
+        "cache",
+        "destage",
+        "medium",
+        "replay"
+      ]
+    },
+    {
+      "id": "cut",
+      "name": "掉电见证和重开",
+      "entry": "cut",
+      "steps": [
+        "结合脏槽与稳定介质产生损失对照",
+        "清空槽、递增代次，下一次按介质重新预热"
+      ],
+      "success": "可逐块复核遗失身份及恢复字节",
+      "failure": "未写入稳定介质的值不能在重开后读到",
+      "verification": "python3 -m persistscope.verify cut",
+      "module_ids": [
+        "device",
+        "recovery",
+        "cache",
+        "medium",
+        "replay"
+      ]
+    },
+    {
+      "id": "compare",
+      "name": "同轨策略差异",
+      "entry": "POST compare",
+      "steps": [
+        "在同一录制上相互独立复演两个策略",
+        "按请求比较可见、稳定与证据的足迹"
+      ],
+      "success": "能定位真实掉电差异；相同参数得到空差异",
+      "failure": "未知录制或无效策略拒绝",
+      "verification": "python3 -m persistscope.verify compare",
+      "module_ids": [
+        "transport",
+        "replay",
+        "comparison",
+        "device"
+      ]
+    },
+    {
+      "id": "inspect",
+      "name": "逐地址历史",
+      "entry": "时间轨和地址按钮",
+      "steps": [
+        "按事件冻结两个读值及驻留",
+        "按当前游标列出该地址截至当时的事件证据"
+      ],
+      "success": "旧快照不受掉电影响，能跨帧识别相同地址",
+      "failure": "当前游标不可混入后续证据",
+      "verification": "python3 -m persistscope.verify inspect",
+      "module_ids": [
+        "replay",
+        "cache",
+        "medium",
+        "workspace"
+      ]
+    },
+    {
+      "id": "handoff",
+      "name": "独立复算交接",
+      "entry": "POST export/import",
+      "steps": [
+        "封包录制、策略、模型和复演摘要",
+        "接收端重新执行后才提交该录制"
+      ],
+      "success": "另一目录导入得同一实际块和事件",
+      "failure": "版本/内容/证据不符时拒绝提交",
+      "verification": "python3 -m persistscope.verify handoff",
+      "module_ids": [
+        "handoff",
+        "transport",
+        "catalog",
+        "recordings",
+        "replay"
+      ]
+    }
+  ],
+  "complexity": {
+    "mechanisms": [
+      "idempotency",
+      "error_propagation",
+      "resource_lifecycle",
+      "versioning_audit",
+      "脏块按写入顺序回写",
+      "snapshot_consistency",
+      "recovery_rollback",
+      "export_freeze",
+      "capacity",
+      "policy_rules",
+      "lineage"
+    ]
+  }
+}

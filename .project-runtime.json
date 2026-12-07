@@ -1,0 +1,54 @@
+{
+  "language": "Python 3.11+ / HTML / CSS / JavaScript",
+  "project_shape": "fullstack",
+  "source_extensions": [
+    ".py",
+    ".html",
+    ".css",
+    ".js"
+  ],
+  "build_command": "python3 -m compileall -q persistscope && python3 -m persistscope --help",
+  "testing": "deferred",
+  "workflow_checks": [
+    {
+      "workflow_id": "record",
+      "command": "python3 -m persistscope.verify record"
+    },
+    {
+      "workflow_id": "read",
+      "command": "python3 -m persistscope.verify read"
+    },
+    {
+      "workflow_id": "write",
+      "command": "python3 -m persistscope.verify write"
+    },
+    {
+      "workflow_id": "drain",
+      "command": "python3 -m persistscope.verify drain"
+    },
+    {
+      "workflow_id": "flush",
+      "command": "python3 -m persistscope.verify flush"
+    },
+    {
+      "workflow_id": "fua",
+      "command": "python3 -m persistscope.verify fua"
+    },
+    {
+      "workflow_id": "cut",
+      "command": "python3 -m persistscope.verify cut"
+    },
+    {
+      "workflow_id": "compare",
+      "command": "python3 -m persistscope.verify compare"
+    },
+    {
+      "workflow_id": "inspect",
+      "command": "python3 -m persistscope.verify inspect"
+    },
+    {
+      "workflow_id": "handoff",
+      "command": "python3 -m persistscope.verify handoff"
+    }
+  ]
+}

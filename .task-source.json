@@ -1,0 +1,2841 @@
+{
+  "task_source_schema_version": 1,
+  "cc_feedback_profile": "cc-feedback-2611",
+  "project_domain": "基础设施",
+  "project_subdirection": "存储相关",
+  "supported_task_types": [
+    "功能开发",
+    "代码重构",
+    "功能优化",
+    "质量保障",
+    "技术讨论"
+  ],
+  "type_coverage": {
+    "功能开发": {
+      "status": "supported",
+      "reason": "事件与前缀复演支撑跨请求持久性断言和可重复的新工作流。",
+      "source_anchors": [
+        "persistscope/replay.py",
+        "persistscope/recordings.py",
+        "persistscope/medium.py"
+      ]
+    },
+    "Bugfix": {
+      "status": "no_verified_defect",
+      "reason": "有界联合流程及页面验收未确认需要出题的契约违例。",
+      "source_anchors": [
+        "persistscope/verify.py",
+        "persistscope/device.py"
+      ]
+    },
+    "代码重构": {
+      "status": "supported",
+      "reason": "有状态执行与冻结证据并存，逐条调用与批量证据有真实的边界。",
+      "source_anchors": [
+        "persistscope/device.py",
+        "persistscope/replay.py",
+        "persistscope/projection.py",
+        "persistscope/handoff.py"
+      ]
+    },
+    "功能优化": {
+      "status": "supported",
+      "reason": "预算回写、共享缓存和掉电证据三个现有用法可做独立行为迭代。",
+      "source_anchors": [
+        "persistscope/cache.py",
+        "persistscope/destage.py",
+        "persistscope/recovery.py"
+      ]
+    },
+    "依赖升级与迁移": {
+      "status": "unsupported",
+      "reason": "当前使用标准库及清晰的单版本交接格式，未核实可独立成题的迁移目标。",
+      "source_anchors": [
+        "persistscope/server.py",
+        "persistscope/catalog.py",
+        "persistscope/handoff.py"
+      ]
+    },
+    "质量保障": {
+      "status": "supported",
+      "reason": "真实设备的淘汰、落稳和掉电证据适合完整的有限空间验证。",
+      "source_anchors": [
+        "persistscope/device.py",
+        "persistscope/cache.py",
+        "persistscope/recovery.py",
+        "persistscope/verify.py"
+      ]
+    },
+    "项目维护": {
+      "status": "unsupported",
+      "reason": "现阶段维护面由启动说明、格式规格和有界核对覆盖，未找到单独的困难交付。",
+      "source_anchors": [
+        "persistscope/verify.py",
+        "persistscope/settings.py"
+      ]
+    },
+    "技术讨论": {
+      "status": "supported",
+      "reason": "单块原子及掉电切点可用于分析真实介质原子边界下证据的可信范围。",
+      "source_anchors": [
+        "persistscope/medium.py",
+        "persistscope/destage.py",
+        "persistscope/recovery.py",
+        "persistscope/replay.py"
+      ]
+    },
+    "问题排查与诊断": {
+      "status": "unsupported",
+      "reason": "现有录制用于解释正常模型行为，缺少独立且有多解释待判定的现场材料。本批的共用分析槽安排为技术讨论。",
+      "source_anchors": [
+        "persistscope/comparison.py",
+        "persistscope/verify.py"
+      ]
+    },
+    "部署运维": {
+      "status": "unsupported",
+      "reason": "本机回环及单 SQLite 目录足以启动工作台，未核实具备独立运行切换目标的部署场景。",
+      "source_anchors": [
+        "persistscope/server.py",
+        "persistscope/catalog.py"
+      ]
+    },
+    "泛Agent需求": {
+      "status": "unsupported",
+      "reason": "录制、策略和交接均可从单产品入口获取，暂无跨资源独立交付的输入。",
+      "source_anchors": [
+        "persistscope/api.py",
+        "persistscope/handoff.py"
+      ]
+    }
+  },
+  "prompt_contract": {
+    "schema_version": 1,
+    "mode": "integrated",
+    "baseline_tier": "deep-task-ready",
+    "generation_scope": {
+      "mode": "all_supported"
+    },
+    "maximum_project_prompts": 10,
+    "minimum_active_prompts": {},
+    "minimum_anchors": {
+      "功能开发": 15,
+      "代码重构": 15,
+      "功能优化": 15,
+      "质量保障": 15,
+      "技术讨论": 15
+    },
+    "capacity_floor": {
+      "modules": 8,
+      "workflows": 10,
+      "mechanisms": 8,
+      "entities": 8,
+      "state_machines": 5,
+      "extension_seams": 12,
+      "tension_points": 10
+    }
+  },
+  "entities": [
+    {
+      "id": "recording",
+      "label": "请求录制",
+      "relations": [
+        "command",
+        "stable"
+      ],
+      "invariants": [
+        "内容规范化后身份固定"
+      ]
+    },
+    {
+      "id": "command",
+      "label": "块请求",
+      "relations": [
+        "recording",
+        "frame"
+      ],
+      "invariants": [
+        "身份在录制内唯一"
+      ]
+    },
+    {
+      "id": "stable",
+      "label": "稳定块",
+      "relations": [
+        "write-version",
+        "frame"
+      ],
+      "invariants": [
+        "介质落稳后可跨掉电读回"
+      ]
+    },
+    {
+      "id": "resident",
+      "label": "缓存槽",
+      "relations": [
+        "write-version",
+        "stable"
+      ],
+      "invariants": [
+        "每个槽只保留地址最新版本"
+      ]
+    },
+    {
+      "id": "write-version",
+      "label": "写入身份",
+      "relations": [
+        "command",
+        "stable",
+        "resident"
+      ],
+      "invariants": [
+        "同字节不折叠两条写入"
+      ]
+    },
+    {
+      "id": "destage",
+      "label": "落稳记录",
+      "relations": [
+        "write-version",
+        "frame"
+      ],
+      "invariants": [
+        "记录真实落稳原因和位置"
+      ]
+    },
+    {
+      "id": "epoch",
+      "label": "上电代次",
+      "relations": [
+        "loss",
+        "resident"
+      ],
+      "invariants": [
+        "每次 cut 加一并清空缓存"
+      ]
+    },
+    {
+      "id": "loss",
+      "label": "遗失见证",
+      "relations": [
+        "write-version",
+        "stable"
+      ],
+      "invariants": [
+        "遗失与恢复可由同一地址核对"
+      ]
+    },
+    {
+      "id": "frame",
+      "label": "事件证据",
+      "relations": [
+        "command",
+        "epoch"
+      ],
+      "invariants": [
+        "记录生成后固定"
+      ]
+    },
+    {
+      "id": "comparison",
+      "label": "策略对照",
+      "relations": [
+        "frame",
+        "recording"
+      ],
+      "invariants": [
+        "两个运行共用录制顺序"
+      ]
+    },
+    {
+      "id": "handoff",
+      "label": "复算交接件",
+      "relations": [
+        "frame",
+        "recording"
+      ],
+      "invariants": [
+        "收件先复算再持久化"
+      ]
+    }
+  ],
+  "state_machines": [
+    {
+      "subject": "recording",
+      "states": [
+        "incoming",
+        "rejected",
+        "catalogued"
+      ],
+      "transitions": [
+        "incoming->rejected",
+        "incoming->catalogued",
+        "catalogued->catalogued"
+      ],
+      "invariants": [
+        "规范同内容重开且不重复存"
+      ]
+    },
+    {
+      "subject": "resident",
+      "states": [
+        "absent",
+        "clean",
+        "dirty"
+      ],
+      "transitions": [
+        "absent->clean",
+        "absent->dirty",
+        "clean->dirty",
+        "dirty->clean",
+        "dirty->absent",
+        "clean->absent",
+        "dirty->dirty"
+      ],
+      "invariants": [
+        "淘汰脏块需先落稳，掉电则记录丢失"
+      ]
+    },
+    {
+      "subject": "write-version",
+      "states": [
+        "acknowledged-dirty",
+        "committed",
+        "coalesced",
+        "lost"
+      ],
+      "transitions": [
+        "acknowledged-dirty->committed",
+        "acknowledged-dirty->coalesced",
+        "acknowledged-dirty->lost"
+      ],
+      "invariants": [
+        "版本在一次稳态演变中只能有一个终结原因"
+      ]
+    },
+    {
+      "subject": "epoch",
+      "states": [
+        "cold",
+        "populated"
+      ],
+      "transitions": [
+        "cold->populated",
+        "populated->cold",
+        "cold->cold",
+        "populated->populated"
+      ],
+      "invariants": [
+        "cut 总是产生下一代空缓存"
+      ]
+    },
+    {
+      "subject": "handoff",
+      "states": [
+        "supplied",
+        "refused",
+        "verified"
+      ],
+      "transitions": [
+        "supplied->refused",
+        "supplied->verified"
+      ],
+      "invariants": [
+        "核验通过方可持久化"
+      ]
+    }
+  ],
+  "capability_families": [
+    {
+      "family": "规范录制索引",
+      "occupied_by": [
+        "recording"
+      ],
+      "available": true
+    },
+    {
+      "family": "严格命令解码",
+      "occupied_by": [
+        "command"
+      ],
+      "available": true
+    },
+    {
+      "family": "稳定初值解析",
+      "occupied_by": [
+        "stable"
+      ],
+      "available": true
+    },
+    {
+      "family": "共享读入缓存准入",
+      "occupied_by": [
+        "resident"
+      ],
+      "available": true
+    },
+    {
+      "family": "版本化确认事件",
+      "occupied_by": [
+        "write-version"
+      ],
+      "available": true
+    },
+    {
+      "family": "立即落稳路径",
+      "occupied_by": [
+        "write-version"
+      ],
+      "available": true
+    },
+    {
+      "family": "受限回写挑选",
+      "occupied_by": [
+        "destage"
+      ],
+      "available": true
+    },
+    {
+      "family": "同步清单",
+      "occupied_by": [
+        "destage"
+      ],
+      "available": true
+    },
+    {
+      "family": "目标强制写边界",
+      "occupied_by": [
+        "resident"
+      ],
+      "available": true
+    },
+    {
+      "family": "上电代次和重开",
+      "occupied_by": [
+        "epoch"
+      ],
+      "available": true
+    },
+    {
+      "family": "遗失事实与旧值",
+      "occupied_by": [
+        "loss"
+      ],
+      "available": true
+    },
+    {
+      "family": "逐事件证据截面",
+      "occupied_by": [
+        "frame"
+      ],
+      "available": true
+    },
+    {
+      "family": "双运行的逐请求对齐",
+      "occupied_by": [
+        "comparison"
+      ],
+      "available": true
+    },
+    {
+      "family": "可复算交接件",
+      "occupied_by": [
+        "handoff"
+      ],
+      "available": true
+    },
+    {
+      "family": "交接入册条件",
+      "occupied_by": [
+        "handoff"
+      ],
+      "available": true
+    }
+  ],
+  "extension_seams": [
+    {
+      "id": "record-normal",
+      "anchor": "persistscope/recordings.py",
+      "entry": "parse_recording",
+      "distinct_outcome": "录制的其他语义消费者",
+      "mechanism": "idempotency"
+    },
+    {
+      "id": "command-shape",
+      "anchor": "persistscope/commands.py",
+      "entry": "parse_command",
+      "distinct_outcome": "捕获来源适配",
+      "mechanism": "error_propagation"
+    },
+    {
+      "id": "initial-cold",
+      "anchor": "persistscope/binary.py",
+      "entry": "read",
+      "distinct_outcome": "其他介质布局的分析",
+      "mechanism": "policy_rules"
+    },
+    {
+      "id": "read-lru",
+      "anchor": "persistscope/cache.py",
+      "entry": "access",
+      "distinct_outcome": "其他负载下的准入决策",
+      "mechanism": "ranking_reorder"
+    },
+    {
+      "id": "volatile-ack",
+      "anchor": "persistscope/device.py",
+      "entry": "write",
+      "distinct_outcome": "额外的应用耐久性约束",
+      "mechanism": "versioning_audit"
+    },
+    {
+      "id": "through-ack",
+      "anchor": "persistscope/device.py",
+      "entry": "write",
+      "distinct_outcome": "其他确认策略接入",
+      "mechanism": "policy_rules"
+    },
+    {
+      "id": "budget-order",
+      "anchor": "persistscope/cache.py",
+      "entry": "dirty",
+      "distinct_outcome": "其他介质批次成本模型",
+      "mechanism": "time_semantics"
+    },
+    {
+      "id": "flush-scope",
+      "anchor": "persistscope/commands.py",
+      "entry": "execute",
+      "distinct_outcome": "其他同步作用域证据",
+      "mechanism": "batch_transaction"
+    },
+    {
+      "id": "force-coherence",
+      "anchor": "persistscope/device.py",
+      "entry": "peek",
+      "distinct_outcome": "强制命令组合语义",
+      "mechanism": "policy_rules"
+    },
+    {
+      "id": "power-clear",
+      "anchor": "persistscope/recovery.py",
+      "entry": "power_cut",
+      "distinct_outcome": "其他掉电可达性模型",
+      "mechanism": "recovery_rollback"
+    },
+    {
+      "id": "lost-identity",
+      "anchor": "persistscope/recovery.py",
+      "entry": "power_cut",
+      "distinct_outcome": "其他持久性追踪和归因",
+      "mechanism": "lineage"
+    },
+    {
+      "id": "historical-frame",
+      "anchor": "persistscope/effects.py",
+      "entry": "document",
+      "distinct_outcome": "可消费的其它观察粒度",
+      "mechanism": "snapshot_consistency"
+    },
+    {
+      "id": "aligned-delta",
+      "anchor": "persistscope/comparison.py",
+      "entry": "compare",
+      "distinct_outcome": "更多对照目标和原因分析",
+      "mechanism": "snapshot_consistency"
+    },
+    {
+      "id": "export-binding",
+      "anchor": "persistscope/handoff.py",
+      "entry": "export_recording",
+      "distinct_outcome": "其他复算材料与转接",
+      "mechanism": "export_freeze"
+    },
+    {
+      "id": "import-gate",
+      "anchor": "persistscope/handoff.py",
+      "entry": "import_recording",
+      "distinct_outcome": "接收端进一步的证据编排",
+      "mechanism": "error_propagation"
+    }
+  ],
+  "tension_points": [
+    {
+      "workflow_id": "record",
+      "description": "等价 JSON 要复用内容身份，不有效的引用须在索引持久化前挡住",
+      "observable_failure": "错误录制可在目录重开"
+    },
+    {
+      "workflow_id": "read",
+      "description": "读也能使其他写入变成耐久，读命中顺序会改变这种后果",
+      "observable_failure": "落稳了最近读取的块而遗漏真正牺牲块"
+    },
+    {
+      "workflow_id": "write",
+      "description": "相同字节和相同写身份是不同维度，缓存可复写同地址",
+      "observable_failure": "掉电证据把第二次确认归给第一次写"
+    },
+    {
+      "workflow_id": "drain",
+      "description": "当前脏版本排序与最近读顺序相互独立",
+      "observable_failure": "读取后错误改变应优先落稳的目标"
+    },
+    {
+      "workflow_id": "flush",
+      "description": "缓存可以合并写入，显式同步只要负责同步时仍有效的最新版本",
+      "observable_failure": "同步后模拟掉电丢失仍有效写"
+    },
+    {
+      "workflow_id": "fua",
+      "description": "强制写的目标范围与全盘同步不同，需同时协调读源",
+      "observable_failure": "主机从缓存读到旧版本，或 FUA 意外清除无关脏块"
+    },
+    {
+      "workflow_id": "cut",
+      "description": "已确认身份可以遗失，先前独立落稳仍然可读",
+      "observable_failure": "缓存旧值越过掉电或介质独立已落稳的值被清除"
+    },
+    {
+      "workflow_id": "compare",
+      "description": "介质差异可早于主机可见差异，直写期与掉电期须分别归因",
+      "observable_failure": "只见汇总一致却漏掉相同块在正确时点上的不同身份"
+    },
+    {
+      "workflow_id": "inspect",
+      "description": "快照是事件后视图，读证据是该次命令的实际观察",
+      "observable_failure": "点进过去地址看到后继写或掉电信息"
+    },
+    {
+      "workflow_id": "handoff",
+      "description": "连同策略绑定，重算与保存有先后顺序",
+      "observable_failure": "录制内容相同但别的策略被作为同一证据保存"
+    }
+  ],
+  "prompt_anchors": [
+    {
+      "id": "record-normal-1",
+      "task_type": "功能开发",
+      "capability_family": "规范录制索引",
+      "subject": "recording",
+      "state": "扩展入口 · 规范录制索引",
+      "invariant": "清单顺序确定且初始块排序规范，规范内容唯一入册",
+      "observable": "另起进程按摘要重开同一内容",
+      "primary_mechanism": "idempotency",
+      "source_anchors": [
+        "persistscope/recordings.py",
+        "persistscope/catalog.py",
+        "persistscope/canonical.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "persistscope/recordings.py",
+          "persistscope/catalog.py",
+          "persistscope/canonical.py"
+        ],
+        "functions": [
+          "parse_recording",
+          "fingerprint",
+          "save"
+        ]
+      },
+      "extension_seam_id": "record-normal"
+    },
+    {
+      "id": "record-normal-2",
+      "task_type": "代码重构",
+      "capability_family": "规范录制索引",
+      "subject": "recording",
+      "state": "职责边界 · 规范录制索引",
+      "invariant": "清单顺序确定且初始块排序规范，规范内容唯一入册",
+      "observable": "另起进程按摘要重开同一内容",
+      "primary_mechanism": "idempotency",
+      "source_anchors": [
+        "persistscope/recordings.py",
+        "persistscope/catalog.py",
+        "persistscope/canonical.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "persistscope/recordings.py",
+          "persistscope/catalog.py",
+          "persistscope/canonical.py"
+        ],
+        "functions": [
+          "parse_recording",
+          "fingerprint",
+          "save"
+        ]
+      },
+      "workflow_ids": [
+        "record"
+      ]
+    },
+    {
+      "id": "record-normal-3",
+      "task_type": "功能优化",
+      "capability_family": "规范录制索引",
+      "subject": "recording",
+      "state": "现有行为 · 规范录制索引",
+      "invariant": "清单顺序确定且初始块排序规范，规范内容唯一入册",
+      "observable": "另起进程按摘要重开同一内容",
+      "primary_mechanism": "idempotency",
+      "source_anchors": [
+        "persistscope/recordings.py",
+        "persistscope/catalog.py",
+        "persistscope/canonical.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "persistscope/recordings.py",
+          "persistscope/catalog.py",
+          "persistscope/canonical.py"
+        ],
+        "functions": [
+          "parse_recording",
+          "fingerprint",
+          "save"
+        ]
+      },
+      "workflow_ids": [
+        "record"
+      ]
+    },
+    {
+      "id": "record-normal-4",
+      "task_type": "质量保障",
+      "capability_family": "规范录制索引",
+      "subject": "recording",
+      "state": "复核不变量 · 规范录制索引",
+      "invariant": "清单顺序确定且初始块排序规范，规范内容唯一入册",
+      "observable": "另起进程按摘要重开同一内容",
+      "primary_mechanism": "idempotency",
+      "source_anchors": [
+        "persistscope/recordings.py",
+        "persistscope/catalog.py",
+        "persistscope/canonical.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "persistscope/recordings.py",
+          "persistscope/catalog.py",
+          "persistscope/canonical.py"
+        ],
+        "functions": [
+          "parse_recording",
+          "fingerprint",
+          "save"
+        ]
+      },
+      "workflow_ids": [
+        "record"
+      ]
+    },
+    {
+      "id": "record-normal-5",
+      "task_type": "技术讨论",
+      "capability_family": "规范录制索引",
+      "subject": "recording",
+      "state": "设计事实 · 规范录制索引",
+      "invariant": "清单顺序确定且初始块排序规范，规范内容唯一入册",
+      "observable": "另起进程按摘要重开同一内容",
+      "primary_mechanism": "idempotency",
+      "source_anchors": [
+        "persistscope/recordings.py",
+        "persistscope/catalog.py",
+        "persistscope/canonical.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "persistscope/recordings.py",
+          "persistscope/catalog.py",
+          "persistscope/canonical.py"
+        ],
+        "functions": [
+          "parse_recording",
+          "fingerprint",
+          "save"
+        ]
+      },
+      "workflow_ids": [
+        "record"
+      ]
+    },
+    {
+      "id": "command-shape-1",
+      "task_type": "功能开发",
+      "capability_family": "严格命令解码",
+      "subject": "command",
+      "state": "扩展入口 · 严格命令解码",
+      "invariant": "ID 唯一，地址合法，规格恰匹配操作",
+      "observable": "无效地址不产生可重开的录制",
+      "primary_mechanism": "error_propagation",
+      "source_anchors": [
+        "persistscope/commands.py",
+        "persistscope/recordings.py",
+        "persistscope/validation.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "persistscope/commands.py",
+          "persistscope/recordings.py",
+          "persistscope/validation.py"
+        ],
+        "functions": [
+          "parse_command",
+          "parse_recording"
+        ]
+      },
+      "extension_seam_id": "command-shape"
+    },
+    {
+      "id": "command-shape-2",
+      "task_type": "代码重构",
+      "capability_family": "严格命令解码",
+      "subject": "command",
+      "state": "职责边界 · 严格命令解码",
+      "invariant": "ID 唯一，地址合法，规格恰匹配操作",
+      "observable": "无效地址不产生可重开的录制",
+      "primary_mechanism": "error_propagation",
+      "source_anchors": [
+        "persistscope/commands.py",
+        "persistscope/recordings.py",
+        "persistscope/validation.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "persistscope/commands.py",
+          "persistscope/recordings.py",
+          "persistscope/validation.py"
+        ],
+        "functions": [
+          "parse_command",
+          "parse_recording"
+        ]
+      },
+      "workflow_ids": [
+        "record"
+      ]
+    },
+    {
+      "id": "command-shape-3",
+      "task_type": "功能优化",
+      "capability_family": "严格命令解码",
+      "subject": "command",
+      "state": "现有行为 · 严格命令解码",
+      "invariant": "ID 唯一，地址合法，规格恰匹配操作",
+      "observable": "无效地址不产生可重开的录制",
+      "primary_mechanism": "error_propagation",
+      "source_anchors": [
+        "persistscope/commands.py",
+        "persistscope/recordings.py",
+        "persistscope/validation.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "persistscope/commands.py",
+          "persistscope/recordings.py",
+          "persistscope/validation.py"
+        ],
+        "functions": [
+          "parse_command",
+          "parse_recording"
+        ]
+      },
+      "workflow_ids": [
+        "record"
+      ]
+    },
+    {
+      "id": "command-shape-4",
+      "task_type": "质量保障",
+      "capability_family": "严格命令解码",
+      "subject": "command",
+      "state": "复核不变量 · 严格命令解码",
+      "invariant": "ID 唯一，地址合法，规格恰匹配操作",
+      "observable": "无效地址不产生可重开的录制",
+      "primary_mechanism": "error_propagation",
+      "source_anchors": [
+        "persistscope/commands.py",
+        "persistscope/recordings.py",
+        "persistscope/validation.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "persistscope/commands.py",
+          "persistscope/recordings.py",
+          "persistscope/validation.py"
+        ],
+        "functions": [
+          "parse_command",
+          "parse_recording"
+        ]
+      },
+      "workflow_ids": [
+        "record"
+      ]
+    },
+    {
+      "id": "command-shape-5",
+      "task_type": "技术讨论",
+      "capability_family": "严格命令解码",
+      "subject": "command",
+      "state": "设计事实 · 严格命令解码",
+      "invariant": "ID 唯一，地址合法，规格恰匹配操作",
+      "observable": "无效地址不产生可重开的录制",
+      "primary_mechanism": "error_propagation",
+      "source_anchors": [
+        "persistscope/commands.py",
+        "persistscope/recordings.py",
+        "persistscope/validation.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "persistscope/commands.py",
+          "persistscope/recordings.py",
+          "persistscope/validation.py"
+        ],
+        "functions": [
+          "parse_command",
+          "parse_recording"
+        ]
+      },
+      "workflow_ids": [
+        "record"
+      ]
+    },
+    {
+      "id": "initial-cold-1",
+      "task_type": "功能开发",
+      "capability_family": "稳定初值解析",
+      "subject": "stable",
+      "state": "扩展入口 · 稳定初值解析",
+      "invariant": "初始介质提供稀疏初值和零缺省，初值无写入身份",
+      "observable": "首个未驻留读返回介质值及无身份来源",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "persistscope/binary.py",
+        "persistscope/medium.py",
+        "persistscope/device.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "persistscope/binary.py",
+          "persistscope/medium.py",
+          "persistscope/device.py"
+        ],
+        "functions": [
+          "read",
+          "Version",
+          "ZERO"
+        ]
+      },
+      "extension_seam_id": "initial-cold"
+    },
+    {
+      "id": "initial-cold-2",
+      "task_type": "代码重构",
+      "capability_family": "稳定初值解析",
+      "subject": "stable",
+      "state": "职责边界 · 稳定初值解析",
+      "invariant": "初始介质提供稀疏初值和零缺省，初值无写入身份",
+      "observable": "首个未驻留读返回介质值及无身份来源",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "persistscope/binary.py",
+        "persistscope/medium.py",
+        "persistscope/device.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "persistscope/binary.py",
+          "persistscope/medium.py",
+          "persistscope/device.py"
+        ],
+        "functions": [
+          "read",
+          "Version",
+          "ZERO"
+        ]
+      },
+      "workflow_ids": [
+        "read"
+      ]
+    },
+    {
+      "id": "initial-cold-3",
+      "task_type": "功能优化",
+      "capability_family": "稳定初值解析",
+      "subject": "stable",
+      "state": "现有行为 · 稳定初值解析",
+      "invariant": "初始介质提供稀疏初值和零缺省，初值无写入身份",
+      "observable": "首个未驻留读返回介质值及无身份来源",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "persistscope/binary.py",
+        "persistscope/medium.py",
+        "persistscope/device.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "persistscope/binary.py",
+          "persistscope/medium.py",
+          "persistscope/device.py"
+        ],
+        "functions": [
+          "read",
+          "Version",
+          "ZERO"
+        ]
+      },
+      "workflow_ids": [
+        "read"
+      ]
+    },
+    {
+      "id": "initial-cold-4",
+      "task_type": "质量保障",
+      "capability_family": "稳定初值解析",
+      "subject": "stable",
+      "state": "复核不变量 · 稳定初值解析",
+      "invariant": "初始介质提供稀疏初值和零缺省，初值无写入身份",
+      "observable": "首个未驻留读返回介质值及无身份来源",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "persistscope/binary.py",
+        "persistscope/medium.py",
+        "persistscope/device.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "persistscope/binary.py",
+          "persistscope/medium.py",
+          "persistscope/device.py"
+        ],
+        "functions": [
+          "read",
+          "Version",
+          "ZERO"
+        ]
+      },
+      "workflow_ids": [
+        "read"
+      ]
+    },
+    {
+      "id": "initial-cold-5",
+      "task_type": "技术讨论",
+      "capability_family": "稳定初值解析",
+      "subject": "stable",
+      "state": "设计事实 · 稳定初值解析",
+      "invariant": "初始介质提供稀疏初值和零缺省，初值无写入身份",
+      "observable": "首个未驻留读返回介质值及无身份来源",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "persistscope/binary.py",
+        "persistscope/medium.py",
+        "persistscope/device.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "persistscope/binary.py",
+          "persistscope/medium.py",
+          "persistscope/device.py"
+        ],
+        "functions": [
+          "read",
+          "Version",
+          "ZERO"
+        ]
+      },
+      "workflow_ids": [
+        "read"
+      ]
+    },
+    {
+      "id": "read-lru-1",
+      "task_type": "功能开发",
+      "capability_family": "共享读入缓存准入",
+      "subject": "resident",
+      "state": "扩展入口 · 共享读入缓存准入",
+      "invariant": "读命中更新替换顺序，缺失可令另一脏块落稳",
+      "observable": "lookup 后 scout 使 spare 落稳",
+      "primary_mechanism": "ranking_reorder",
+      "source_anchors": [
+        "persistscope/cache.py",
+        "persistscope/destage.py",
+        "persistscope/device.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "persistscope/cache.py",
+          "persistscope/destage.py",
+          "persistscope/device.py"
+        ],
+        "functions": [
+          "access",
+          "make_room",
+          "reserve"
+        ]
+      },
+      "extension_seam_id": "read-lru"
+    },
+    {
+      "id": "read-lru-2",
+      "task_type": "代码重构",
+      "capability_family": "共享读入缓存准入",
+      "subject": "resident",
+      "state": "职责边界 · 共享读入缓存准入",
+      "invariant": "读命中更新替换顺序，缺失可令另一脏块落稳",
+      "observable": "lookup 后 scout 使 spare 落稳",
+      "primary_mechanism": "ranking_reorder",
+      "source_anchors": [
+        "persistscope/cache.py",
+        "persistscope/destage.py",
+        "persistscope/device.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "persistscope/cache.py",
+          "persistscope/destage.py",
+          "persistscope/device.py"
+        ],
+        "functions": [
+          "access",
+          "make_room",
+          "reserve"
+        ]
+      },
+      "workflow_ids": [
+        "read"
+      ]
+    },
+    {
+      "id": "read-lru-3",
+      "task_type": "功能优化",
+      "capability_family": "共享读入缓存准入",
+      "subject": "resident",
+      "state": "现有行为 · 共享读入缓存准入",
+      "invariant": "读命中更新替换顺序，缺失可令另一脏块落稳",
+      "observable": "lookup 后 scout 使 spare 落稳",
+      "primary_mechanism": "ranking_reorder",
+      "source_anchors": [
+        "persistscope/cache.py",
+        "persistscope/destage.py",
+        "persistscope/device.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "persistscope/cache.py",
+          "persistscope/destage.py",
+          "persistscope/device.py"
+        ],
+        "functions": [
+          "access",
+          "make_room",
+          "reserve"
+        ]
+      },
+      "workflow_ids": [
+        "read"
+      ]
+    },
+    {
+      "id": "read-lru-4",
+      "task_type": "质量保障",
+      "capability_family": "共享读入缓存准入",
+      "subject": "resident",
+      "state": "复核不变量 · 共享读入缓存准入",
+      "invariant": "读命中更新替换顺序，缺失可令另一脏块落稳",
+      "observable": "lookup 后 scout 使 spare 落稳",
+      "primary_mechanism": "ranking_reorder",
+      "source_anchors": [
+        "persistscope/cache.py",
+        "persistscope/destage.py",
+        "persistscope/device.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "persistscope/cache.py",
+          "persistscope/destage.py",
+          "persistscope/device.py"
+        ],
+        "functions": [
+          "access",
+          "make_room",
+          "reserve"
+        ]
+      },
+      "workflow_ids": [
+        "read"
+      ]
+    },
+    {
+      "id": "read-lru-5",
+      "task_type": "技术讨论",
+      "capability_family": "共享读入缓存准入",
+      "subject": "resident",
+      "state": "设计事实 · 共享读入缓存准入",
+      "invariant": "读命中更新替换顺序，缺失可令另一脏块落稳",
+      "observable": "lookup 后 scout 使 spare 落稳",
+      "primary_mechanism": "ranking_reorder",
+      "source_anchors": [
+        "persistscope/cache.py",
+        "persistscope/destage.py",
+        "persistscope/device.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "persistscope/cache.py",
+          "persistscope/destage.py",
+          "persistscope/device.py"
+        ],
+        "functions": [
+          "access",
+          "make_room",
+          "reserve"
+        ]
+      },
+      "workflow_ids": [
+        "read"
+      ]
+    },
+    {
+      "id": "volatile-ack-1",
+      "task_type": "功能开发",
+      "capability_family": "版本化确认事件",
+      "subject": "write-version",
+      "state": "扩展入口 · 版本化确认事件",
+      "invariant": "确认版本和落稳版本允许分离，身份与字节独立",
+      "observable": "在同一帧观察新主机值和旧介质值",
+      "primary_mechanism": "versioning_audit",
+      "source_anchors": [
+        "persistscope/device.py",
+        "persistscope/cache.py",
+        "persistscope/projection.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "persistscope/device.py",
+          "persistscope/cache.py",
+          "persistscope/projection.py"
+        ],
+        "functions": [
+          "write",
+          "insert",
+          "snapshot"
+        ]
+      },
+      "extension_seam_id": "volatile-ack"
+    },
+    {
+      "id": "volatile-ack-2",
+      "task_type": "代码重构",
+      "capability_family": "版本化确认事件",
+      "subject": "write-version",
+      "state": "职责边界 · 版本化确认事件",
+      "invariant": "确认版本和落稳版本允许分离，身份与字节独立",
+      "observable": "在同一帧观察新主机值和旧介质值",
+      "primary_mechanism": "versioning_audit",
+      "source_anchors": [
+        "persistscope/device.py",
+        "persistscope/cache.py",
+        "persistscope/projection.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "persistscope/device.py",
+          "persistscope/cache.py",
+          "persistscope/projection.py"
+        ],
+        "functions": [
+          "write",
+          "insert",
+          "snapshot"
+        ]
+      },
+      "workflow_ids": [
+        "write"
+      ]
+    },
+    {
+      "id": "volatile-ack-3",
+      "task_type": "功能优化",
+      "capability_family": "版本化确认事件",
+      "subject": "write-version",
+      "state": "现有行为 · 版本化确认事件",
+      "invariant": "确认版本和落稳版本允许分离，身份与字节独立",
+      "observable": "在同一帧观察新主机值和旧介质值",
+      "primary_mechanism": "versioning_audit",
+      "source_anchors": [
+        "persistscope/device.py",
+        "persistscope/cache.py",
+        "persistscope/projection.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "persistscope/device.py",
+          "persistscope/cache.py",
+          "persistscope/projection.py"
+        ],
+        "functions": [
+          "write",
+          "insert",
+          "snapshot"
+        ]
+      },
+      "workflow_ids": [
+        "write"
+      ]
+    },
+    {
+      "id": "volatile-ack-4",
+      "task_type": "质量保障",
+      "capability_family": "版本化确认事件",
+      "subject": "write-version",
+      "state": "复核不变量 · 版本化确认事件",
+      "invariant": "确认版本和落稳版本允许分离，身份与字节独立",
+      "observable": "在同一帧观察新主机值和旧介质值",
+      "primary_mechanism": "versioning_audit",
+      "source_anchors": [
+        "persistscope/device.py",
+        "persistscope/cache.py",
+        "persistscope/projection.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "persistscope/device.py",
+          "persistscope/cache.py",
+          "persistscope/projection.py"
+        ],
+        "functions": [
+          "write",
+          "insert",
+          "snapshot"
+        ]
+      },
+      "workflow_ids": [
+        "write"
+      ]
+    },
+    {
+      "id": "volatile-ack-5",
+      "task_type": "技术讨论",
+      "capability_family": "版本化确认事件",
+      "subject": "write-version",
+      "state": "设计事实 · 版本化确认事件",
+      "invariant": "确认版本和落稳版本允许分离，身份与字节独立",
+      "observable": "在同一帧观察新主机值和旧介质值",
+      "primary_mechanism": "versioning_audit",
+      "source_anchors": [
+        "persistscope/device.py",
+        "persistscope/cache.py",
+        "persistscope/projection.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "persistscope/device.py",
+          "persistscope/cache.py",
+          "persistscope/projection.py"
+        ],
+        "functions": [
+          "write",
+          "insert",
+          "snapshot"
+        ]
+      },
+      "workflow_ids": [
+        "write"
+      ]
+    },
+    {
+      "id": "through-ack-1",
+      "task_type": "功能开发",
+      "capability_family": "立即落稳路径",
+      "subject": "write-version",
+      "state": "扩展入口 · 立即落稳路径",
+      "invariant": "直写路径在确认前目标已落在介质，已有缓存同步",
+      "observable": "没有脏残留，命令记录 through 原因",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "persistscope/device.py",
+        "persistscope/medium.py",
+        "persistscope/destage.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "persistscope/device.py",
+          "persistscope/medium.py",
+          "persistscope/destage.py"
+        ],
+        "functions": [
+          "write",
+          "persist",
+          "commit"
+        ]
+      },
+      "extension_seam_id": "through-ack"
+    },
+    {
+      "id": "through-ack-2",
+      "task_type": "代码重构",
+      "capability_family": "立即落稳路径",
+      "subject": "write-version",
+      "state": "职责边界 · 立即落稳路径",
+      "invariant": "直写路径在确认前目标已落在介质，已有缓存同步",
+      "observable": "没有脏残留，命令记录 through 原因",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "persistscope/device.py",
+        "persistscope/medium.py",
+        "persistscope/destage.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "persistscope/device.py",
+          "persistscope/medium.py",
+          "persistscope/destage.py"
+        ],
+        "functions": [
+          "write",
+          "persist",
+          "commit"
+        ]
+      },
+      "workflow_ids": [
+        "write"
+      ]
+    },
+    {
+      "id": "through-ack-3",
+      "task_type": "功能优化",
+      "capability_family": "立即落稳路径",
+      "subject": "write-version",
+      "state": "现有行为 · 立即落稳路径",
+      "invariant": "直写路径在确认前目标已落在介质，已有缓存同步",
+      "observable": "没有脏残留，命令记录 through 原因",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "persistscope/device.py",
+        "persistscope/medium.py",
+        "persistscope/destage.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "persistscope/device.py",
+          "persistscope/medium.py",
+          "persistscope/destage.py"
+        ],
+        "functions": [
+          "write",
+          "persist",
+          "commit"
+        ]
+      },
+      "workflow_ids": [
+        "write"
+      ]
+    },
+    {
+      "id": "through-ack-4",
+      "task_type": "质量保障",
+      "capability_family": "立即落稳路径",
+      "subject": "write-version",
+      "state": "复核不变量 · 立即落稳路径",
+      "invariant": "直写路径在确认前目标已落在介质，已有缓存同步",
+      "observable": "没有脏残留，命令记录 through 原因",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "persistscope/device.py",
+        "persistscope/medium.py",
+        "persistscope/destage.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "persistscope/device.py",
+          "persistscope/medium.py",
+          "persistscope/destage.py"
+        ],
+        "functions": [
+          "write",
+          "persist",
+          "commit"
+        ]
+      },
+      "workflow_ids": [
+        "write"
+      ]
+    },
+    {
+      "id": "through-ack-5",
+      "task_type": "技术讨论",
+      "capability_family": "立即落稳路径",
+      "subject": "write-version",
+      "state": "设计事实 · 立即落稳路径",
+      "invariant": "直写路径在确认前目标已落在介质，已有缓存同步",
+      "observable": "没有脏残留，命令记录 through 原因",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "persistscope/device.py",
+        "persistscope/medium.py",
+        "persistscope/destage.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "persistscope/device.py",
+          "persistscope/medium.py",
+          "persistscope/destage.py"
+        ],
+        "functions": [
+          "write",
+          "persist",
+          "commit"
+        ]
+      },
+      "workflow_ids": [
+        "write"
+      ]
+    },
+    {
+      "id": "budget-order-1",
+      "task_type": "功能开发",
+      "capability_family": "受限回写挑选",
+      "subject": "destage",
+      "state": "扩展入口 · 受限回写挑选",
+      "invariant": "预算按当前脏版本写序返回，写回只改变被选择块",
+      "observable": "budget 落稳 paint，label 仍脏",
+      "primary_mechanism": "time_semantics",
+      "source_anchors": [
+        "persistscope/cache.py",
+        "persistscope/destage.py",
+        "persistscope/replay.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "persistscope/cache.py",
+          "persistscope/destage.py",
+          "persistscope/replay.py"
+        ],
+        "functions": [
+          "dirty",
+          "drain",
+          "replay"
+        ]
+      },
+      "extension_seam_id": "budget-order"
+    },
+    {
+      "id": "budget-order-2",
+      "task_type": "代码重构",
+      "capability_family": "受限回写挑选",
+      "subject": "destage",
+      "state": "职责边界 · 受限回写挑选",
+      "invariant": "预算按当前脏版本写序返回，写回只改变被选择块",
+      "observable": "budget 落稳 paint，label 仍脏",
+      "primary_mechanism": "time_semantics",
+      "source_anchors": [
+        "persistscope/cache.py",
+        "persistscope/destage.py",
+        "persistscope/replay.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "persistscope/cache.py",
+          "persistscope/destage.py",
+          "persistscope/replay.py"
+        ],
+        "functions": [
+          "dirty",
+          "drain",
+          "replay"
+        ]
+      },
+      "workflow_ids": [
+        "drain"
+      ]
+    },
+    {
+      "id": "budget-order-3",
+      "task_type": "功能优化",
+      "capability_family": "受限回写挑选",
+      "subject": "destage",
+      "state": "现有行为 · 受限回写挑选",
+      "invariant": "预算按当前脏版本写序返回，写回只改变被选择块",
+      "observable": "budget 落稳 paint，label 仍脏",
+      "primary_mechanism": "time_semantics",
+      "source_anchors": [
+        "persistscope/cache.py",
+        "persistscope/destage.py",
+        "persistscope/replay.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "persistscope/cache.py",
+          "persistscope/destage.py",
+          "persistscope/replay.py"
+        ],
+        "functions": [
+          "dirty",
+          "drain",
+          "replay"
+        ]
+      },
+      "workflow_ids": [
+        "drain"
+      ]
+    },
+    {
+      "id": "budget-order-4",
+      "task_type": "质量保障",
+      "capability_family": "受限回写挑选",
+      "subject": "destage",
+      "state": "复核不变量 · 受限回写挑选",
+      "invariant": "预算按当前脏版本写序返回，写回只改变被选择块",
+      "observable": "budget 落稳 paint，label 仍脏",
+      "primary_mechanism": "time_semantics",
+      "source_anchors": [
+        "persistscope/cache.py",
+        "persistscope/destage.py",
+        "persistscope/replay.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "persistscope/cache.py",
+          "persistscope/destage.py",
+          "persistscope/replay.py"
+        ],
+        "functions": [
+          "dirty",
+          "drain",
+          "replay"
+        ]
+      },
+      "workflow_ids": [
+        "drain"
+      ]
+    },
+    {
+      "id": "budget-order-5",
+      "task_type": "技术讨论",
+      "capability_family": "受限回写挑选",
+      "subject": "destage",
+      "state": "设计事实 · 受限回写挑选",
+      "invariant": "预算按当前脏版本写序返回，写回只改变被选择块",
+      "observable": "budget 落稳 paint，label 仍脏",
+      "primary_mechanism": "time_semantics",
+      "source_anchors": [
+        "persistscope/cache.py",
+        "persistscope/destage.py",
+        "persistscope/replay.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "persistscope/cache.py",
+          "persistscope/destage.py",
+          "persistscope/replay.py"
+        ],
+        "functions": [
+          "dirty",
+          "drain",
+          "replay"
+        ]
+      },
+      "workflow_ids": [
+        "drain"
+      ]
+    },
+    {
+      "id": "flush-scope-1",
+      "task_type": "功能开发",
+      "capability_family": "同步清单",
+      "subject": "destage",
+      "state": "扩展入口 · 同步清单",
+      "invariant": "同步返回后缓存没有待回写内容，仍驻留的内容为干净",
+      "observable": "seal 后 power-b 的遗失为空",
+      "primary_mechanism": "batch_transaction",
+      "source_anchors": [
+        "persistscope/commands.py",
+        "persistscope/device.py",
+        "persistscope/destage.py",
+        "persistscope/cache.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "persistscope/commands.py",
+          "persistscope/device.py",
+          "persistscope/destage.py",
+          "persistscope/cache.py"
+        ],
+        "functions": [
+          "execute",
+          "drain",
+          "clean"
+        ]
+      },
+      "extension_seam_id": "flush-scope"
+    },
+    {
+      "id": "flush-scope-2",
+      "task_type": "代码重构",
+      "capability_family": "同步清单",
+      "subject": "destage",
+      "state": "职责边界 · 同步清单",
+      "invariant": "同步返回后缓存没有待回写内容，仍驻留的内容为干净",
+      "observable": "seal 后 power-b 的遗失为空",
+      "primary_mechanism": "batch_transaction",
+      "source_anchors": [
+        "persistscope/commands.py",
+        "persistscope/device.py",
+        "persistscope/destage.py",
+        "persistscope/cache.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "persistscope/commands.py",
+          "persistscope/device.py",
+          "persistscope/destage.py",
+          "persistscope/cache.py"
+        ],
+        "functions": [
+          "execute",
+          "drain",
+          "clean"
+        ]
+      },
+      "workflow_ids": [
+        "flush"
+      ]
+    },
+    {
+      "id": "flush-scope-3",
+      "task_type": "功能优化",
+      "capability_family": "同步清单",
+      "subject": "destage",
+      "state": "现有行为 · 同步清单",
+      "invariant": "同步返回后缓存没有待回写内容，仍驻留的内容为干净",
+      "observable": "seal 后 power-b 的遗失为空",
+      "primary_mechanism": "batch_transaction",
+      "source_anchors": [
+        "persistscope/commands.py",
+        "persistscope/device.py",
+        "persistscope/destage.py",
+        "persistscope/cache.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "persistscope/commands.py",
+          "persistscope/device.py",
+          "persistscope/destage.py",
+          "persistscope/cache.py"
+        ],
+        "functions": [
+          "execute",
+          "drain",
+          "clean"
+        ]
+      },
+      "workflow_ids": [
+        "flush"
+      ]
+    },
+    {
+      "id": "flush-scope-4",
+      "task_type": "质量保障",
+      "capability_family": "同步清单",
+      "subject": "destage",
+      "state": "复核不变量 · 同步清单",
+      "invariant": "同步返回后缓存没有待回写内容，仍驻留的内容为干净",
+      "observable": "seal 后 power-b 的遗失为空",
+      "primary_mechanism": "batch_transaction",
+      "source_anchors": [
+        "persistscope/commands.py",
+        "persistscope/device.py",
+        "persistscope/destage.py",
+        "persistscope/cache.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "persistscope/commands.py",
+          "persistscope/device.py",
+          "persistscope/destage.py",
+          "persistscope/cache.py"
+        ],
+        "functions": [
+          "execute",
+          "drain",
+          "clean"
+        ]
+      },
+      "workflow_ids": [
+        "flush"
+      ]
+    },
+    {
+      "id": "flush-scope-5",
+      "task_type": "技术讨论",
+      "capability_family": "同步清单",
+      "subject": "destage",
+      "state": "设计事实 · 同步清单",
+      "invariant": "同步返回后缓存没有待回写内容，仍驻留的内容为干净",
+      "observable": "seal 后 power-b 的遗失为空",
+      "primary_mechanism": "batch_transaction",
+      "source_anchors": [
+        "persistscope/commands.py",
+        "persistscope/device.py",
+        "persistscope/destage.py",
+        "persistscope/cache.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "persistscope/commands.py",
+          "persistscope/device.py",
+          "persistscope/destage.py",
+          "persistscope/cache.py"
+        ],
+        "functions": [
+          "execute",
+          "drain",
+          "clean"
+        ]
+      },
+      "workflow_ids": [
+        "flush"
+      ]
+    },
+    {
+      "id": "force-coherence-1",
+      "task_type": "功能开发",
+      "capability_family": "目标强制写边界",
+      "subject": "resident",
+      "state": "扩展入口 · 目标强制写边界",
+      "invariant": "强制写刷新同址驻留，缺席则绕开准入",
+      "observable": "强制不同块后先前脏块仍在；同址命中返回强制版本",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "persistscope/device.py",
+        "persistscope/cache.py",
+        "persistscope/medium.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "persistscope/device.py",
+          "persistscope/cache.py",
+          "persistscope/medium.py"
+        ],
+        "functions": [
+          "peek",
+          "insert",
+          "write"
+        ]
+      },
+      "extension_seam_id": "force-coherence"
+    },
+    {
+      "id": "force-coherence-2",
+      "task_type": "代码重构",
+      "capability_family": "目标强制写边界",
+      "subject": "resident",
+      "state": "职责边界 · 目标强制写边界",
+      "invariant": "强制写刷新同址驻留，缺席则绕开准入",
+      "observable": "强制不同块后先前脏块仍在；同址命中返回强制版本",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "persistscope/device.py",
+        "persistscope/cache.py",
+        "persistscope/medium.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "persistscope/device.py",
+          "persistscope/cache.py",
+          "persistscope/medium.py"
+        ],
+        "functions": [
+          "peek",
+          "insert",
+          "write"
+        ]
+      },
+      "workflow_ids": [
+        "fua"
+      ]
+    },
+    {
+      "id": "force-coherence-3",
+      "task_type": "功能优化",
+      "capability_family": "目标强制写边界",
+      "subject": "resident",
+      "state": "现有行为 · 目标强制写边界",
+      "invariant": "强制写刷新同址驻留，缺席则绕开准入",
+      "observable": "强制不同块后先前脏块仍在；同址命中返回强制版本",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "persistscope/device.py",
+        "persistscope/cache.py",
+        "persistscope/medium.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "persistscope/device.py",
+          "persistscope/cache.py",
+          "persistscope/medium.py"
+        ],
+        "functions": [
+          "peek",
+          "insert",
+          "write"
+        ]
+      },
+      "workflow_ids": [
+        "fua"
+      ]
+    },
+    {
+      "id": "force-coherence-4",
+      "task_type": "质量保障",
+      "capability_family": "目标强制写边界",
+      "subject": "resident",
+      "state": "复核不变量 · 目标强制写边界",
+      "invariant": "强制写刷新同址驻留，缺席则绕开准入",
+      "observable": "强制不同块后先前脏块仍在；同址命中返回强制版本",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "persistscope/device.py",
+        "persistscope/cache.py",
+        "persistscope/medium.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "persistscope/device.py",
+          "persistscope/cache.py",
+          "persistscope/medium.py"
+        ],
+        "functions": [
+          "peek",
+          "insert",
+          "write"
+        ]
+      },
+      "workflow_ids": [
+        "fua"
+      ]
+    },
+    {
+      "id": "force-coherence-5",
+      "task_type": "技术讨论",
+      "capability_family": "目标强制写边界",
+      "subject": "resident",
+      "state": "设计事实 · 目标强制写边界",
+      "invariant": "强制写刷新同址驻留，缺席则绕开准入",
+      "observable": "强制不同块后先前脏块仍在；同址命中返回强制版本",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "persistscope/device.py",
+        "persistscope/cache.py",
+        "persistscope/medium.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "persistscope/device.py",
+          "persistscope/cache.py",
+          "persistscope/medium.py"
+        ],
+        "functions": [
+          "peek",
+          "insert",
+          "write"
+        ]
+      },
+      "workflow_ids": [
+        "fua"
+      ]
+    },
+    {
+      "id": "power-clear-1",
+      "task_type": "功能开发",
+      "capability_family": "上电代次和重开",
+      "subject": "epoch",
+      "state": "扩展入口 · 上电代次和重开",
+      "invariant": "重开清空所有缓存，只保留稳定介质",
+      "observable": "两个掉电切点后按业务请求再次读到稳定值",
+      "primary_mechanism": "recovery_rollback",
+      "source_anchors": [
+        "persistscope/recovery.py",
+        "persistscope/medium.py",
+        "persistscope/device.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "persistscope/recovery.py",
+          "persistscope/medium.py",
+          "persistscope/device.py"
+        ],
+        "functions": [
+          "power_cut",
+          "execute",
+          "clear"
+        ]
+      },
+      "extension_seam_id": "power-clear"
+    },
+    {
+      "id": "power-clear-2",
+      "task_type": "代码重构",
+      "capability_family": "上电代次和重开",
+      "subject": "epoch",
+      "state": "职责边界 · 上电代次和重开",
+      "invariant": "重开清空所有缓存，只保留稳定介质",
+      "observable": "两个掉电切点后按业务请求再次读到稳定值",
+      "primary_mechanism": "recovery_rollback",
+      "source_anchors": [
+        "persistscope/recovery.py",
+        "persistscope/medium.py",
+        "persistscope/device.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "persistscope/recovery.py",
+          "persistscope/medium.py",
+          "persistscope/device.py"
+        ],
+        "functions": [
+          "power_cut",
+          "execute",
+          "clear"
+        ]
+      },
+      "workflow_ids": [
+        "cut"
+      ]
+    },
+    {
+      "id": "power-clear-3",
+      "task_type": "功能优化",
+      "capability_family": "上电代次和重开",
+      "subject": "epoch",
+      "state": "现有行为 · 上电代次和重开",
+      "invariant": "重开清空所有缓存，只保留稳定介质",
+      "observable": "两个掉电切点后按业务请求再次读到稳定值",
+      "primary_mechanism": "recovery_rollback",
+      "source_anchors": [
+        "persistscope/recovery.py",
+        "persistscope/medium.py",
+        "persistscope/device.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "persistscope/recovery.py",
+          "persistscope/medium.py",
+          "persistscope/device.py"
+        ],
+        "functions": [
+          "power_cut",
+          "execute",
+          "clear"
+        ]
+      },
+      "workflow_ids": [
+        "cut"
+      ]
+    },
+    {
+      "id": "power-clear-4",
+      "task_type": "质量保障",
+      "capability_family": "上电代次和重开",
+      "subject": "epoch",
+      "state": "复核不变量 · 上电代次和重开",
+      "invariant": "重开清空所有缓存，只保留稳定介质",
+      "observable": "两个掉电切点后按业务请求再次读到稳定值",
+      "primary_mechanism": "recovery_rollback",
+      "source_anchors": [
+        "persistscope/recovery.py",
+        "persistscope/medium.py",
+        "persistscope/device.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "persistscope/recovery.py",
+          "persistscope/medium.py",
+          "persistscope/device.py"
+        ],
+        "functions": [
+          "power_cut",
+          "execute",
+          "clear"
+        ]
+      },
+      "workflow_ids": [
+        "cut"
+      ]
+    },
+    {
+      "id": "power-clear-5",
+      "task_type": "技术讨论",
+      "capability_family": "上电代次和重开",
+      "subject": "epoch",
+      "state": "设计事实 · 上电代次和重开",
+      "invariant": "重开清空所有缓存，只保留稳定介质",
+      "observable": "两个掉电切点后按业务请求再次读到稳定值",
+      "primary_mechanism": "recovery_rollback",
+      "source_anchors": [
+        "persistscope/recovery.py",
+        "persistscope/medium.py",
+        "persistscope/device.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "persistscope/recovery.py",
+          "persistscope/medium.py",
+          "persistscope/device.py"
+        ],
+        "functions": [
+          "power_cut",
+          "execute",
+          "clear"
+        ]
+      },
+      "workflow_ids": [
+        "cut"
+      ]
+    },
+    {
+      "id": "lost-identity-1",
+      "task_type": "功能开发",
+      "capability_family": "遗失事实与旧值",
+      "subject": "loss",
+      "state": "扩展入口 · 遗失事实与旧值",
+      "invariant": "每个尚脏地址只报告最新确认与恢复介质两个身份",
+      "observable": "同字节复写时仅第二个 ID 在掉电遗失条目中",
+      "primary_mechanism": "lineage",
+      "source_anchors": [
+        "persistscope/recovery.py",
+        "persistscope/projection.py",
+        "persistscope/medium.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "persistscope/recovery.py",
+          "persistscope/projection.py",
+          "persistscope/medium.py"
+        ],
+        "functions": [
+          "power_cut",
+          "snapshot",
+          "read"
+        ]
+      },
+      "extension_seam_id": "lost-identity"
+    },
+    {
+      "id": "lost-identity-2",
+      "task_type": "代码重构",
+      "capability_family": "遗失事实与旧值",
+      "subject": "loss",
+      "state": "职责边界 · 遗失事实与旧值",
+      "invariant": "每个尚脏地址只报告最新确认与恢复介质两个身份",
+      "observable": "同字节复写时仅第二个 ID 在掉电遗失条目中",
+      "primary_mechanism": "lineage",
+      "source_anchors": [
+        "persistscope/recovery.py",
+        "persistscope/projection.py",
+        "persistscope/medium.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "persistscope/recovery.py",
+          "persistscope/projection.py",
+          "persistscope/medium.py"
+        ],
+        "functions": [
+          "power_cut",
+          "snapshot",
+          "read"
+        ]
+      },
+      "workflow_ids": [
+        "cut"
+      ]
+    },
+    {
+      "id": "lost-identity-3",
+      "task_type": "功能优化",
+      "capability_family": "遗失事实与旧值",
+      "subject": "loss",
+      "state": "现有行为 · 遗失事实与旧值",
+      "invariant": "每个尚脏地址只报告最新确认与恢复介质两个身份",
+      "observable": "同字节复写时仅第二个 ID 在掉电遗失条目中",
+      "primary_mechanism": "lineage",
+      "source_anchors": [
+        "persistscope/recovery.py",
+        "persistscope/projection.py",
+        "persistscope/medium.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "persistscope/recovery.py",
+          "persistscope/projection.py",
+          "persistscope/medium.py"
+        ],
+        "functions": [
+          "power_cut",
+          "snapshot",
+          "read"
+        ]
+      },
+      "workflow_ids": [
+        "cut"
+      ]
+    },
+    {
+      "id": "lost-identity-4",
+      "task_type": "质量保障",
+      "capability_family": "遗失事实与旧值",
+      "subject": "loss",
+      "state": "复核不变量 · 遗失事实与旧值",
+      "invariant": "每个尚脏地址只报告最新确认与恢复介质两个身份",
+      "observable": "同字节复写时仅第二个 ID 在掉电遗失条目中",
+      "primary_mechanism": "lineage",
+      "source_anchors": [
+        "persistscope/recovery.py",
+        "persistscope/projection.py",
+        "persistscope/medium.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "persistscope/recovery.py",
+          "persistscope/projection.py",
+          "persistscope/medium.py"
+        ],
+        "functions": [
+          "power_cut",
+          "snapshot",
+          "read"
+        ]
+      },
+      "workflow_ids": [
+        "cut"
+      ]
+    },
+    {
+      "id": "lost-identity-5",
+      "task_type": "技术讨论",
+      "capability_family": "遗失事实与旧值",
+      "subject": "loss",
+      "state": "设计事实 · 遗失事实与旧值",
+      "invariant": "每个尚脏地址只报告最新确认与恢复介质两个身份",
+      "observable": "同字节复写时仅第二个 ID 在掉电遗失条目中",
+      "primary_mechanism": "lineage",
+      "source_anchors": [
+        "persistscope/recovery.py",
+        "persistscope/projection.py",
+        "persistscope/medium.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "persistscope/recovery.py",
+          "persistscope/projection.py",
+          "persistscope/medium.py"
+        ],
+        "functions": [
+          "power_cut",
+          "snapshot",
+          "read"
+        ]
+      },
+      "workflow_ids": [
+        "cut"
+      ]
+    },
+    {
+      "id": "historical-frame-1",
+      "task_type": "功能开发",
+      "capability_family": "逐事件证据截面",
+      "subject": "frame",
+      "state": "扩展入口 · 逐事件证据截面",
+      "invariant": "每一已生成帧在继续运行后保持原读值",
+      "observable": "lookup 和 power-a 对同一块给出不同身份",
+      "primary_mechanism": "snapshot_consistency",
+      "source_anchors": [
+        "persistscope/effects.py",
+        "persistscope/projection.py",
+        "persistscope/replay.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "persistscope/effects.py",
+          "persistscope/projection.py",
+          "persistscope/replay.py"
+        ],
+        "functions": [
+          "document",
+          "snapshot",
+          "replay"
+        ]
+      },
+      "extension_seam_id": "historical-frame"
+    },
+    {
+      "id": "historical-frame-2",
+      "task_type": "代码重构",
+      "capability_family": "逐事件证据截面",
+      "subject": "frame",
+      "state": "职责边界 · 逐事件证据截面",
+      "invariant": "每一已生成帧在继续运行后保持原读值",
+      "observable": "lookup 和 power-a 对同一块给出不同身份",
+      "primary_mechanism": "snapshot_consistency",
+      "source_anchors": [
+        "persistscope/effects.py",
+        "persistscope/projection.py",
+        "persistscope/replay.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "persistscope/effects.py",
+          "persistscope/projection.py",
+          "persistscope/replay.py"
+        ],
+        "functions": [
+          "document",
+          "snapshot",
+          "replay"
+        ]
+      },
+      "workflow_ids": [
+        "inspect"
+      ]
+    },
+    {
+      "id": "historical-frame-3",
+      "task_type": "功能优化",
+      "capability_family": "逐事件证据截面",
+      "subject": "frame",
+      "state": "现有行为 · 逐事件证据截面",
+      "invariant": "每一已生成帧在继续运行后保持原读值",
+      "observable": "lookup 和 power-a 对同一块给出不同身份",
+      "primary_mechanism": "snapshot_consistency",
+      "source_anchors": [
+        "persistscope/effects.py",
+        "persistscope/projection.py",
+        "persistscope/replay.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "persistscope/effects.py",
+          "persistscope/projection.py",
+          "persistscope/replay.py"
+        ],
+        "functions": [
+          "document",
+          "snapshot",
+          "replay"
+        ]
+      },
+      "workflow_ids": [
+        "inspect"
+      ]
+    },
+    {
+      "id": "historical-frame-4",
+      "task_type": "质量保障",
+      "capability_family": "逐事件证据截面",
+      "subject": "frame",
+      "state": "复核不变量 · 逐事件证据截面",
+      "invariant": "每一已生成帧在继续运行后保持原读值",
+      "observable": "lookup 和 power-a 对同一块给出不同身份",
+      "primary_mechanism": "snapshot_consistency",
+      "source_anchors": [
+        "persistscope/effects.py",
+        "persistscope/projection.py",
+        "persistscope/replay.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "persistscope/effects.py",
+          "persistscope/projection.py",
+          "persistscope/replay.py"
+        ],
+        "functions": [
+          "document",
+          "snapshot",
+          "replay"
+        ]
+      },
+      "workflow_ids": [
+        "inspect"
+      ]
+    },
+    {
+      "id": "historical-frame-5",
+      "task_type": "技术讨论",
+      "capability_family": "逐事件证据截面",
+      "subject": "frame",
+      "state": "设计事实 · 逐事件证据截面",
+      "invariant": "每一已生成帧在继续运行后保持原读值",
+      "observable": "lookup 和 power-a 对同一块给出不同身份",
+      "primary_mechanism": "snapshot_consistency",
+      "source_anchors": [
+        "persistscope/effects.py",
+        "persistscope/projection.py",
+        "persistscope/replay.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "persistscope/effects.py",
+          "persistscope/projection.py",
+          "persistscope/replay.py"
+        ],
+        "functions": [
+          "document",
+          "snapshot",
+          "replay"
+        ]
+      },
+      "workflow_ids": [
+        "inspect"
+      ]
+    },
+    {
+      "id": "aligned-delta-1",
+      "task_type": "功能开发",
+      "capability_family": "双运行的逐请求对齐",
+      "subject": "comparison",
+      "state": "扩展入口 · 双运行的逐请求对齐",
+      "invariant": "输入相同的两个运行按同一命令对齐，分别报告其指标",
+      "observable": "power-a 同时出现可见版本与遗失证据差异",
+      "primary_mechanism": "snapshot_consistency",
+      "source_anchors": [
+        "persistscope/comparison.py",
+        "persistscope/replay.py",
+        "persistscope/metrics.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "persistscope/comparison.py",
+          "persistscope/replay.py",
+          "persistscope/metrics.py"
+        ],
+        "functions": [
+          "compare",
+          "replay",
+          "summarize"
+        ]
+      },
+      "extension_seam_id": "aligned-delta"
+    },
+    {
+      "id": "aligned-delta-2",
+      "task_type": "代码重构",
+      "capability_family": "双运行的逐请求对齐",
+      "subject": "comparison",
+      "state": "职责边界 · 双运行的逐请求对齐",
+      "invariant": "输入相同的两个运行按同一命令对齐，分别报告其指标",
+      "observable": "power-a 同时出现可见版本与遗失证据差异",
+      "primary_mechanism": "snapshot_consistency",
+      "source_anchors": [
+        "persistscope/comparison.py",
+        "persistscope/replay.py",
+        "persistscope/metrics.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "persistscope/comparison.py",
+          "persistscope/replay.py",
+          "persistscope/metrics.py"
+        ],
+        "functions": [
+          "compare",
+          "replay",
+          "summarize"
+        ]
+      },
+      "workflow_ids": [
+        "compare"
+      ]
+    },
+    {
+      "id": "aligned-delta-3",
+      "task_type": "功能优化",
+      "capability_family": "双运行的逐请求对齐",
+      "subject": "comparison",
+      "state": "现有行为 · 双运行的逐请求对齐",
+      "invariant": "输入相同的两个运行按同一命令对齐，分别报告其指标",
+      "observable": "power-a 同时出现可见版本与遗失证据差异",
+      "primary_mechanism": "snapshot_consistency",
+      "source_anchors": [
+        "persistscope/comparison.py",
+        "persistscope/replay.py",
+        "persistscope/metrics.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "persistscope/comparison.py",
+          "persistscope/replay.py",
+          "persistscope/metrics.py"
+        ],
+        "functions": [
+          "compare",
+          "replay",
+          "summarize"
+        ]
+      },
+      "workflow_ids": [
+        "compare"
+      ]
+    },
+    {
+      "id": "aligned-delta-4",
+      "task_type": "质量保障",
+      "capability_family": "双运行的逐请求对齐",
+      "subject": "comparison",
+      "state": "复核不变量 · 双运行的逐请求对齐",
+      "invariant": "输入相同的两个运行按同一命令对齐，分别报告其指标",
+      "observable": "power-a 同时出现可见版本与遗失证据差异",
+      "primary_mechanism": "snapshot_consistency",
+      "source_anchors": [
+        "persistscope/comparison.py",
+        "persistscope/replay.py",
+        "persistscope/metrics.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "persistscope/comparison.py",
+          "persistscope/replay.py",
+          "persistscope/metrics.py"
+        ],
+        "functions": [
+          "compare",
+          "replay",
+          "summarize"
+        ]
+      },
+      "workflow_ids": [
+        "compare"
+      ]
+    },
+    {
+      "id": "aligned-delta-5",
+      "task_type": "技术讨论",
+      "capability_family": "双运行的逐请求对齐",
+      "subject": "comparison",
+      "state": "设计事实 · 双运行的逐请求对齐",
+      "invariant": "输入相同的两个运行按同一命令对齐，分别报告其指标",
+      "observable": "power-a 同时出现可见版本与遗失证据差异",
+      "primary_mechanism": "snapshot_consistency",
+      "source_anchors": [
+        "persistscope/comparison.py",
+        "persistscope/replay.py",
+        "persistscope/metrics.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "persistscope/comparison.py",
+          "persistscope/replay.py",
+          "persistscope/metrics.py"
+        ],
+        "functions": [
+          "compare",
+          "replay",
+          "summarize"
+        ]
+      },
+      "workflow_ids": [
+        "compare"
+      ]
+    },
+    {
+      "id": "export-binding-1",
+      "task_type": "功能开发",
+      "capability_family": "可复算交接件",
+      "subject": "handoff",
+      "state": "扩展入口 · 可复算交接件",
+      "invariant": "摘要与复演参数、模型版本、规范录制共同绑定",
+      "observable": "相同输入跨服务计算同一事件结果",
+      "primary_mechanism": "export_freeze",
+      "source_anchors": [
+        "persistscope/handoff.py",
+        "persistscope/canonical.py",
+        "persistscope/replay.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "persistscope/handoff.py",
+          "persistscope/canonical.py",
+          "persistscope/replay.py"
+        ],
+        "functions": [
+          "export_recording",
+          "fingerprint",
+          "replay"
+        ]
+      },
+      "extension_seam_id": "export-binding"
+    },
+    {
+      "id": "export-binding-2",
+      "task_type": "代码重构",
+      "capability_family": "可复算交接件",
+      "subject": "handoff",
+      "state": "职责边界 · 可复算交接件",
+      "invariant": "摘要与复演参数、模型版本、规范录制共同绑定",
+      "observable": "相同输入跨服务计算同一事件结果",
+      "primary_mechanism": "export_freeze",
+      "source_anchors": [
+        "persistscope/handoff.py",
+        "persistscope/canonical.py",
+        "persistscope/replay.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "persistscope/handoff.py",
+          "persistscope/canonical.py",
+          "persistscope/replay.py"
+        ],
+        "functions": [
+          "export_recording",
+          "fingerprint",
+          "replay"
+        ]
+      },
+      "workflow_ids": [
+        "handoff"
+      ]
+    },
+    {
+      "id": "export-binding-3",
+      "task_type": "功能优化",
+      "capability_family": "可复算交接件",
+      "subject": "handoff",
+      "state": "现有行为 · 可复算交接件",
+      "invariant": "摘要与复演参数、模型版本、规范录制共同绑定",
+      "observable": "相同输入跨服务计算同一事件结果",
+      "primary_mechanism": "export_freeze",
+      "source_anchors": [
+        "persistscope/handoff.py",
+        "persistscope/canonical.py",
+        "persistscope/replay.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "persistscope/handoff.py",
+          "persistscope/canonical.py",
+          "persistscope/replay.py"
+        ],
+        "functions": [
+          "export_recording",
+          "fingerprint",
+          "replay"
+        ]
+      },
+      "workflow_ids": [
+        "handoff"
+      ]
+    },
+    {
+      "id": "export-binding-4",
+      "task_type": "质量保障",
+      "capability_family": "可复算交接件",
+      "subject": "handoff",
+      "state": "复核不变量 · 可复算交接件",
+      "invariant": "摘要与复演参数、模型版本、规范录制共同绑定",
+      "observable": "相同输入跨服务计算同一事件结果",
+      "primary_mechanism": "export_freeze",
+      "source_anchors": [
+        "persistscope/handoff.py",
+        "persistscope/canonical.py",
+        "persistscope/replay.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "persistscope/handoff.py",
+          "persistscope/canonical.py",
+          "persistscope/replay.py"
+        ],
+        "functions": [
+          "export_recording",
+          "fingerprint",
+          "replay"
+        ]
+      },
+      "workflow_ids": [
+        "handoff"
+      ]
+    },
+    {
+      "id": "export-binding-5",
+      "task_type": "技术讨论",
+      "capability_family": "可复算交接件",
+      "subject": "handoff",
+      "state": "设计事实 · 可复算交接件",
+      "invariant": "摘要与复演参数、模型版本、规范录制共同绑定",
+      "observable": "相同输入跨服务计算同一事件结果",
+      "primary_mechanism": "export_freeze",
+      "source_anchors": [
+        "persistscope/handoff.py",
+        "persistscope/canonical.py",
+        "persistscope/replay.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "persistscope/handoff.py",
+          "persistscope/canonical.py",
+          "persistscope/replay.py"
+        ],
+        "functions": [
+          "export_recording",
+          "fingerprint",
+          "replay"
+        ]
+      },
+      "workflow_ids": [
+        "handoff"
+      ]
+    },
+    {
+      "id": "import-gate-1",
+      "task_type": "功能开发",
+      "capability_family": "交接入册条件",
+      "subject": "handoff",
+      "state": "扩展入口 · 交接入册条件",
+      "invariant": "只有复算和摘要匹配后目录才改变",
+      "observable": "修改策略的交接件被拒，接收目录为空",
+      "primary_mechanism": "error_propagation",
+      "source_anchors": [
+        "persistscope/handoff.py",
+        "persistscope/catalog.py",
+        "persistscope/api.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "persistscope/handoff.py",
+          "persistscope/catalog.py",
+          "persistscope/api.py"
+        ],
+        "functions": [
+          "import_recording",
+          "save",
+          "post"
+        ]
+      },
+      "extension_seam_id": "import-gate"
+    },
+    {
+      "id": "import-gate-2",
+      "task_type": "代码重构",
+      "capability_family": "交接入册条件",
+      "subject": "handoff",
+      "state": "职责边界 · 交接入册条件",
+      "invariant": "只有复算和摘要匹配后目录才改变",
+      "observable": "修改策略的交接件被拒，接收目录为空",
+      "primary_mechanism": "error_propagation",
+      "source_anchors": [
+        "persistscope/handoff.py",
+        "persistscope/catalog.py",
+        "persistscope/api.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "persistscope/handoff.py",
+          "persistscope/catalog.py",
+          "persistscope/api.py"
+        ],
+        "functions": [
+          "import_recording",
+          "save",
+          "post"
+        ]
+      },
+      "workflow_ids": [
+        "handoff"
+      ]
+    },
+    {
+      "id": "import-gate-3",
+      "task_type": "功能优化",
+      "capability_family": "交接入册条件",
+      "subject": "handoff",
+      "state": "现有行为 · 交接入册条件",
+      "invariant": "只有复算和摘要匹配后目录才改变",
+      "observable": "修改策略的交接件被拒，接收目录为空",
+      "primary_mechanism": "error_propagation",
+      "source_anchors": [
+        "persistscope/handoff.py",
+        "persistscope/catalog.py",
+        "persistscope/api.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "persistscope/handoff.py",
+          "persistscope/catalog.py",
+          "persistscope/api.py"
+        ],
+        "functions": [
+          "import_recording",
+          "save",
+          "post"
+        ]
+      },
+      "workflow_ids": [
+        "handoff"
+      ]
+    },
+    {
+      "id": "import-gate-4",
+      "task_type": "质量保障",
+      "capability_family": "交接入册条件",
+      "subject": "handoff",
+      "state": "复核不变量 · 交接入册条件",
+      "invariant": "只有复算和摘要匹配后目录才改变",
+      "observable": "修改策略的交接件被拒，接收目录为空",
+      "primary_mechanism": "error_propagation",
+      "source_anchors": [
+        "persistscope/handoff.py",
+        "persistscope/catalog.py",
+        "persistscope/api.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "persistscope/handoff.py",
+          "persistscope/catalog.py",
+          "persistscope/api.py"
+        ],
+        "functions": [
+          "import_recording",
+          "save",
+          "post"
+        ]
+      },
+      "workflow_ids": [
+        "handoff"
+      ]
+    },
+    {
+      "id": "import-gate-5",
+      "task_type": "技术讨论",
+      "capability_family": "交接入册条件",
+      "subject": "handoff",
+      "state": "设计事实 · 交接入册条件",
+      "invariant": "只有复算和摘要匹配后目录才改变",
+      "observable": "修改策略的交接件被拒，接收目录为空",
+      "primary_mechanism": "error_propagation",
+      "source_anchors": [
+        "persistscope/handoff.py",
+        "persistscope/catalog.py",
+        "persistscope/api.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "persistscope/handoff.py",
+          "persistscope/catalog.py",
+          "persistscope/api.py"
+        ],
+        "functions": [
+          "import_recording",
+          "save",
+          "post"
+        ]
+      },
+      "workflow_ids": [
+        "handoff"
+      ]
+    }
+  ]
+}

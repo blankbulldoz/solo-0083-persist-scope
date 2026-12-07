@@ -1,0 +1,85 @@
+{
+  "format": 1,
+  "name": "断电前的铭牌写入",
+  "blocks": 8,
+  "initial": [
+    {
+      "block": 0,
+      "data": "19191919191919191919191919191919"
+    }
+  ],
+  "commands": [
+    {
+      "id": "warm",
+      "op": "read",
+      "block": 0
+    },
+    {
+      "id": "plate",
+      "op": "write",
+      "block": 0,
+      "data": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+    },
+    {
+      "id": "spare",
+      "op": "write",
+      "block": 1,
+      "data": "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2"
+    },
+    {
+      "id": "lookup",
+      "op": "read",
+      "block": 0
+    },
+    {
+      "id": "scout",
+      "op": "read",
+      "block": 5
+    },
+    {
+      "id": "stamp",
+      "op": "fua",
+      "block": 2,
+      "data": "c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3"
+    },
+    {
+      "id": "power-a",
+      "op": "cut"
+    },
+    {
+      "id": "recover",
+      "op": "read",
+      "block": 0
+    },
+    {
+      "id": "paint",
+      "op": "write",
+      "block": 3,
+      "data": "d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4"
+    },
+    {
+      "id": "label",
+      "op": "write",
+      "block": 4,
+      "data": "e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5"
+    },
+    {
+      "id": "budget",
+      "op": "drain",
+      "budget": 1
+    },
+    {
+      "id": "seal",
+      "op": "flush"
+    },
+    {
+      "id": "power-b",
+      "op": "cut"
+    },
+    {
+      "id": "recheck",
+      "op": "read",
+      "block": 4
+    }
+  ]
+}
