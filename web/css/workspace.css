@@ -17,6 +17,7 @@ form { align-items:end; }
 .summary strong { font:650 26px/1.2 var(--mono); }
 .summary small { color:var(--ink-soft); }
 .summary .loss strong { color:var(--lost); }
+.summary .spill strong { color:var(--protected); }
 .tabbar { display:flex; gap:22px; margin:14px 0 12px; border-bottom:1px solid var(--rule); }
 .tabbar button { background:transparent; color:var(--ink-soft); border:0; border-bottom:3px solid transparent; border-radius:0; padding:8px 4px; }
 .tabbar [aria-selected=true] { color:var(--accent); font-weight:750; border-bottom-color:var(--stable); }

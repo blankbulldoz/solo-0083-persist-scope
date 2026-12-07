@@ -1,0 +1,73 @@
+{
+  "format": 1,
+  "name": "受保护缓冲·同址覆盖与部分回写后连续掉电",
+  "blocks": 8,
+  "initial": [
+    {
+      "block": 0,
+      "data": "19191919191919191919191919191919"
+    }
+  ],
+  "commands": [
+    {
+      "id": "a1",
+      "op": "write",
+      "block": 0,
+      "data": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+    },
+    {
+      "id": "a2",
+      "op": "write",
+      "block": 0,
+      "data": "a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2"
+    },
+    {
+      "id": "b1",
+      "op": "write",
+      "block": 1,
+      "data": "b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1"
+    },
+    {
+      "id": "c1",
+      "op": "write",
+      "block": 2,
+      "data": "c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1"
+    },
+    {
+      "id": "cut-1",
+      "op": "cut"
+    },
+    {
+      "id": "recover-b2",
+      "op": "read",
+      "block": 0
+    },
+    {
+      "id": "partial-drain",
+      "op": "drain",
+      "budget": 1
+    },
+    {
+      "id": "cut-2",
+      "op": "cut"
+    },
+    {
+      "id": "recheck-0",
+      "op": "read",
+      "block": 0
+    },
+    {
+      "id": "seal",
+      "op": "flush"
+    },
+    {
+      "id": "recheck-2",
+      "op": "read",
+      "block": 2
+    },
+    {
+      "id": "cut-3",
+      "op": "cut"
+    }
+  ]
+}

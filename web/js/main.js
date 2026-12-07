@@ -70,11 +70,11 @@ async function render(digest, settings, refresh = false) {
   const draw = index => {
     const event = result.events[index - 1];
     setPressed(index);
-    showEffects(event);
+    showEffects(event, result.settings.mode === 'persist');
     showBlocks(event?.blocks ?? result.initial, selected => {
       address = selected;
       showHistory(result, address, index);
-    });
+    }, result.settings.mode === 'persist');
     showHistory(result, address, index);
   };
   const setPressed = mountTrack(result.events, draw);

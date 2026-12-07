@@ -1,4 +1,4 @@
-:root { color-scheme: light; --ink:#192b27; --ink-soft:#3f574f; --accent:#16514b; --wash:#eff3f0; --surface:#fff; --rule:#d9e2dc; --stable:#267456; --dirty:#a9581c; --lost:#a53739; --mono:ui-monospace, SFMono-Regular, Consolas, monospace; }
+:root { color-scheme: light; --ink:#192b27; --ink-soft:#3f574f; --accent:#16514b; --wash:#eff3f0; --surface:#fff; --rule:#d9e2dc; --stable:#267456; --dirty:#a9581c; --lost:#a53739; --protected:#1d4f86; --mono:ui-monospace, SFMono-Regular, Consolas, monospace; }
 * { box-sizing:border-box; }
 body { margin:0; background:var(--wash); color:var(--ink); font:14px/1.55 system-ui, sans-serif; }
 button, input, select { font:inherit; }

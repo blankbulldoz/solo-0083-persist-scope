@@ -133,12 +133,86 @@ def check(scope, root, path):
             require(ok(remote, '/import', package)['digest'] == digest, '有效交接件未保存')
             require(ok(remote, '/replay', args) == result, '接收端证据不一致')
         print('交接：另一目录复算、证据失配拒绝及一致入册通过')
+    if chosen('guarded'):
+        guarded = {'mode': 'persist', 'slots': 2}
+
+        def replay_of(name):
+            document = json.loads((Path(__file__).resolve().parents[1] / 'examples' / name).read_text())
+            receipt = ok(root, '/recordings', document)
+            return ok(root, '/replay', {'digest': receipt['digest'], 'settings': guarded}), receipt
+
+        dense, dense_receipt = replay_of('guarded-dense.json')
+        spread, _ = replay_of('guarded-spread.json')
+        dev = {item['command']['id']: item for item in dense['events']}
+
+        # 同址覆盖只保留最新受保护写，不额外占用缓冲。
+        require(dev['a2']['blocks'][0]['protected']['write'] == 'a2'
+                and dev['a2']['buffered'] == 1 and dev['a2']['blocks'][0]['stable']['write'] is None,
+                '同址覆盖须保留最新受保护版本且不增加缓冲占用')
+        # 第三个地址进入两槽缓冲时，先腾位并给出原因。
+        spill = dev['c1']['effects']['commits']
+        require(len(spill) == 1 and spill[0]['block'] == 0 and spill[0]['write'] == 'a2'
+                and spill[0]['cause'] == 'spill' and dev['c1']['buffered'] == 2,
+                '满缓冲新地址须先按写入顺序腾位并记录原因')
+        # 第一次掉电：读缓存清空，受保护写全部保留，无遗失。
+        require(dev['cut-1']['effects']['lost'] == [] and dev['cut-1']['effects']['cleared'] >= 0
+                and dev['cut-1']['buffered'] == 2, '持久设备掉电不应遗失受保护写')
+        # 第二次掉电前仅回写一个地址，恢复后同址读优先返回仍受保护的较新版本。
+        require([c['write'] for c in dev['partial-drain']['effects']['commits']] == ['b1'],
+                '预算回写未按受保护版本写入顺序落稳一个地址')
+        recover = dev['recheck-0']['effects']['read']
+        require(recover['source'] == 'medium' and recover['write'] == 'a2',
+                '连续掉电后已落稳地址须从介质读回腾位版本')
+        # 同步把剩余受保护版本全部落稳并出缓冲。
+        require(dev['seal']['buffered'] == 0
+                and [c['write'] for c in dev['seal']['effects']['commits']] == ['c1'],
+                '同步须排空剩余受保护缓冲且确认边界等于落稳边界')
+        require(all(not block['protected'] for block in dev['recheck-2']['blocks']),
+                '同步后不应再显示受保护在途版本')
+
+        sev = {item['command']['id']: item for item in spread['events']}
+        # 同址 FUA 落稳后，被它取代的版本不得再回写。
+        force = sev['force-2']['effects']['commits']
+        require(force == [{'block': 2, 'data': 'f2' * 16, 'write': 'force-2', 'cause': 'fua'}],
+                'FUA 须直接落稳目标并记录强制原因')
+        require(sev['r2']['effects']['read']['source'] == 'medium'
+                and sev['r2']['effects']['read']['write'] == 'force-2',
+                'FUA 之后同址读不得再返回受缓冲保护的旧版本')
+        flush_writes = [c['write'] for c in sev['seal']['effects']['commits']]
+        require('p2' not in flush_writes and flush_writes == ['p3', 'p4'],
+                '被 FUA 取代的在途版本不得在同步时再次回写')
+        # 掉电清掉读缓存，受保护版本恢复后由缓冲优先提供。
+        require(sev['r3']['effects']['read']['source'] == 'buffer'
+                and sev['r3']['effects']['read']['write'] == 'p3',
+                '掉电后同址读须优先返回仍受保护的较新版本')
+
+        # 覆盖密集 vs 地址分散：缓冲压力与同步成本对照。
+        require(dense['summary']['peak_buffered'] == 2 and spread['summary']['peak_buffered'] == 2,
+                '两槽录制的缓冲峰值应为 2')
+        require(spread['summary']['spill_writes'] > dense['summary']['spill_writes'],
+                '地址分散录制应产生更多腾位介质写')
+        require(spread['summary']['stable_writes'] > dense['summary']['stable_writes'],
+                '地址分散录制的同步介质成本应更高')
+        verdict = ok(root, '/compare', {'digest': dense_receipt['digest'],
+                                        'left': guarded, 'right': {'mode': 'back', 'slots': 2}})
+        cut_diff = next(item for item in verdict['differences'] if item['id'] == 'cut-1')
+        require('lost' in cut_diff['effects'] and verdict['left']['lost_writes'] == 0,
+                '持久与易失回写应对齐掉电遗失差异')
+
+        # 交接复算：新模型结果可导出、换实例复算一致。
+        package = ok(root, '/export', {'digest': dense_receipt['digest'], 'settings': guarded})
+        with service(path.with_name('guarded-receiver.sqlite3')) as remote:
+            require(ok(remote, '/import', package)['digest'] == dense_receipt['digest'],
+                    '持久模式交接件未能入册')
+            require(ok(remote, '/replay', {'digest': dense_receipt['digest'], 'settings': guarded}) == dense,
+                    '持久模式交接复算结果不一致')
+        print('持久受保护：同址覆盖、腾位原因、连续掉电部分回写、FUA 取代、录制对照与交接复算通过')
 
 
 def main():
     parser = argparse.ArgumentParser(description='核对稳界生产工作流')
     parser.add_argument('workflow', choices=('all', 'record', 'read', 'write', 'drain', 'flush',
-                                             'fua', 'cut', 'compare', 'inspect', 'handoff'))
+                                             'fua', 'cut', 'compare', 'inspect', 'handoff', 'guarded'))
     args = parser.parse_args()
     with TemporaryDirectory(prefix='persistscope-') as temp:
         path = Path(temp) / 'source.sqlite3'

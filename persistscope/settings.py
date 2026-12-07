@@ -15,6 +15,6 @@ class Settings:
 
 def parse_settings(value):
     fields(value, ('mode', 'slots'))
-    if value['mode'] not in ('back', 'through'):
-        raise InputError('bad_mode', '策略须为回写或直写。')
+    if value['mode'] not in ('back', 'through', 'persist'):
+        raise InputError('bad_mode', '策略须为回写、直写或持久受保护。')
     return Settings(value['mode'], bounded(value['slots'], 1, 32, '缓存槽'))
