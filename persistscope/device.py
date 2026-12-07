@@ -3,6 +3,7 @@ from .destage import drain, persist, reserve
 from .effects import Effects
 from .medium import Medium, Version
 from .recovery import power_cut
+from .settings import CostModel
 
 
 class Device:
@@ -10,6 +11,7 @@ class Device:
         self.medium = Medium(recording.initial)
         self.cache = Cache(settings.slots)
         self.mode = settings.mode
+        self.cost = settings.cost or CostModel(0, False)
         self.epoch = 0
 
     def execute(self, command, order):
@@ -19,7 +21,7 @@ class Device:
         elif command.op in ('write', 'fua'):
             self.write(command, order, result)
         elif command.op in ('flush', 'drain'):
-            drain(self.cache, self.medium, result, command.budget)
+            drain(self.cache, self.medium, result, command.budget, self.cost)
         elif command.op == 'cut':
             power_cut(self.cache, self.medium, result)
             self.epoch += 1

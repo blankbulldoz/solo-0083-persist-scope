@@ -16,7 +16,7 @@
   <main>
     <section class="controls" aria-label="录制与策略">
       <div class="record"><label for="recordings">请求录制</label><select id="recordings" disabled></select><span id="record-meta" class="secondary"></span></div>
-      <form id="run-form"><label>确认策略<select id="mode"><option value="back">易失回写</option><option value="through">直写落稳</option></select></label><label>缓存槽<input id="slots" type="number" min="1" max="32" value="2" required></label><button type="submit">重新复演</button></form>
+      <form id="run-form"><label>确认策略<select id="mode"><option value="back">易失回写</option><option value="through">直写落稳</option></select></label><label>缓存槽<input id="slots" type="number" min="1" max="32" value="2" required></label><label>连续段成本<input id="cost-model" type="checkbox"></label><label>段启动费<input id="startup" type="number" min="0" max="31" value="2" disabled></label><label>合并连续段<input id="merge" type="checkbox" checked disabled></label><button type="submit">重新复演</button></form>
     </section>
     <p id="status" class="status" role="status" aria-live="polite">正在载入录制…</p>
     <div id="workspace" hidden>
@@ -33,7 +33,7 @@
       </section>
       <section id="compare-panel" class="panel" role="tabpanel" aria-labelledby="tab-compare" hidden>
         <header class="panel-head"><h2>同一录制的策略对照</h2></header>
-        <form id="compare-form" class="compare-controls"><span id="left-settings"></span><label>候选策略<select id="compare-mode"><option value="through">直写落稳</option><option value="back">易失回写</option></select></label><label>候选槽数<input id="compare-slots" type="number" min="1" max="32" value="2" required></label><button>计算差异</button></form>
+        <form id="compare-form" class="compare-controls"><span id="left-settings"></span><label>候选策略<select id="compare-mode"><option value="through">直写落稳</option><option value="back">易失回写</option></select></label><label>候选槽数<input id="compare-slots" type="number" min="1" max="32" value="2" required></label><label>连续段成本<input id="compare-cost-model" type="checkbox"></label><label>段启动费<input id="compare-startup" type="number" min="0" max="31" value="2" disabled></label><label>合并连续段<input id="compare-merge" type="checkbox" checked disabled></label><button>计算差异</button></form>
         <div id="compare-results" class="table-scroll"></div>
       </section>
     </div>

@@ -27,19 +27,41 @@ async function run(action) {
   try { await action(); status(''); } catch (error) {
     if (active) {
       byId('recordings').value = active.digest;
-      byId('mode').value = active.settings.mode;
-      byId('slots').value = active.settings.slots;
+      setSettings(active.settings);
     }
     status(error.message, true);
   } finally {
     controls.forEach(control => { control.disabled = false; });
+    syncCostInputs('');
+    syncCostInputs('compare-');
     byId('export').disabled = !active;
     busy = false;
   }
 }
 
 function getSettings(prefix = '') {
-  return {mode: byId(prefix + 'mode').value, slots: byId(prefix + 'slots').valueAsNumber};
+  const settings = {mode: byId(prefix + 'mode').value, slots: byId(prefix + 'slots').valueAsNumber};
+  if (byId(prefix + 'cost-model').checked) {
+    settings.cost = {startup: byId(prefix + 'startup').valueAsNumber, merge: byId(prefix + 'merge').checked};
+  }
+  return settings;
+}
+
+function syncCostInputs(prefix = '') {
+  const enabled = byId(prefix + 'cost-model').checked;
+  byId(prefix + 'startup').disabled = !enabled;
+  byId(prefix + 'merge').disabled = !enabled;
+}
+
+function setSettings(settings, prefix = '') {
+  byId(prefix + 'mode').value = settings.mode;
+  byId(prefix + 'slots').value = settings.slots;
+  byId(prefix + 'cost-model').checked = Boolean(settings.cost);
+  if (settings.cost) {
+    byId(prefix + 'startup').value = settings.cost.startup;
+    byId(prefix + 'merge').checked = settings.cost.merge;
+  }
+  syncCostInputs(prefix);
 }
 
 async function list(selected) {
@@ -61,8 +83,7 @@ async function render(digest, settings, refresh = false) {
   const result = await request('/replay', {digest, settings});
   if (refresh) await list(digest);
   active = {digest, settings};
-  byId('mode').value = settings.mode;
-  byId('slots').value = settings.slots;
+  setSettings(settings);
   byId('record-meta').textContent = `${result.initial.length} 块 · ${digest.slice(0, 12)}`;
   showSummary(result.summary);
   resetComparison(settings);
@@ -84,6 +105,8 @@ async function render(digest, settings, refresh = false) {
 }
 
 bindTabs();
+byId('cost-model').addEventListener('change', () => syncCostInputs(''));
+byId('compare-cost-model').addEventListener('change', () => syncCostInputs('compare-'));
 byId('recordings').addEventListener('change', () => run(() => render(byId('recordings').value, getSettings())));
 byId('run-form').addEventListener('submit', event => {
   event.preventDefault();

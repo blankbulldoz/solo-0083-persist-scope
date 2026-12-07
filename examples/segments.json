@@ -1,0 +1,133 @@
+{
+  "format": 1,
+  "name": "连续段合并对照",
+  "blocks": 16,
+  "initial": [
+    {
+      "block": 3,
+      "data": "33333333333333333333333333333333"
+    }
+  ],
+  "commands": [
+    {
+      "id": "lone",
+      "op": "write",
+      "block": 12,
+      "data": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    {
+      "id": "run-a",
+      "op": "write",
+      "block": 4,
+      "data": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    },
+    {
+      "id": "run-b",
+      "op": "write",
+      "block": 5,
+      "data": "cccccccccccccccccccccccccccccccc"
+    },
+    {
+      "id": "tight",
+      "op": "drain",
+      "budget": 4
+    },
+    {
+      "id": "run-c",
+      "op": "write",
+      "block": 6,
+      "data": "dddddddddddddddddddddddddddddddd"
+    },
+    {
+      "id": "merge",
+      "op": "drain",
+      "budget": 8
+    },
+    {
+      "id": "mid-cut",
+      "op": "cut"
+    },
+    {
+      "id": "probe",
+      "op": "read",
+      "block": 6
+    },
+    {
+      "id": "run-d",
+      "op": "write",
+      "block": 4,
+      "data": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+    },
+    {
+      "id": "run-e",
+      "op": "write",
+      "block": 5,
+      "data": "ffffffffffffffffffffffffffffffff"
+    },
+    {
+      "id": "far",
+      "op": "write",
+      "block": 9,
+      "data": "11111111111111111111111111111111"
+    },
+    {
+      "id": "sweep",
+      "op": "drain",
+      "budget": 8
+    },
+    {
+      "id": "tail-cut",
+      "op": "cut"
+    },
+    {
+      "id": "reprobe",
+      "op": "read",
+      "block": 9
+    },
+    {
+      "id": "last",
+      "op": "write",
+      "block": 7,
+      "data": "77777777777777777777777777777777"
+    },
+    {
+      "id": "seal",
+      "op": "flush"
+    },
+    {
+      "id": "final-cut",
+      "op": "cut"
+    },
+    {
+      "id": "confirm",
+      "op": "read",
+      "block": 7
+    },
+    {
+      "id": "gap-a",
+      "op": "write",
+      "block": 2,
+      "data": "22222222222222222222222222222222"
+    },
+    {
+      "id": "gap-b",
+      "op": "write",
+      "block": 4,
+      "data": "44444444444444444444444444444444"
+    },
+    {
+      "id": "span",
+      "op": "drain",
+      "budget": 8
+    },
+    {
+      "id": "gap-cut",
+      "op": "cut"
+    },
+    {
+      "id": "gap-probe",
+      "op": "read",
+      "block": 3
+    }
+  ]
+}

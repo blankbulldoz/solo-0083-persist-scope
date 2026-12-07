@@ -2,7 +2,7 @@ from .device import Device
 from .metrics import summarize
 from .projection import snapshot
 
-MODEL_VERSION = 1
+MODEL_VERSION = 2
 
 
 def replay(recording, settings):

@@ -87,7 +87,111 @@ def check(scope, root, path):
     if chosen('drain'):
         require([item['write'] for item in event['budget']['effects']['commits']] == ['paint'], '回写预算或次序错误')
         require(event['budget']['blocks'][4]['residency'] == 'dirty', '超预算后仍有块应保持脏态')
-        print('预算：只落稳最早一块，剩余脏状态通过')
+        detail = event['budget']['effects']['drain']
+        require(detail['segments'] == [{'first': 3, 'last': 3, 'blocks': [3], 'clean': [], 'cost': 1}], '默认预算段明细错误')
+        require(detail['budget'] == 1 and detail['spent'] == 1, '默认预算成本错误')
+        require(detail['deferred'] == [{'block': 4, 'write': 'label'}], '默认预算暂缓明细错误')
+        equivalent = ok(root, '/replay', {**args, 'settings': {'mode': 'back', 'slots': 2,
+                                                               'cost': {'startup': 0, 'merge': False}}})
+        require(equivalent['events'] == result['events'] and equivalent['summary'] == result['summary'],
+                '零启动费逐块模型应等同默认块数预算')
+        print('预算：只落稳最早一块，段范围、成本、暂缓明细及默认等价性通过')
+    if chosen('segment'):
+        recording = {**example, 'name': '连续段合并对照', 'blocks': 16,
+                     'initial': [{'block': 3, 'data': '33' * 16}],
+                     'commands': [
+                         {'id': 'lone', 'op': 'write', 'block': 12, 'data': 'aa' * 16},
+                         {'id': 'run-a', 'op': 'write', 'block': 4, 'data': 'bb' * 16},
+                         {'id': 'run-b', 'op': 'write', 'block': 5, 'data': 'cc' * 16},
+                         {'id': 'tight', 'op': 'drain', 'budget': 4},
+                         {'id': 'run-c', 'op': 'write', 'block': 6, 'data': 'dd' * 16},
+                         {'id': 'merge', 'op': 'drain', 'budget': 8},
+                         {'id': 'mid-cut', 'op': 'cut'},
+                         {'id': 'probe', 'op': 'read', 'block': 6},
+                         {'id': 'run-d', 'op': 'write', 'block': 4, 'data': 'ee' * 16},
+                         {'id': 'run-e', 'op': 'write', 'block': 5, 'data': 'ff' * 16},
+                         {'id': 'far', 'op': 'write', 'block': 9, 'data': '11' * 16},
+                         {'id': 'sweep', 'op': 'drain', 'budget': 8},
+                         {'id': 'tail-cut', 'op': 'cut'},
+                         {'id': 'reprobe', 'op': 'read', 'block': 9},
+                         {'id': 'last', 'op': 'write', 'block': 7, 'data': '77' * 16},
+                         {'id': 'seal', 'op': 'flush'},
+                         {'id': 'final-cut', 'op': 'cut'},
+                         {'id': 'confirm', 'op': 'read', 'block': 7},
+                         {'id': 'gap-a', 'op': 'write', 'block': 2, 'data': '22' * 16},
+                         {'id': 'gap-b', 'op': 'write', 'block': 4, 'data': '44' * 16},
+                         {'id': 'span', 'op': 'drain', 'budget': 8},
+                         {'id': 'gap-cut', 'op': 'cut'},
+                         {'id': 'gap-probe', 'op': 'read', 'block': 3},
+                     ]}
+        segment_digest = ok(root, '/recordings', recording)['digest']
+        left = {'mode': 'back', 'slots': 4, 'cost': {'startup': 2, 'merge': False}}
+        right = {'mode': 'back', 'slots': 4, 'cost': {'startup': 2, 'merge': True}}
+        split = ok(root, '/replay', {'digest': segment_digest, 'settings': left})
+        merged = ok(root, '/replay', {'digest': segment_digest, 'settings': right})
+        side = {item['command']['id']: item for item in split['events']}
+        same = {item['command']['id']: item for item in merged['events']}
+        tight = same['tight']['effects']['drain']
+        require(tight['segments'] == [{'first': 12, 'last': 12, 'blocks': [12], 'clean': [], 'cost': 3}],
+                '最老的稀疏脏写未被新来的连续段挤掉')
+        require(tight['deferred'] == [{'block': 4, 'write': 'run-a'}, {'block': 5, 'write': 'run-b'}],
+                '紧预算后的暂缓明细错误')
+        more, less = same['merge']['effects']['drain'], side['merge']['effects']['drain']
+        require(more['budget'] == less['budget'] == 8, '对照两侧预算不一致')
+        require(more['segments'] == [{'first': 4, 'last': 6, 'blocks': [4, 5, 6], 'clean': [], 'cost': 5}],
+                '合并段范围或成本错误')
+        require(less['segments'] == [{'first': 4, 'last': 4, 'blocks': [4], 'clean': [], 'cost': 3},
+                                     {'first': 5, 'last': 5, 'blocks': [5], 'clean': [], 'cost': 3}],
+                '逐块侧段范围或成本错误')
+        require(more['spent'] == 5 and less['spent'] == 6, '同预算下实付成本错误')
+        require(more['deferred'] == [] and less['deferred'] == [{'block': 6, 'write': 'run-c'}],
+                '合并步暂缓明细错误')
+        require(side['mid-cut']['effects']['lost'] == [
+            {'block': 6, 'acknowledged': {'data': 'dd' * 16, 'write': 'run-c'},
+             'recovered': {'data': '00' * 16, 'write': None}}], '逐块侧中间掉电遗失明细错误')
+        require(same['mid-cut']['effects']['lost'] == [], '合并侧中间掉电不应有遗失')
+        require(same['probe']['effects']['read']['data'] == 'dd' * 16, '合并落稳的写未真实恢复')
+        require(side['probe']['effects']['read']['data'] == '00' * 16, '逐块侧暂缓写不应提前恢复')
+        sweep = same['sweep']['effects']['drain']
+        require(sweep['segments'] == [{'first': 4, 'last': 5, 'blocks': [4, 5], 'clean': [], 'cost': 4},
+                                      {'first': 9, 'last': 9, 'blocks': [9], 'clean': [], 'cost': 3}],
+                '稀疏写应独立成段且不被合并段挤掉')
+        require(sweep['spent'] == 7 and sweep['deferred'] == [], '扫尾预算实付或暂缓错误')
+        require(side['sweep']['effects']['drain']['deferred'] == [{'block': 9, 'write': 'far'}],
+                '逐块侧扫尾暂缓明细错误')
+        require(same['tail-cut']['effects']['lost'] == [], '合并侧二次掉电不应有遗失')
+        require(side['tail-cut']['effects']['lost'][0]['acknowledged']['write'] == 'far', '逐块侧二次掉电遗失错误')
+        require(same['reprobe']['effects']['read']['data'] == '11' * 16, '稀疏写落稳后未恢复')
+        require(side['reprobe']['effects']['read']['data'] == '00' * 16, '逐块侧稀疏写不应提前恢复')
+        require(same['seal']['effects']['commits'] == [
+            {'block': 7, 'data': '77' * 16, 'write': 'last', 'cause': 'flush'}], '显式同步语义改变')
+        require(same['seal']['effects']['drain'] is None and same['final-cut']['effects']['lost'] == [],
+                '同步后的掉电不应遗失写')
+        require(same['confirm']['effects']['read']['data'] == '77' * 16, '同步写的字节未恢复')
+        span = same['span']['effects']['drain']['segments'][0]
+        require(span == {'first': 2, 'last': 4, 'blocks': [2, 4], 'clean': [3], 'cost': 5},
+                '跨干净地址的段明细错误')
+        require(all(commit['block'] != 3 for item in merged['events'] for commit in item['effects']['commits']),
+                '经过的干净地址不得计为落稳脏写')
+        require(same['gap-probe']['effects']['read']['data'] == '33' * 16, '经过的干净地址介质被改动')
+        verdict = ok(root, '/compare', {'digest': segment_digest, 'left': left, 'right': right})
+        step = next(item for item in verdict['differences'] if item['id'] == 'merge')
+        require(6 in step['stable'] and 'drain' in step['effects'], '同轨对照未对齐合并步差异')
+        require(verdict['left']['stable_writes'] == 8 and verdict['right']['stable_writes'] == 10,
+                '同轨对照落稳计数错误')
+        require(verdict['left']['lost_writes'] == 2 and verdict['right']['lost_writes'] == 0,
+                '同轨对照遗失计数错误')
+        package = ok(root, '/export', {'digest': segment_digest, 'settings': right})
+        with service(path.with_name('segment.sqlite3')) as remote:
+            require(ok(remote, '/import', package)['digest'] == segment_digest, '成本模型交接件未保存')
+            require(ok(remote, '/replay', {'digest': segment_digest, 'settings': package['settings']}) == merged,
+                    '接收端复算的选择与成本不一致')
+        bad = {'startup': 2}, {'startup': 2, 'merge': True, 'extra': 1}, {'startup': -1, 'merge': True}
+        for cost in bad:
+            settings = {'mode': 'back', 'slots': 4, 'cost': cost}
+            require(request(root, '/replay', {'digest': segment_digest, 'settings': settings})[0] == 400,
+                    f'非法成本模型应拒绝：{cost}')
+        print('分段：反饥饿、同预算多落稳、干净地址不计、中间掉电核对、同轨对照与交接复算通过')
     if chosen('flush'):
         require(event['seal']['effects']['commits'][0]['write'] == 'label' and event['seal']['dirty'] == 0, '同步未排清脏缓存')
         require(event['power-b']['effects']['lost'] == [], '同步后的掉电不应遗失写')
@@ -137,7 +241,7 @@ def check(scope, root, path):
 
 def main():
     parser = argparse.ArgumentParser(description='核对稳界生产工作流')
-    parser.add_argument('workflow', choices=('all', 'record', 'read', 'write', 'drain', 'flush',
+    parser.add_argument('workflow', choices=('all', 'record', 'read', 'write', 'drain', 'segment', 'flush',
                                              'fua', 'cut', 'compare', 'inspect', 'handoff'))
     args = parser.parse_args()
     with TemporaryDirectory(prefix='persistscope-') as temp:

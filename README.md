@@ -20,12 +20,12 @@ python3 -m persistscope --port 8764
 | `POST /api/steadiness/recordings` | 录制对象，返回规范摘要与标签 |
 | `GET /api/steadiness/recordings` | 最近录制目录 |
 | `GET /api/steadiness/recordings/{digest}` | 按内容摘要重开录制 |
-| `POST /api/steadiness/replay` | `{digest, settings:{mode,slots}}`，逐命令证据与末态 |
-| `POST /api/steadiness/compare` | `{digest, left:{mode,slots}, right:{mode,slots}}`，对齐请求差异及字节下的持久性证据 |
+| `POST /api/steadiness/replay` | `{digest, settings:{mode,slots,cost?}}`，逐命令证据与末态 |
+| `POST /api/steadiness/compare` | `{digest, left:{mode,slots,cost?}, right:{mode,slots,cost?}}`，对齐请求差异及字节下的持久性证据 |
 | `POST /api/steadiness/export` | 与复演相同的输入，生成可复算交接件 |
 | `POST /api/steadiness/import` | 交接件对象，复算吻合后保存录制 |
 
-`read`、`write`、`fua` 带 `block`。`write`、`fua` 都带 `data`。`drain` 带 `budget`。`flush` 和 `cut` 只需要命令的 `id`、`op`。服务错误含 `error` 和 `message`。
+`read`、`write`、`fua` 带 `block`。`write`、`fua` 都带 `data`。`drain` 带 `budget`。`flush` 和 `cut` 只需要命令的 `id`、`op`。服务错误含 `error` 和 `message`。复演参数可带 `cost:{startup,merge}` 启用连续地址成本模型：预算按整数成本计，写一段付一次启动费加逐块传输费；缺省不带 `cost` 即默认块数预算。`examples/segments.json` 是单个老的稀疏写与连续脏段的对照录制，可配合成本模型复演。
 
 ## 有界生产核对
 
@@ -33,4 +33,4 @@ python3 -m persistscope --port 8764
 python3 -m persistscope.verify all
 ```
 
-此命令启动临时目录中的真实 HTTP 服务并对代表输入复演，结束自动清理临时数据。可换成 `record`、`read`、`write`、`drain`、`flush`、`fua`、`cut`、`compare`、`inspect`、`handoff` 查看单项。自动化测试套件延后。
+此命令启动临时目录中的真实 HTTP 服务并对代表输入复演，结束自动清理临时数据。可换成 `record`、`read`、`write`、`drain`、`segment`、`flush`、`fua`、`cut`、`compare`、`inspect`、`handoff` 查看单项。自动化测试套件延后。

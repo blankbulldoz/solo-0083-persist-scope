@@ -2,10 +2,13 @@ import {request} from './api.js';
 import {byId, el, table} from './dom.js';
 import {modeName} from './words.js';
 
-const effectNames = {read: '读取', commits: '落稳', evictions: '淘汰', lost: '遗失'};
+const effectNames = {read: '读取', commits: '落稳', evictions: '淘汰', lost: '遗失', drain: '预算明细'};
 
 export function resetComparison(settings) {
-  byId('left-settings').textContent = `当前：${modeName[settings.mode]} · ${settings.slots} 槽`;
+  const cost = settings.cost
+    ? ` · 段启动费 ${settings.cost.startup}${settings.cost.merge ? ' · 合并连续段' : ' · 逐块分段'}`
+    : ' · 块数预算';
+  byId('left-settings').textContent = `当前：${modeName[settings.mode]} · ${settings.slots} 槽${cost}`;
   byId('compare-results').replaceChildren(el('p', '选择候选策略查看按请求对齐的差异。', 'empty'));
 }
 
