@@ -1,0 +1,95 @@
+{
+  "evidence_digest": "c2e083af0fae2423a220242ba3477eebf74418aeda6f7a3b79953f45a236cd17",
+  "format": 1,
+  "model": 1,
+  "recording": {
+    "blocks": 8,
+    "commands": [
+      {
+        "block": 0,
+        "id": "warm",
+        "op": "read"
+      },
+      {
+        "block": 0,
+        "data": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+        "id": "plate",
+        "op": "write"
+      },
+      {
+        "block": 1,
+        "data": "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+        "id": "spare",
+        "op": "write"
+      },
+      {
+        "block": 0,
+        "id": "lookup",
+        "op": "read"
+      },
+      {
+        "block": 5,
+        "id": "scout",
+        "op": "read"
+      },
+      {
+        "block": 2,
+        "data": "c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
+        "id": "stamp",
+        "op": "fua"
+      },
+      {
+        "id": "power-a",
+        "op": "cut"
+      },
+      {
+        "block": 0,
+        "id": "recover",
+        "op": "read"
+      },
+      {
+        "block": 3,
+        "data": "d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4",
+        "id": "paint",
+        "op": "write"
+      },
+      {
+        "block": 4,
+        "data": "e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5",
+        "id": "label",
+        "op": "write"
+      },
+      {
+        "budget": 1,
+        "id": "budget",
+        "op": "drain"
+      },
+      {
+        "id": "seal",
+        "op": "flush"
+      },
+      {
+        "id": "power-b",
+        "op": "cut"
+      },
+      {
+        "block": 4,
+        "id": "recheck",
+        "op": "read"
+      }
+    ],
+    "format": 1,
+    "initial": [
+      {
+        "block": 0,
+        "data": "19191919191919191919191919191919"
+      }
+    ],
+    "name": "断电前的铭牌写入"
+  },
+  "recording_digest": "c49c886f14d9bc28c457e746ae30fee1708d9228e892f4691691a383228e4d6e",
+  "settings": {
+    "mode": "back",
+    "slots": 2
+  }
+}

@@ -6,6 +6,7 @@ from urllib.parse import urlsplit
 from . import api
 from .catalog import Catalog
 from .errors import InputError
+from .sessions import SessionStore
 
 MAX_BODY = 256 * 1024
 WEB = api.ROOT / 'web'
@@ -28,8 +29,8 @@ class Handler(BaseHTTPRequestHandler):
         try:
             if path.startswith(api.PREFIX + '/'):
                 route = path.removeprefix(api.PREFIX)
-                value = api.get(self.server.catalog, route) if method == 'GET' else api.post(
-                    self.server.catalog, route, self.read_json())
+                value = api.get(self.server.catalog, self.server.sessions, route) if method == 'GET' else api.post(
+                    self.server.catalog, self.server.sessions, route, self.read_json())
                 self.json(200, value)
             elif method == 'GET':
                 self.static(path)
@@ -37,6 +38,8 @@ class Handler(BaseHTTPRequestHandler):
                 raise InputError('missing_route', '没有此接口。', 404)
         except InputError as error:
             self.json(error.status, {'error': error.code, 'message': str(error)})
+        except RuntimeError as error:
+            self.json(400, {'error': 'session_state', 'message': str(error)})
 
     def read_json(self):
         length = self.headers.get('Content-Length', '')
@@ -67,4 +70,5 @@ def open_server(port, path):
     catalog = Catalog(path)
     server = ThreadingHTTPServer(('127.0.0.1', port), Handler)
     server.catalog = catalog
+    server.sessions = SessionStore()
     return server

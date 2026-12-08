@@ -49,6 +49,10 @@
     {
       "workflow_id": "handoff",
       "command": "python3 -m persistscope.verify handoff"
+    },
+    {
+      "workflow_id": "steps",
+      "command": "python3 -m persistscope.verify steps"
     }
   ]
 }

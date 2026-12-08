@@ -1,18 +1,10 @@
-from .device import Device
-from .metrics import summarize
-from .projection import snapshot
+"""顺序执行、事件证据、快照与计数。
 
-MODEL_VERSION = 1
+整段复演就是一次走完录制的会话；逐条检查、交替推进和延迟查询使用
+``session.Session``。所有路径共用同一执行边界，因此事件字节完全一致。
+"""
 
+from .evidence import Retention
+from .session import MODEL_VERSION, Session, replay
 
-def replay(recording, settings):
-    device = Device(recording, settings)
-    initial = snapshot(device, recording.blocks)
-    events = []
-    for order, command in enumerate(recording.commands, 1):
-        effects = device.execute(command, order)
-        events.append({'index': order, 'command': command.document(), 'epoch': device.epoch,
-                       'dirty': len(device.cache.dirty()), 'effects': effects.document(),
-                       'blocks': snapshot(device, recording.blocks)})
-    return {'model': MODEL_VERSION, 'settings': settings.document(), 'initial': initial,
-            'events': events, 'summary': summarize(events)}
+__all__ = ['MODEL_VERSION', 'Session', 'replay', 'Retention']

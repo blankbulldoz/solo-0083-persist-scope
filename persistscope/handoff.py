@@ -1,3 +1,9 @@
+"""交接封装、核验、入册边界。
+
+导出时先完整走完一份独立复演，再对这份冻结结果取摘要；入册时在接收端重新
+走同一个执行边界，只有规范化录制、策略和结果摘要同时吻合才保存。
+"""
+
 from .canonical import fingerprint
 from .errors import InputError
 from .recordings import parse_recording
@@ -7,9 +13,10 @@ from .validation import bounded, digest_value, fields
 
 
 def export_recording(recording, settings):
+    evidence = replay(recording, settings)
     return {'format': 1, 'model': MODEL_VERSION, 'recording': recording.document(),
             'recording_digest': fingerprint(recording.document()), 'settings': settings.document(),
-            'evidence_digest': fingerprint(replay(recording, settings))}
+            'evidence_digest': fingerprint(evidence)}
 
 
 def import_recording(value, catalog):

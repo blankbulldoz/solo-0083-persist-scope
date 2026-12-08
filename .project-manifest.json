@@ -64,12 +64,14 @@
     },
     {
       "id": "replay",
-      "name": "顺序执行、事件证据、快照与计数",
+      "name": "顺序执行、冻结帧、保留策略与计数",
       "paths": [
         "persistscope/replay.py",
+        "persistscope/session.py",
+        "persistscope/evidence.py",
+        "persistscope/metrics.py",
         "persistscope/projection.py",
-        "persistscope/effects.py",
-        "persistscope/metrics.py"
+        "persistscope/effects.py"
       ]
     },
     {
@@ -102,6 +104,14 @@
         "web/js/main.js",
         "web/js/history.js",
         "web/js/blocks.js"
+      ]
+    },
+    {
+      "id": "sessions",
+      "name": "逐条会话登记与延迟查询",
+      "paths": [
+        "persistscope/sessions.py",
+        "persistscope/retention.py"
       ]
     }
   ],
@@ -289,6 +299,23 @@
         "catalog",
         "recordings",
         "replay"
+      ]
+    },
+    {
+      "id": "steps",
+      "name": "逐条推进与延迟查询",
+      "entry": "POST/GET sessions",
+      "steps": [
+        "另起一份可暂停的独立复演，按保留策略登记冻结帧",
+        "按请求前进并在之后取回仍保留的旧帧"
+      ],
+      "success": "逐条、交替、批量与延迟查询的同一序号字节相同",
+      "failure": "未保留或已过期的帧明确拒绝，旧交接件摘要不变",
+      "verification": "python3 -m persistscope.verify steps",
+      "module_ids": [
+        "replay",
+        "sessions",
+        "transport"
       ]
     }
   ],

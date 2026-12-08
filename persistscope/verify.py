@@ -138,12 +138,16 @@ def check(scope, root, path):
 def main():
     parser = argparse.ArgumentParser(description='核对稳界生产工作流')
     parser.add_argument('workflow', choices=('all', 'record', 'read', 'write', 'drain', 'flush',
-                                             'fua', 'cut', 'compare', 'inspect', 'handoff'))
+                                             'fua', 'cut', 'compare', 'inspect', 'handoff', 'steps'))
     args = parser.parse_args()
     with TemporaryDirectory(prefix='persistscope-') as temp:
         path = Path(temp) / 'source.sqlite3'
         with service(path) as root:
             check(args.workflow, root, path)
+            if args.workflow in ('all', 'steps'):
+                from .verify_steps import check_legacy, check_steps
+                check_steps(root)
+                check_legacy(root)
 
 
 if __name__ == '__main__':
