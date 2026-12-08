@@ -21,8 +21,9 @@ python3 -m persistscope --port 8764
 | `GET /api/steadiness/recordings` | 最近录制目录 |
 | `GET /api/steadiness/recordings/{digest}` | 按内容摘要重开录制 |
 | `POST /api/steadiness/replay` | `{digest, settings:{mode,slots}}`，逐命令证据与末态 |
+| `POST /api/steadiness/trace` | `{digest, settings, block?}`，逐确认写的身份链、掉电清单与恢复读；带 `block` 查单个地址，缺省覆盖整段录制 |
 | `POST /api/steadiness/compare` | `{digest, left:{mode,slots}, right:{mode,slots}}`，对齐请求差异及字节下的持久性证据 |
-| `POST /api/steadiness/export` | 与复演相同的输入，生成可复算交接件 |
+| `POST /api/steadiness/export` | 与复演相同的输入，另可带 `scope:"block", block` 生成按地址绑定身份链的交接件 |
 | `POST /api/steadiness/import` | 交接件对象，复算吻合后保存录制 |
 
 `read`、`write`、`fua` 带 `block`。`write`、`fua` 都带 `data`。`drain` 带 `budget`。`flush` 和 `cut` 只需要命令的 `id`、`op`。服务错误含 `error` 和 `message`。
@@ -33,4 +34,4 @@ python3 -m persistscope --port 8764
 python3 -m persistscope.verify all
 ```
 
-此命令启动临时目录中的真实 HTTP 服务并对代表输入复演，结束自动清理临时数据。可换成 `record`、`read`、`write`、`drain`、`flush`、`fua`、`cut`、`compare`、`inspect`、`handoff` 查看单项。自动化测试套件延后。
+此命令启动临时目录中的真实 HTTP 服务并对代表输入复演，结束自动清理临时数据。可换成 `record`、`read`、`write`、`drain`、`flush`、`fua`、`cut`、`compare`、`inspect`、`handoff`、`lineage` 查看单项。`lineage` 以「A→B→A 同值复写与两次掉电」样例核对每次确认写的分类、事件跳转、恢复读指回和掉电遗失总数逐条对账，并在接近支持上限的录制上量出重复查地址与按地址导出的有界工作量。自动化测试套件延后。

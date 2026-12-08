@@ -19,3 +19,14 @@ td.stable { background:#f2f8f3; }
 .history { padding:12px 16px 15px; border-top:1px solid var(--rule); }
 .history ul { display:grid; gap:3px; padding-left:22px; margin-bottom:0; max-height:180px; overflow:auto; }
 .empty { padding:14px; color:var(--ink-soft); }
+.lineage { border-top:1px solid var(--rule); }
+.lineage .panel-head { min-height:44px; padding:6px 0; border-bottom:1px solid var(--rule); }
+.lineage-scope { display:flex; align-items:center; gap:6px; }
+.lineage-scope select { min-height:30px; }
+.lineage-jumps { display:flex; flex-wrap:wrap; align-items:center; gap:6px; padding:8px 0 0; }
+.lineage-jumps .block-link { min-height:26px; }
+.lineage-view { max-height:none; }
+#lineage-view h3 { margin:12px 0 6px; }
+#lineage-view table { font-size:12px; }
+#lineage-view th, #lineage-view td { padding:6px 9px; }
+#lineage-view td .code { white-space:nowrap; }

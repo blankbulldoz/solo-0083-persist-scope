@@ -9,6 +9,17 @@ def fields(value, required):
     return value
 
 
+def optional_fields(value, required, optional):
+    if not isinstance(value, dict):
+        raise InputError('bad_fields', '请求须为 JSON 对象。')
+    missing = set(required) - value.keys()
+    extra = value.keys() - set(required) - set(optional)
+    if missing or extra:
+        raise InputError('bad_fields',
+                         '字段必须为：' + '、'.join((*required, '可选 ' + '、'.join(optional))))
+    return {key: value[key] for key in optional if key in value}
+
+
 def bounded(value, lo, hi, label):
     if type(value) is not int or not lo <= value <= hi:
         raise InputError('bad_number', f'{label}必须是 {lo} 至 {hi} 的整数。')

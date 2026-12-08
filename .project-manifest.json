@@ -103,6 +103,20 @@
         "web/js/history.js",
         "web/js/blocks.js"
       ]
+    },
+    {
+      "id": "lineage",
+      "name": "逐确认写身份链与掉电对账",
+      "paths": [
+        "persistscope/lineage.py"
+      ]
+    },
+    {
+      "id": "lineage-workspace",
+      "name": "地址身份链工作面",
+      "paths": [
+        "web/js/lineage.js"
+      ]
     }
   ],
   "workflows": [
@@ -290,6 +304,27 @@
         "recordings",
         "replay"
       ]
+    },
+    {
+      "id": "lineage",
+      "name": "逐确认写身份链与掉电单",
+      "entry": "POST trace / export scope",
+      "steps": [
+        "从每个确认写投影首次落稳、主机与介质视图取代及掉电遗失",
+        "按掉电清单逐条对账并把恢复读指回介质写",
+        "在近上限录制上重复查地址与按地址导出"
+      ],
+      "success": "三类写状态可区分、恢复读指回实际介质写、遗失总数逐条对账、工作量有界可复现",
+      "failure": "越界地址或按地址交接缺块拒绝；身份链与设备证据不符时失败",
+      "verification": "python3 -m persistscope.verify lineage",
+      "module_ids": [
+        "lineage",
+        "recovery",
+        "device",
+        "handoff",
+        "workspace",
+        "lineage-workspace"
+      ]
     }
   ],
   "complexity": {
@@ -304,6 +339,7 @@
       "export_freeze",
       "capacity",
       "policy_rules",
+      "lineage",
       "lineage"
     ]
   }

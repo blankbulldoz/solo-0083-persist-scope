@@ -1,0 +1,24 @@
+{
+  "format": 1,
+  "name": "A→B→A 同值复写与两次掉电",
+  "blocks": 8,
+  "initial": [
+    {
+      "block": 0,
+      "data": "11111111111111111111111111111111"
+    }
+  ],
+  "commands": [
+    {"id": "a1", "op": "write", "block": 0, "data": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"},
+    {"id": "b1", "op": "write", "block": 0, "data": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"},
+    {"id": "a2", "op": "write", "block": 0, "data": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"},
+    {"id": "same1", "op": "fua", "block": 0, "data": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"},
+    {"id": "same2", "op": "fua", "block": 0, "data": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"},
+    {"id": "cut-one", "op": "cut"},
+    {"id": "read-one", "op": "read", "block": 0},
+    {"id": "b2", "op": "write", "block": 0, "data": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"},
+    {"id": "a3", "op": "write", "block": 0, "data": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"},
+    {"id": "cut-two", "op": "cut"},
+    {"id": "read-two", "op": "read", "block": 0}
+  ]
+}
