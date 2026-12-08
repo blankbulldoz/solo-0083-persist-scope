@@ -1,0 +1,178 @@
+{
+  "case_id": "r010-subblock-tear-two-adjacent-blocks",
+  "spec_version": 1,
+  "purpose": "两个相邻 16 字节逻辑块上的亚块撕裂可达性与证据等价演练；recording.json 可直接被稳界工作台导入/复演。",
+  "recording": "recording.json",
+  "workbench_settings": {
+    "mode": "back",
+    "slots": 2
+  },
+  "physical_assumptions": {
+    "A1_coordinate": "逻辑字节 x=0..31（块0 占 x[0,16)，块1 占 x[16,32)）；物理坐标 q=x+origin，几何中 PAU 网格从物理坐标 0 起按 pau_size 固定划分。",
+    "A2_pau": "物理原子单元 PAU 是一次介质编程的粒度；粗粒度模式 T-PAU 下一次 PAU 编程全有或全无。",
+    "A3_tear": "细粒度模式 T-BYTE 下，掉电落在某次 PAU 编程内部时，该 PAU 的每个字节可独立取编程载荷新值或编程前旧值（保守可达集）。",
+    "A4_lowering": "一个 16 字节逻辑写按几何映射拆成与其字节区间相交的全部 PAU 编程，按 PAU 坐标升序；跨写顺序按录制中的写身份顺序 write-a 先于 write-b。",
+    "A5_rmw": "逻辑写只覆盖 PAU 的一部分时，该 PAU 载荷中未被本写覆盖的字节取编程发起时的当前介质值（读-改-写保留）；因此错位布局下同一 PAU 可被两次写先后编程。",
+    "A6_cut": "掉电切点是 PAU 编程流中的潜变量：间隙切点完成前 k 次编程；编程内部切点对在途 PAU 施加字节掩码。现有工作台的 cut 命令只标记观察点，其块级原子模型不包含该物理层。"
+  },
+  "write_sequence": ["write-a", "write-b"],
+  "geometries": [
+    {
+      "id": "aligned-u16",
+      "label": "对齐：PAU=16B，网格与逻辑块边界重合",
+      "pau_size": 16,
+      "logical_origin": 0,
+      "physical_window": [0, 32],
+      "neighbor_fill": null
+    },
+    {
+      "id": "misaligned-u8-phase4",
+      "label": "错位：PAU=8B，逻辑区相对 PAU 网格偏移 4B；边界 x=16 穿过共享 PAU Q2=物理 y[16,24)",
+      "pau_size": 8,
+      "logical_origin": 4,
+      "physical_window": [0, 40],
+      "neighbor_fill": "ee"
+    }
+  ],
+  "group_definitions": [
+    {
+      "id": "G-shared-Q2",
+      "geometry": "misaligned-u8-phase4",
+      "physical_range": [16, 24],
+      "logical_members": "块0 位置12..15（x12..15）与块1 位置0..3（x16..19），共 8 字节",
+      "oracle_initial_hex": "0c0d0e0f10111213"
+    },
+    {
+      "id": "H-contested-L1head",
+      "geometry": "misaligned-u8-phase4",
+      "physical_range": [20, 24],
+      "logical_members": "块1 位置0..3（x16..19），共享 PAU 中被 write-b 直接覆盖的 4 字节",
+      "oracle_initial_hex": "10111213"
+    }
+  ],
+  "layout_oracles": [
+    {
+      "geometry": "aligned-u16",
+      "cut": {"kind": "gap_after_programs", "completed": 0},
+      "expected_logical_image_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+    },
+    {
+      "geometry": "aligned-u16",
+      "cut": {"kind": "gap_after_programs", "completed": 1},
+      "expected_logical_image_hex": "a0a1a2a3a4a5a6a7a8a9aaabacadaeaf101112131415161718191a1b1c1d1e1f"
+    },
+    {
+      "geometry": "aligned-u16",
+      "cut": {"kind": "gap_after_programs", "completed": 2},
+      "expected_logical_image_hex": "a0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebf"
+    },
+    {
+      "geometry": "misaligned-u8-phase4",
+      "cut": {"kind": "gap_after_programs", "completed": 0},
+      "expected_logical_image_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "expected_G_hex": "0c0d0e0f10111213"
+    },
+    {
+      "geometry": "misaligned-u8-phase4",
+      "cut": {"kind": "gap_after_programs", "completed": 1},
+      "expected_logical_image_hex": "a0a1a2a30405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "expected_G_hex": "0c0d0e0f10111213",
+      "note": "k=1 只完成 πA0（命中 Q0=y[0,8)）；固定组 G=Q2=y[16,24) 尚未被触碰"
+    },
+    {
+      "geometry": "misaligned-u8-phase4",
+      "cut": {"kind": "gap_after_programs", "completed": 2},
+      "expected_logical_image_hex": "a0a1a2a3a4a5a6a7a8a9aaab0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "expected_G_hex": "0c0d0e0f10111213",
+      "note": "k=2 完成 πA0/πA1（Q0/Q1）；Q2 仍为初值"
+    },
+    {
+      "geometry": "misaligned-u8-phase4",
+      "cut": {"kind": "gap_after_programs", "completed": 3},
+      "expected_logical_image_hex": "a0a1a2a3a4a5a6a7a8a9aaabacadaeaf101112131415161718191a1b1c1d1e1f",
+      "expected_G_hex": "acadaeaf10111213"
+    },
+    {
+      "geometry": "misaligned-u8-phase4",
+      "cut": {"kind": "gap_after_programs", "completed": 4},
+      "expected_logical_image_hex": "a0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b31415161718191a1b1c1d1e1f",
+      "expected_G_hex": "acadaeafb0b1b2b3"
+    },
+    {
+      "geometry": "misaligned-u8-phase4",
+      "cut": {"kind": "gap_after_programs", "completed": 5},
+      "expected_logical_image_hex": "a0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babb1c1d1e1f",
+      "expected_G_hex": "acadaeafb0b1b2b3"
+    },
+    {
+      "geometry": "misaligned-u8-phase4",
+      "cut": {"kind": "gap_after_programs", "completed": 6},
+      "expected_logical_image_hex": "a0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebf",
+      "expected_G_hex": "acadaeafb0b1b2b3"
+    }
+  ],
+  "drills": [
+    {
+      "id": "D-alpha-cut-after-write-a-sequence",
+      "name": "演练 D-α：write-a 的三个 PAU 编程全部落稳、write-b 尚未开始（切点在 πA2 与 πB0 之间）",
+      "geometry": "misaligned-u8-phase4",
+      "cut": {"kind": "gap_after_programs", "completed": 3},
+      "group": "G-shared-Q2",
+      "expected_group_hex": "acadaeaf10111213",
+      "expected_logical_image_hex": "a0a1a2a3a4a5a6a7a8a9aaabacadaeaf101112131415161718191a1b1c1d1e1f",
+      "conclusion_on_G": "共享 PAU Q2 = write-a 的块0 尾 4 字节 ac..af + 初始块1 头 4 字节 10..13；G 中没有任何 write-b 代际字节。"
+    },
+    {
+      "id": "D-beta-tear-inside-shared-program",
+      "name": "演练 D-β：切点落在共享 PAU 的第二次编程 πB0 内部，掩码在块1 头 4 字节上取 新/旧/旧/新",
+      "geometry": "misaligned-u8-phase4",
+      "cut": {"kind": "inside_program", "program_index": 3, "mask": [0, 0, 0, 0, 1, 0, 0, 1]},
+      "group": "G-shared-Q2",
+      "expected_group_hex": "acadaeafb01112b3",
+      "expected_logical_image_hex": "a0a1a2a3a4a5a6a7a8a9aaabacadaeafb01112b31415161718191a1b1c1d1e1f",
+      "conclusion_on_G": "同一 G = ac ad ae af b0 11 12 b3：块1 头部出现 b0/b3（write-b）与 11/12（初始）并存的字节级撕裂；与 D-α 的 G 结论不同，但两者的现有工作台事件证据（含 evidence_digest）完全相同。"
+    }
+  ],
+  "field_samples": [
+    {
+      "id": "S0-workbench-model-recovery",
+      "kind": "logical_image",
+      "hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "expected_reachable": true,
+      "expected_mixed_generation_block": false,
+      "expected_class": "与工作台 cut 的 recovered 模型预测一致；在假设族内对应零编程切点，不能单独证明其它设备行为"
+    },
+    {
+      "id": "S1-D-alpha-logical",
+      "kind": "logical_image",
+      "hex": "a0a1a2a3a4a5a6a7a8a9aaabacadaeaf101112131415161718191a1b1c1d1e1f",
+      "expected_reachable": true,
+      "expected_mixed_generation_block": false,
+      "expected_class": "逻辑块视角两块各自单一代际；错位几何下对应 D-α 的共享 PAU 混合，对齐几何下对应 write-a 完整落稳"
+    },
+    {
+      "id": "S2-D-beta-logical",
+      "kind": "logical_image",
+      "hex": "a0a1a2a3a4a5a6a7a8a9aaabacadaeafb01112b31415161718191a1b1c1d1e1f",
+      "expected_reachable": true,
+      "expected_mixed_generation_block": true,
+      "expected_class": "块1 内 write-b 与初始代际字节并存，直接构成亚块撕裂签名；但仅凭逻辑映像不能唯一归属几何与切点"
+    },
+    {
+      "id": "S3-impossible-alphabet",
+      "kind": "logical_image",
+      "hex": "a0a1a2a3a4a5a6a7a8a9aaabacadaeafb07712b31415161718191a1b1c1d1e1f",
+      "expected_reachable": false,
+      "expected_mixed_generation_block": true,
+      "expected_class": "块1 位置1 出现 0x77，不在该坐标任何录制载荷/初值字母表内；在声明假设下可排除，应触发几何/映射/未录制写/采样错误核查"
+    },
+    {
+      "id": "S4-order-forbidden-cross",
+      "kind": "logical_image",
+      "hex": "000102030405060708090a0b0c0d0e0fb0b1b2b31415161718191a1b1c1d1e1f",
+      "expected_reachable": false,
+      "expected_mixed_generation_block": true,
+      "expected_class": "块0 全初始而块1 头4 字节已是 write-b：按写序与共享 PAU 读改写，write-b 编程前 write-a 必已把块0 全部字节落过；该组合被程序顺序约束排除"
+    }
+  ]
+}

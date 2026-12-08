@@ -27,6 +27,19 @@ python3 -m persistscope --port 8764
 
 `read`、`write`、`fua` 带 `block`。`write`、`fua` 都带 `data`。`drain` 带 `budget`。`flush` 和 `cut` 只需要命令的 `id`、`op`。服务错误含 `error` 和 `message`。
 
+## 亚块撕裂最小复核例（r010）
+
+`examples/tear-r010/` 提供「两个相邻逻辑块 + 对齐/错位物理原子单元」的可复核分析例：
+同一份录制可由本工作台复算轨迹与交接摘要，独立核对器另行枚举 PAU 切点与字节可达集，
+并演示两段现有事件证据完全相同、但共享恢复字节组结论不同的演练。
+
+```sh
+python3 examples/tear-r010/check_tear_case.py
+```
+
+完整技术分析见 `examples/tear-r010/TEAR_ANALYSIS.md`。该例是仓外侧车证据模型，
+不改变工作台的块原子复演语义。
+
 ## 有界生产核对
 
 ```sh

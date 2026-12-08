@@ -1,0 +1,334 @@
+{
+  "model": 1,
+  "settings": {
+    "mode": "back",
+    "slots": 2
+  },
+  "initial": [
+    {
+      "block": 0,
+      "stable": {
+        "data": "000102030405060708090a0b0c0d0e0f",
+        "write": null
+      },
+      "visible": {
+        "data": "000102030405060708090a0b0c0d0e0f",
+        "write": null
+      },
+      "residency": "absent"
+    },
+    {
+      "block": 1,
+      "stable": {
+        "data": "101112131415161718191a1b1c1d1e1f",
+        "write": null
+      },
+      "visible": {
+        "data": "101112131415161718191a1b1c1d1e1f",
+        "write": null
+      },
+      "residency": "absent"
+    }
+  ],
+  "events": [
+    {
+      "index": 1,
+      "command": {
+        "id": "warm0",
+        "op": "read",
+        "block": 0
+      },
+      "epoch": 0,
+      "dirty": 0,
+      "effects": {
+        "read": {
+          "block": 0,
+          "data": "000102030405060708090a0b0c0d0e0f",
+          "write": null,
+          "source": "medium"
+        },
+        "commits": [],
+        "evictions": [],
+        "lost": []
+      },
+      "blocks": [
+        {
+          "block": 0,
+          "stable": {
+            "data": "000102030405060708090a0b0c0d0e0f",
+            "write": null
+          },
+          "visible": {
+            "data": "000102030405060708090a0b0c0d0e0f",
+            "write": null
+          },
+          "residency": "clean"
+        },
+        {
+          "block": 1,
+          "stable": {
+            "data": "101112131415161718191a1b1c1d1e1f",
+            "write": null
+          },
+          "visible": {
+            "data": "101112131415161718191a1b1c1d1e1f",
+            "write": null
+          },
+          "residency": "absent"
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "command": {
+        "id": "write-a",
+        "op": "write",
+        "block": 0,
+        "data": "a0a1a2a3a4a5a6a7a8a9aaabacadaeaf"
+      },
+      "epoch": 0,
+      "dirty": 1,
+      "effects": {
+        "read": null,
+        "commits": [],
+        "evictions": [],
+        "lost": []
+      },
+      "blocks": [
+        {
+          "block": 0,
+          "stable": {
+            "data": "000102030405060708090a0b0c0d0e0f",
+            "write": null
+          },
+          "visible": {
+            "data": "a0a1a2a3a4a5a6a7a8a9aaabacadaeaf",
+            "write": "write-a"
+          },
+          "residency": "dirty"
+        },
+        {
+          "block": 1,
+          "stable": {
+            "data": "101112131415161718191a1b1c1d1e1f",
+            "write": null
+          },
+          "visible": {
+            "data": "101112131415161718191a1b1c1d1e1f",
+            "write": null
+          },
+          "residency": "absent"
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "command": {
+        "id": "write-b",
+        "op": "write",
+        "block": 1,
+        "data": "b0b1b2b3b4b5b6b7b8b9babbbcbdbebf"
+      },
+      "epoch": 0,
+      "dirty": 2,
+      "effects": {
+        "read": null,
+        "commits": [],
+        "evictions": [],
+        "lost": []
+      },
+      "blocks": [
+        {
+          "block": 0,
+          "stable": {
+            "data": "000102030405060708090a0b0c0d0e0f",
+            "write": null
+          },
+          "visible": {
+            "data": "a0a1a2a3a4a5a6a7a8a9aaabacadaeaf",
+            "write": "write-a"
+          },
+          "residency": "dirty"
+        },
+        {
+          "block": 1,
+          "stable": {
+            "data": "101112131415161718191a1b1c1d1e1f",
+            "write": null
+          },
+          "visible": {
+            "data": "b0b1b2b3b4b5b6b7b8b9babbbcbdbebf",
+            "write": "write-b"
+          },
+          "residency": "dirty"
+        }
+      ]
+    },
+    {
+      "index": 4,
+      "command": {
+        "id": "power-cut",
+        "op": "cut"
+      },
+      "epoch": 1,
+      "dirty": 0,
+      "effects": {
+        "read": null,
+        "commits": [],
+        "evictions": [],
+        "lost": [
+          {
+            "block": 0,
+            "acknowledged": {
+              "data": "a0a1a2a3a4a5a6a7a8a9aaabacadaeaf",
+              "write": "write-a"
+            },
+            "recovered": {
+              "data": "000102030405060708090a0b0c0d0e0f",
+              "write": null
+            }
+          },
+          {
+            "block": 1,
+            "acknowledged": {
+              "data": "b0b1b2b3b4b5b6b7b8b9babbbcbdbebf",
+              "write": "write-b"
+            },
+            "recovered": {
+              "data": "101112131415161718191a1b1c1d1e1f",
+              "write": null
+            }
+          }
+        ]
+      },
+      "blocks": [
+        {
+          "block": 0,
+          "stable": {
+            "data": "000102030405060708090a0b0c0d0e0f",
+            "write": null
+          },
+          "visible": {
+            "data": "000102030405060708090a0b0c0d0e0f",
+            "write": null
+          },
+          "residency": "absent"
+        },
+        {
+          "block": 1,
+          "stable": {
+            "data": "101112131415161718191a1b1c1d1e1f",
+            "write": null
+          },
+          "visible": {
+            "data": "101112131415161718191a1b1c1d1e1f",
+            "write": null
+          },
+          "residency": "absent"
+        }
+      ]
+    },
+    {
+      "index": 5,
+      "command": {
+        "id": "recover0",
+        "op": "read",
+        "block": 0
+      },
+      "epoch": 1,
+      "dirty": 0,
+      "effects": {
+        "read": {
+          "block": 0,
+          "data": "000102030405060708090a0b0c0d0e0f",
+          "write": null,
+          "source": "medium"
+        },
+        "commits": [],
+        "evictions": [],
+        "lost": []
+      },
+      "blocks": [
+        {
+          "block": 0,
+          "stable": {
+            "data": "000102030405060708090a0b0c0d0e0f",
+            "write": null
+          },
+          "visible": {
+            "data": "000102030405060708090a0b0c0d0e0f",
+            "write": null
+          },
+          "residency": "clean"
+        },
+        {
+          "block": 1,
+          "stable": {
+            "data": "101112131415161718191a1b1c1d1e1f",
+            "write": null
+          },
+          "visible": {
+            "data": "101112131415161718191a1b1c1d1e1f",
+            "write": null
+          },
+          "residency": "absent"
+        }
+      ]
+    },
+    {
+      "index": 6,
+      "command": {
+        "id": "recover1",
+        "op": "read",
+        "block": 1
+      },
+      "epoch": 1,
+      "dirty": 0,
+      "effects": {
+        "read": {
+          "block": 1,
+          "data": "101112131415161718191a1b1c1d1e1f",
+          "write": null,
+          "source": "medium"
+        },
+        "commits": [],
+        "evictions": [],
+        "lost": []
+      },
+      "blocks": [
+        {
+          "block": 0,
+          "stable": {
+            "data": "000102030405060708090a0b0c0d0e0f",
+            "write": null
+          },
+          "visible": {
+            "data": "000102030405060708090a0b0c0d0e0f",
+            "write": null
+          },
+          "residency": "clean"
+        },
+        {
+          "block": 1,
+          "stable": {
+            "data": "101112131415161718191a1b1c1d1e1f",
+            "write": null
+          },
+          "visible": {
+            "data": "101112131415161718191a1b1c1d1e1f",
+            "write": null
+          },
+          "residency": "clean"
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "stable_writes": 0,
+    "commit_causes": {},
+    "read_hits": 0,
+    "read_misses": 3,
+    "lost_writes": 2,
+    "peak_dirty": 2
+  }
+}

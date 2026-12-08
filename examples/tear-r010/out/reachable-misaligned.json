@@ -1,0 +1,168 @@
+{
+  "geometry": {
+    "id": "misaligned-u8-phase4",
+    "label": "错位：PAU=8B，逻辑区相对 PAU 网格偏移 4B；边界 x=16 穿过共享 PAU Q2=物理 y[16,24)",
+    "pau_size": 8,
+    "logical_origin": 4,
+    "physical_window": [
+      0,
+      40
+    ],
+    "neighbor_fill": "ee"
+  },
+  "initial_physical_hex": "eeeeeeee000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1feeeeeeee",
+  "programs": [
+    {
+      "seq": 0,
+      "write": "write-a",
+      "pau": 0,
+      "range": [
+        0,
+        8
+      ],
+      "payload_hex": "eeeeeeeea0a1a2a3"
+    },
+    {
+      "seq": 1,
+      "write": "write-a",
+      "pau": 1,
+      "range": [
+        8,
+        16
+      ],
+      "payload_hex": "a4a5a6a7a8a9aaab"
+    },
+    {
+      "seq": 2,
+      "write": "write-a",
+      "pau": 2,
+      "range": [
+        16,
+        24
+      ],
+      "payload_hex": "acadaeaf10111213"
+    },
+    {
+      "seq": 3,
+      "write": "write-b",
+      "pau": 2,
+      "range": [
+        16,
+        24
+      ],
+      "payload_hex": "acadaeafb0b1b2b3"
+    },
+    {
+      "seq": 4,
+      "write": "write-b",
+      "pau": 3,
+      "range": [
+        24,
+        32
+      ],
+      "payload_hex": "b4b5b6b7b8b9babb"
+    },
+    {
+      "seq": 5,
+      "write": "write-b",
+      "pau": 4,
+      "range": [
+        32,
+        40
+      ],
+      "payload_hex": "bcbdbebfeeeeeeee"
+    }
+  ],
+  "coarse_cut_images": [
+    {
+      "completed": 0,
+      "physical_hex": "eeeeeeee000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1feeeeeeee",
+      "logical_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+    },
+    {
+      "completed": 1,
+      "physical_hex": "eeeeeeeea0a1a2a30405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1feeeeeeee",
+      "logical_hex": "a0a1a2a30405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+    },
+    {
+      "completed": 2,
+      "physical_hex": "eeeeeeeea0a1a2a3a4a5a6a7a8a9aaab0c0d0e0f101112131415161718191a1b1c1d1e1feeeeeeee",
+      "logical_hex": "a0a1a2a3a4a5a6a7a8a9aaab0c0d0e0f101112131415161718191a1b1c1d1e1f"
+    },
+    {
+      "completed": 3,
+      "physical_hex": "eeeeeeeea0a1a2a3a4a5a6a7a8a9aaabacadaeaf101112131415161718191a1b1c1d1e1feeeeeeee",
+      "logical_hex": "a0a1a2a3a4a5a6a7a8a9aaabacadaeaf101112131415161718191a1b1c1d1e1f"
+    },
+    {
+      "completed": 4,
+      "physical_hex": "eeeeeeeea0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b31415161718191a1b1c1d1e1feeeeeeee",
+      "logical_hex": "a0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b31415161718191a1b1c1d1e1f"
+    },
+    {
+      "completed": 5,
+      "physical_hex": "eeeeeeeea0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babb1c1d1e1feeeeeeee",
+      "logical_hex": "a0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babb1c1d1e1f"
+    },
+    {
+      "completed": 6,
+      "physical_hex": "eeeeeeeea0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfeeeeeeee",
+      "logical_hex": "a0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebf"
+    }
+  ],
+  "byte_tear_reachable_logical_count": 571,
+  "group_projection_values": {
+    "G-shared-Q2": [
+      "0c0d0e0f10111213",
+      "0c0d0eaf10111213",
+      "0c0dae0f10111213",
+      "0c0daeaf10111213",
+      "0cad0e0f10111213",
+      "0cad0eaf10111213",
+      "0cadae0f10111213",
+      "0cadaeaf10111213",
+      "ac0d0e0f10111213",
+      "ac0d0eaf10111213",
+      "ac0dae0f10111213",
+      "ac0daeaf10111213",
+      "acad0e0f10111213",
+      "acad0eaf10111213",
+      "acadae0f10111213",
+      "acadaeaf10111213",
+      "acadaeaf101112b3",
+      "acadaeaf1011b213",
+      "acadaeaf1011b2b3",
+      "acadaeaf10b11213",
+      "acadaeaf10b112b3",
+      "acadaeaf10b1b213",
+      "acadaeaf10b1b2b3",
+      "acadaeafb0111213",
+      "acadaeafb01112b3",
+      "acadaeafb011b213",
+      "acadaeafb011b2b3",
+      "acadaeafb0b11213",
+      "acadaeafb0b112b3",
+      "acadaeafb0b1b213",
+      "acadaeafb0b1b2b3"
+    ],
+    "H-contested-L1head": [
+      "10111213",
+      "101112b3",
+      "1011b213",
+      "1011b2b3",
+      "10b11213",
+      "10b112b3",
+      "10b1b213",
+      "10b1b2b3",
+      "b0111213",
+      "b01112b3",
+      "b011b213",
+      "b011b2b3",
+      "b0b11213",
+      "b0b112b3",
+      "b0b1b213",
+      "b0b1b2b3"
+    ]
+  },
+  "note": "byte_tear 为每个在途 PAU 的逐字节新旧掩码穷举；RMW 保留字节上掩码冗余故存在同像。"
+}

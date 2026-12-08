@@ -1,0 +1,837 @@
+{
+  "case_id": "r010-subblock-tear-two-adjacent-blocks",
+  "spec_version": 1,
+  "recording_file": "recording.json",
+  "case_file": "tear_case.json",
+  "checks_total": 49,
+  "checks_passed": 49,
+  "workbench": {
+    "recording_digest": "b9359ef1e07dab6782372006455fd3c8efbc37c3c26b7a3ef9c614a806bbbe74",
+    "evidence_digest": "37feecdfd0d4ebbc8ce1f02f77592e6db06ab6d628eb20c90580a0fc571a5e7f",
+    "settings": {
+      "mode": "back",
+      "slots": 2
+    },
+    "event_ids": [
+      "warm0",
+      "write-a",
+      "write-b",
+      "power-cut",
+      "recover0",
+      "recover1"
+    ],
+    "cut_lost": [
+      {
+        "block": 0,
+        "acknowledged": {
+          "data": "a0a1a2a3a4a5a6a7a8a9aaabacadaeaf",
+          "write": "write-a"
+        },
+        "recovered": {
+          "data": "000102030405060708090a0b0c0d0e0f",
+          "write": null
+        }
+      },
+      {
+        "block": 1,
+        "acknowledged": {
+          "data": "b0b1b2b3b4b5b6b7b8b9babbbcbdbebf",
+          "write": "write-b"
+        },
+        "recovered": {
+          "data": "101112131415161718191a1b1c1d1e1f",
+          "write": null
+        }
+      }
+    ],
+    "summary": {
+      "stable_writes": 0,
+      "commit_causes": {},
+      "read_hits": 0,
+      "read_misses": 3,
+      "lost_writes": 2,
+      "peak_dirty": 2
+    },
+    "through_evidence_digest": "fc8cc8e2ec6595d96da525f9d906b005384176297e2041eea22cfd64e006057a",
+    "http": "ok",
+    "handoff_roundtrip": "ok",
+    "tamper_rejected": "evidence_mismatch"
+  },
+  "physical": {
+    "assumptions": {
+      "A1_coordinate": "逻辑字节 x=0..31（块0 占 x[0,16)，块1 占 x[16,32)）；物理坐标 q=x+origin，几何中 PAU 网格从物理坐标 0 起按 pau_size 固定划分。",
+      "A2_pau": "物理原子单元 PAU 是一次介质编程的粒度；粗粒度模式 T-PAU 下一次 PAU 编程全有或全无。",
+      "A3_tear": "细粒度模式 T-BYTE 下，掉电落在某次 PAU 编程内部时，该 PAU 的每个字节可独立取编程载荷新值或编程前旧值（保守可达集）。",
+      "A4_lowering": "一个 16 字节逻辑写按几何映射拆成与其字节区间相交的全部 PAU 编程，按 PAU 坐标升序；跨写顺序按录制中的写身份顺序 write-a 先于 write-b。",
+      "A5_rmw": "逻辑写只覆盖 PAU 的一部分时，该 PAU 载荷中未被本写覆盖的字节取编程发起时的当前介质值（读-改-写保留）；因此错位布局下同一 PAU 可被两次写先后编程。",
+      "A6_cut": "掉电切点是 PAU 编程流中的潜变量：间隙切点完成前 k 次编程；编程内部切点对在途 PAU 施加字节掩码。现有工作台的 cut 命令只标记观察点，其块级原子模型不包含该物理层。"
+    },
+    "geometries_summary": {
+      "aligned-u16": {
+        "program_count": 2,
+        "coarse_images": [
+          "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+          "a0a1a2a3a4a5a6a7a8a9aaabacadaeaf101112131415161718191a1b1c1d1e1f",
+          "a0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebf"
+        ],
+        "byte_tear_reachable_count": 131071,
+        "distinct_reachable_logical_images": 131071,
+        "group_projection": {}
+      },
+      "misaligned-u8-phase4": {
+        "program_count": 6,
+        "coarse_images": [
+          "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+          "a0a1a2a30405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+          "a0a1a2a3a4a5a6a7a8a9aaab0c0d0e0f101112131415161718191a1b1c1d1e1f",
+          "a0a1a2a3a4a5a6a7a8a9aaabacadaeaf101112131415161718191a1b1c1d1e1f",
+          "a0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b31415161718191a1b1c1d1e1f",
+          "a0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babb1c1d1e1f",
+          "a0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebf"
+        ],
+        "byte_tear_reachable_count": 571,
+        "distinct_reachable_logical_images": 571,
+        "group_projection": {
+          "G-shared-Q2": [
+            "0c0d0e0f10111213",
+            "0c0d0eaf10111213",
+            "0c0dae0f10111213",
+            "0c0daeaf10111213",
+            "0cad0e0f10111213",
+            "0cad0eaf10111213",
+            "0cadae0f10111213",
+            "0cadaeaf10111213",
+            "ac0d0e0f10111213",
+            "ac0d0eaf10111213",
+            "ac0dae0f10111213",
+            "ac0daeaf10111213",
+            "acad0e0f10111213",
+            "acad0eaf10111213",
+            "acadae0f10111213",
+            "acadaeaf10111213",
+            "acadaeaf101112b3",
+            "acadaeaf1011b213",
+            "acadaeaf1011b2b3",
+            "acadaeaf10b11213",
+            "acadaeaf10b112b3",
+            "acadaeaf10b1b213",
+            "acadaeaf10b1b2b3",
+            "acadaeafb0111213",
+            "acadaeafb01112b3",
+            "acadaeafb011b213",
+            "acadaeafb011b2b3",
+            "acadaeafb0b11213",
+            "acadaeafb0b112b3",
+            "acadaeafb0b1b213",
+            "acadaeafb0b1b2b3"
+          ],
+          "H-contested-L1head": [
+            "10111213",
+            "101112b3",
+            "1011b213",
+            "1011b2b3",
+            "10b11213",
+            "10b112b3",
+            "10b1b213",
+            "10b1b2b3",
+            "b0111213",
+            "b01112b3",
+            "b011b213",
+            "b011b2b3",
+            "b0b11213",
+            "b0b112b3",
+            "b0b1b213",
+            "b0b1b2b3"
+          ]
+        }
+      }
+    },
+    "drills": [
+      {
+        "id": "D-alpha-cut-after-write-a-sequence",
+        "name": "演练 D-α：write-a 的三个 PAU 编程全部落稳、write-b 尚未开始（切点在 πA2 与 πB0 之间）",
+        "geometry": "misaligned-u8-phase4",
+        "cut": {
+          "kind": "gap_after_programs",
+          "completed": 3
+        },
+        "derived_group_hex": "acadaeaf10111213",
+        "oracle_group_hex": "acadaeaf10111213",
+        "derived_logical_hex": "a0a1a2a3a4a5a6a7a8a9aaabacadaeaf101112131415161718191a1b1c1d1e1f",
+        "evidence_digest": "37feecdfd0d4ebbc8ce1f02f77592e6db06ab6d628eb20c90580a0fc571a5e7f",
+        "conclusion_on_G": "共享 PAU Q2 = write-a 的块0 尾 4 字节 ac..af + 初始块1 头 4 字节 10..13；G 中没有任何 write-b 代际字节。"
+      },
+      {
+        "id": "D-beta-tear-inside-shared-program",
+        "name": "演练 D-β：切点落在共享 PAU 的第二次编程 πB0 内部，掩码在块1 头 4 字节上取 新/旧/旧/新",
+        "geometry": "misaligned-u8-phase4",
+        "cut": {
+          "kind": "inside_program",
+          "program_index": 3,
+          "mask": [
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            1
+          ]
+        },
+        "derived_group_hex": "acadaeafb01112b3",
+        "oracle_group_hex": "acadaeafb01112b3",
+        "derived_logical_hex": "a0a1a2a3a4a5a6a7a8a9aaabacadaeafb01112b31415161718191a1b1c1d1e1f",
+        "evidence_digest": "37feecdfd0d4ebbc8ce1f02f77592e6db06ab6d628eb20c90580a0fc571a5e7f",
+        "conclusion_on_G": "同一 G = ac ad ae af b0 11 12 b3：块1 头部出现 b0/b3（write-b）与 11/12（初始）并存的字节级撕裂；与 D-α 的 G 结论不同，但两者的现有工作台事件证据（含 evidence_digest）完全相同。"
+      }
+    ],
+    "equivalence": {
+      "shared_evidence_digest": "37feecdfd0d4ebbc8ce1f02f77592e6db06ab6d628eb20c90580a0fc571a5e7f",
+      "drill_evidence_identical": true,
+      "group_G_conclusions_differ": true,
+      "G_alpha": "acadaeaf10111213",
+      "G_beta": "acadaeafb01112b3"
+    },
+    "samples": [
+      {
+        "id": "S0-workbench-model-recovery",
+        "hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+        "reachable_under_declared_assumptions": true,
+        "matched_loci": [
+          "aligned-u16:gap k=0",
+          "aligned-u16:inside program#0 mask=0000000000000000",
+          "misaligned-u8-phase4:reachable-in-set"
+        ],
+        "attribution": {
+          "per_block": {
+            "0": {
+              "position_candidates": [
+                [
+                  "initial"
+                ],
+                [
+                  "initial"
+                ],
+                [
+                  "initial"
+                ],
+                [
+                  "initial"
+                ],
+                [
+                  "initial"
+                ],
+                [
+                  "initial"
+                ],
+                [
+                  "initial"
+                ],
+                [
+                  "initial"
+                ],
+                [
+                  "initial"
+                ],
+                [
+                  "initial"
+                ],
+                [
+                  "initial"
+                ],
+                [
+                  "initial"
+                ],
+                [
+                  "initial"
+                ],
+                [
+                  "initial"
+                ],
+                [
+                  "initial"
+                ],
+                [
+                  "initial"
+                ]
+              ],
+              "generations_present": [
+                "initial"
+              ],
+              "mixed_initial_and_write": false
+            },
+            "1": {
+              "position_candidates": [
+                [
+                  "initial"
+                ],
+                [
+                  "initial"
+                ],
+                [
+                  "initial"
+                ],
+                [
+                  "initial"
+                ],
+                [
+                  "initial"
+                ],
+                [
+                  "initial"
+                ],
+                [
+                  "initial"
+                ],
+                [
+                  "initial"
+                ],
+                [
+                  "initial"
+                ],
+                [
+                  "initial"
+                ],
+                [
+                  "initial"
+                ],
+                [
+                  "initial"
+                ],
+                [
+                  "initial"
+                ],
+                [
+                  "initial"
+                ],
+                [
+                  "initial"
+                ],
+                [
+                  "initial"
+                ]
+              ],
+              "generations_present": [
+                "initial"
+              ],
+              "mixed_initial_and_write": false
+            }
+          },
+          "mixed_generation_block": false
+        },
+        "expected_class": "与工作台 cut 的 recovered 模型预测一致；在假设族内对应零编程切点，不能单独证明其它设备行为",
+        "classification_matches_oracle": true
+      },
+      {
+        "id": "S1-D-alpha-logical",
+        "hex": "a0a1a2a3a4a5a6a7a8a9aaabacadaeaf101112131415161718191a1b1c1d1e1f",
+        "reachable_under_declared_assumptions": true,
+        "matched_loci": [
+          "aligned-u16:gap k=1",
+          "aligned-u16:inside program#0 mask=1111111111111111",
+          "aligned-u16:inside program#1 mask=0000000000000000",
+          "misaligned-u8-phase4:reachable-in-set"
+        ],
+        "attribution": {
+          "per_block": {
+            "0": {
+              "position_candidates": [
+                [
+                  "write-a"
+                ],
+                [
+                  "write-a"
+                ],
+                [
+                  "write-a"
+                ],
+                [
+                  "write-a"
+                ],
+                [
+                  "write-a"
+                ],
+                [
+                  "write-a"
+                ],
+                [
+                  "write-a"
+                ],
+                [
+                  "write-a"
+                ],
+                [
+                  "write-a"
+                ],
+                [
+                  "write-a"
+                ],
+                [
+                  "write-a"
+                ],
+                [
+                  "write-a"
+                ],
+                [
+                  "write-a"
+                ],
+                [
+                  "write-a"
+                ],
+                [
+                  "write-a"
+                ],
+                [
+                  "write-a"
+                ]
+              ],
+              "generations_present": [
+                "write-a"
+              ],
+              "mixed_initial_and_write": false
+            },
+            "1": {
+              "position_candidates": [
+                [
+                  "initial"
+                ],
+                [
+                  "initial"
+                ],
+                [
+                  "initial"
+                ],
+                [
+                  "initial"
+                ],
+                [
+                  "initial"
+                ],
+                [
+                  "initial"
+                ],
+                [
+                  "initial"
+                ],
+                [
+                  "initial"
+                ],
+                [
+                  "initial"
+                ],
+                [
+                  "initial"
+                ],
+                [
+                  "initial"
+                ],
+                [
+                  "initial"
+                ],
+                [
+                  "initial"
+                ],
+                [
+                  "initial"
+                ],
+                [
+                  "initial"
+                ],
+                [
+                  "initial"
+                ]
+              ],
+              "generations_present": [
+                "initial"
+              ],
+              "mixed_initial_and_write": false
+            }
+          },
+          "mixed_generation_block": false
+        },
+        "expected_class": "逻辑块视角两块各自单一代际；错位几何下对应 D-α 的共享 PAU 混合，对齐几何下对应 write-a 完整落稳",
+        "classification_matches_oracle": true
+      },
+      {
+        "id": "S2-D-beta-logical",
+        "hex": "a0a1a2a3a4a5a6a7a8a9aaabacadaeafb01112b31415161718191a1b1c1d1e1f",
+        "reachable_under_declared_assumptions": true,
+        "matched_loci": [
+          "aligned-u16:inside program#1 mask=1001000000000000",
+          "misaligned-u8-phase4:reachable-in-set"
+        ],
+        "attribution": {
+          "per_block": {
+            "0": {
+              "position_candidates": [
+                [
+                  "write-a"
+                ],
+                [
+                  "write-a"
+                ],
+                [
+                  "write-a"
+                ],
+                [
+                  "write-a"
+                ],
+                [
+                  "write-a"
+                ],
+                [
+                  "write-a"
+                ],
+                [
+                  "write-a"
+                ],
+                [
+                  "write-a"
+                ],
+                [
+                  "write-a"
+                ],
+                [
+                  "write-a"
+                ],
+                [
+                  "write-a"
+                ],
+                [
+                  "write-a"
+                ],
+                [
+                  "write-a"
+                ],
+                [
+                  "write-a"
+                ],
+                [
+                  "write-a"
+                ],
+                [
+                  "write-a"
+                ]
+              ],
+              "generations_present": [
+                "write-a"
+              ],
+              "mixed_initial_and_write": false
+            },
+            "1": {
+              "position_candidates": [
+                [
+                  "write-b"
+                ],
+                [
+                  "initial"
+                ],
+                [
+                  "initial"
+                ],
+                [
+                  "write-b"
+                ],
+                [
+                  "initial"
+                ],
+                [
+                  "initial"
+                ],
+                [
+                  "initial"
+                ],
+                [
+                  "initial"
+                ],
+                [
+                  "initial"
+                ],
+                [
+                  "initial"
+                ],
+                [
+                  "initial"
+                ],
+                [
+                  "initial"
+                ],
+                [
+                  "initial"
+                ],
+                [
+                  "initial"
+                ],
+                [
+                  "initial"
+                ],
+                [
+                  "initial"
+                ]
+              ],
+              "generations_present": [
+                "initial",
+                "write-b"
+              ],
+              "mixed_initial_and_write": true
+            }
+          },
+          "mixed_generation_block": true
+        },
+        "expected_class": "块1 内 write-b 与初始代际字节并存，直接构成亚块撕裂签名；但仅凭逻辑映像不能唯一归属几何与切点",
+        "classification_matches_oracle": true
+      },
+      {
+        "id": "S3-impossible-alphabet",
+        "hex": "a0a1a2a3a4a5a6a7a8a9aaabacadaeafb07712b31415161718191a1b1c1d1e1f",
+        "reachable_under_declared_assumptions": false,
+        "matched_loci": [],
+        "attribution": {
+          "per_block": {
+            "0": {
+              "position_candidates": [
+                [
+                  "write-a"
+                ],
+                [
+                  "write-a"
+                ],
+                [
+                  "write-a"
+                ],
+                [
+                  "write-a"
+                ],
+                [
+                  "write-a"
+                ],
+                [
+                  "write-a"
+                ],
+                [
+                  "write-a"
+                ],
+                [
+                  "write-a"
+                ],
+                [
+                  "write-a"
+                ],
+                [
+                  "write-a"
+                ],
+                [
+                  "write-a"
+                ],
+                [
+                  "write-a"
+                ],
+                [
+                  "write-a"
+                ],
+                [
+                  "write-a"
+                ],
+                [
+                  "write-a"
+                ],
+                [
+                  "write-a"
+                ]
+              ],
+              "generations_present": [
+                "write-a"
+              ],
+              "mixed_initial_and_write": false
+            },
+            "1": {
+              "position_candidates": [
+                [
+                  "write-b"
+                ],
+                [],
+                [
+                  "initial"
+                ],
+                [
+                  "write-b"
+                ],
+                [
+                  "initial"
+                ],
+                [
+                  "initial"
+                ],
+                [
+                  "initial"
+                ],
+                [
+                  "initial"
+                ],
+                [
+                  "initial"
+                ],
+                [
+                  "initial"
+                ],
+                [
+                  "initial"
+                ],
+                [
+                  "initial"
+                ],
+                [
+                  "initial"
+                ],
+                [
+                  "initial"
+                ],
+                [
+                  "initial"
+                ],
+                [
+                  "initial"
+                ]
+              ],
+              "generations_present": [
+                "initial",
+                "write-b"
+              ],
+              "mixed_initial_and_write": true
+            }
+          },
+          "mixed_generation_block": true
+        },
+        "expected_class": "块1 位置1 出现 0x77，不在该坐标任何录制载荷/初值字母表内；在声明假设下可排除，应触发几何/映射/未录制写/采样错误核查",
+        "classification_matches_oracle": true
+      },
+      {
+        "id": "S4-order-forbidden-cross",
+        "hex": "000102030405060708090a0b0c0d0e0fb0b1b2b31415161718191a1b1c1d1e1f",
+        "reachable_under_declared_assumptions": false,
+        "matched_loci": [],
+        "attribution": {
+          "per_block": {
+            "0": {
+              "position_candidates": [
+                [
+                  "initial"
+                ],
+                [
+                  "initial"
+                ],
+                [
+                  "initial"
+                ],
+                [
+                  "initial"
+                ],
+                [
+                  "initial"
+                ],
+                [
+                  "initial"
+                ],
+                [
+                  "initial"
+                ],
+                [
+                  "initial"
+                ],
+                [
+                  "initial"
+                ],
+                [
+                  "initial"
+                ],
+                [
+                  "initial"
+                ],
+                [
+                  "initial"
+                ],
+                [
+                  "initial"
+                ],
+                [
+                  "initial"
+                ],
+                [
+                  "initial"
+                ],
+                [
+                  "initial"
+                ]
+              ],
+              "generations_present": [
+                "initial"
+              ],
+              "mixed_initial_and_write": false
+            },
+            "1": {
+              "position_candidates": [
+                [
+                  "write-b"
+                ],
+                [
+                  "write-b"
+                ],
+                [
+                  "write-b"
+                ],
+                [
+                  "write-b"
+                ],
+                [
+                  "initial"
+                ],
+                [
+                  "initial"
+                ],
+                [
+                  "initial"
+                ],
+                [
+                  "initial"
+                ],
+                [
+                  "initial"
+                ],
+                [
+                  "initial"
+                ],
+                [
+                  "initial"
+                ],
+                [
+                  "initial"
+                ],
+                [
+                  "initial"
+                ],
+                [
+                  "initial"
+                ],
+                [
+                  "initial"
+                ],
+                [
+                  "initial"
+                ]
+              ],
+              "generations_present": [
+                "initial",
+                "write-b"
+              ],
+              "mixed_initial_and_write": true
+            }
+          },
+          "mixed_generation_block": true
+        },
+        "expected_class": "块0 全初始而块1 头4 字节已是 write-b：按写序与共享 PAU 读改写，write-b 编程前 write-a 必已把块0 全部字节落过；该组合被程序顺序约束排除",
+        "classification_matches_oracle": true
+      }
+    ]
+  }
+}

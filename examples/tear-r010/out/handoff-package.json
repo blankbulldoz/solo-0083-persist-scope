@@ -1,0 +1,58 @@
+{
+  "format": 1,
+  "model": 1,
+  "recording": {
+    "format": 1,
+    "name": "r010两邻块亚块撕裂最小例",
+    "blocks": 2,
+    "initial": [
+      {
+        "block": 0,
+        "data": "000102030405060708090a0b0c0d0e0f"
+      },
+      {
+        "block": 1,
+        "data": "101112131415161718191a1b1c1d1e1f"
+      }
+    ],
+    "commands": [
+      {
+        "id": "warm0",
+        "op": "read",
+        "block": 0
+      },
+      {
+        "id": "write-a",
+        "op": "write",
+        "block": 0,
+        "data": "a0a1a2a3a4a5a6a7a8a9aaabacadaeaf"
+      },
+      {
+        "id": "write-b",
+        "op": "write",
+        "block": 1,
+        "data": "b0b1b2b3b4b5b6b7b8b9babbbcbdbebf"
+      },
+      {
+        "id": "power-cut",
+        "op": "cut"
+      },
+      {
+        "id": "recover0",
+        "op": "read",
+        "block": 0
+      },
+      {
+        "id": "recover1",
+        "op": "read",
+        "block": 1
+      }
+    ]
+  },
+  "recording_digest": "b9359ef1e07dab6782372006455fd3c8efbc37c3c26b7a3ef9c614a806bbbe74",
+  "settings": {
+    "mode": "back",
+    "slots": 2
+  },
+  "evidence_digest": "37feecdfd0d4ebbc8ce1f02f77592e6db06ab6d628eb20c90580a0fc571a5e7f"
+}
