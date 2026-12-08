@@ -1,3 +1,4 @@
 __pycache__/
 .persistscope/
+semverify-out/
 .DS_Store

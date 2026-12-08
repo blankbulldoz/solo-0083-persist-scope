@@ -33,4 +33,35 @@ python3 -m persistscope --port 8764
 python3 -m persistscope.verify all
 ```
 
-此命令启动临时目录中的真实 HTTP 服务并对代表输入复演，结束自动清理临时数据。可换成 `record`、`read`、`write`、`drain`、`flush`、`fua`、`cut`、`compare`、`inspect`、`handoff` 查看单项。自动化测试套件延后。
+此命令启动临时目录中的真实 HTTP 服务并对代表输入复演，结束自动清理临时数据。可换成 `record`、`read`、`write`、`drain`、`flush`、`fua`、`cut`、`compare`、`inspect`、`handoff` 查看单项。
+
+## 独立语义验证（可重复）
+
+`persistscope.verify` 与交接导入都调用同一个复演器；“重算吻合”只证明可复现。
+`persistscope.semverify` 另写了一份只依据 `PROJECT_SPEC.md` 的独立参照模型
+（`persistscope/semverify/oracle.py`，仅用标准库、不导入任何生产模块，自检会
+静态把守这条边界），由它在每一步判定主机值、介质值、真实写身份与落稳原因，
+再与生产复演及真实 HTTP 入口的结果逐字段比对。
+
+```sh
+python3 -m persistscope.semverify                 # 默认：有限子空间 L=3 全量 28,956 例次 + 37 条见证链 + 28 项 HTTP 边界（约 16s，含行覆盖）
+python3 -m persistscope.semverify --deep         # L=4 全量 550,240 例次（约 60s，--no-coverage 时）
+python3 -m persistscope.semverify --quick        # L=2 冒烟（1,520 例次）
+python3 -m persistscope.semverify --no-coverage   # 跳过行覆盖追踪，全量 L=3 约 3s
+python3 -m persistscope.semverify space          # 公布字母表、长度界与计数
+python3 -m persistscope.semverify case <失败包.json>   # 单独复演某个失败输入或空间用例 ID
+python3 -m unittest discover -s tests -v          # 标准库 unittest 子集
+bash scripts/semverify.sh                         # 等价 shell 入口
+```
+
+运行产物在 `semverify-out/`：`report.md` / `report.json` 公布子空间长度界、
+实际标签覆盖矩阵、生产模块语句覆盖、主题核对与 HTTP 结果；任何分歧都会在
+`semverify-out/failures/` 写失败包，内含**可单独复演的完整录制+设置**、
+独立 oracle 迹线、生产迹线和**首个分歧**（路径/预期/实际），可用
+`case` 子命令或对 HTTP 入口 `POST /recordings` + `/replay` 复演。
+
+子空间固定 3 个地址（下限 2）、2 种写值、初始种子映像、`back/through ×
+1/2 槽` 网格与 19 个命令符号（读/写/FUA×地址×值、budget 1/2、flush、cut）；
+L=3 内全部序列穷举、不做归并，更长的关键交互由 37 条具名见证链（最长 14 条
+命令）覆盖。完整边界、等价归并说明与故障注入验证记录见
+[`docs/SEMANTIC_VERIFICATION.md`](docs/SEMANTIC_VERIFICATION.md)。自动化测试套件延后。
